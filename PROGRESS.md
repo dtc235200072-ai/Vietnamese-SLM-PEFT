@@ -1,14 +1,14 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 15/12/2026. Đã hoàn thành bước 10.4.4.**
+**Cập nhật ngày 15/12/2026. Đã hoàn thành và kiểm tra bước 10.4.5.**
 
-**Bước tiếp theo là 10.4.5** — phân tích độ dài văn bản trên tập train bằng tokenizer của **Qwen2.5-3B-Instruct**. Chưa thực hiện bước này và chưa chọn độ dài đầu vào cho mô hình.
+**Bước tiếp theo là 10.4.6** — xem xét độ dài chuỗi hoàn chỉnh để lựa chọn `max_length`. Chưa triển khai bước này và chưa chọn ngưỡng cuối cùng.
 
 ## Công việc đã hoàn thành
 
 - Thiết lập dự án trên Windows, môi trường `.venv`, GPU và kernel Jupyter. Đã lưu 118 phiên bản thư viện trong [requirements.txt](requirements.txt). Các phiên bản khớp với môi trường đã kiểm tra. `pip check` không báo xung đột.
 - [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
-- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) đã được lưu thành công sau lần phát hiện tệp 0 byte. Bản lưu có 295.317 byte, 43 ô gồm 30 ô mã và 13 ô Markdown. Có 29 ô mã chứa đầu ra và bốn biểu đồ nhúng. Ô 40 chỉ định nghĩa hàm, ô 43 là Markdown trống. Không có đầu ra báo lỗi.
+- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) đã lưu 63 ô gồm 40 ô mã và 23 ô Markdown, với sáu biểu đồ nhúng. Toàn bộ 43 ô đầu, kết quả và metadata giữ nguyên so với commit `2853657b`. Phần mới gồm các ô 44–63, đã chạy riêng 10 ô mã trong kernel `.venv` và lưu đầu ra thành công.
 - Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
 - Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
 
@@ -69,6 +69,28 @@ Phân bố lệch phải. Đối chiếu độc lập cho thấy 627 mẫu vư�
 
 Các hình đã lưu gồm [phân bố cảm xúc](figures/01_sentiment_distribution.png), [so sánh train và validation](figures/02_train_validation_distribution.png), [histogram độ dài](figures/03_text_length_histogram.png) và [boxplot độ dài](figures/04_text_length_boxplot.png).
 
+## Bước 10.4.5 đã hoàn thành — độ dài token trên tập train
+
+Đã dùng `AutoTokenizer` với `Qwen/Qwen2.5-3B-Instruct`, revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, Transformers 5.27.1. Tokenizer nhanh `Qwen2Tokenizer` có 151.643 mục cơ sở và 151.665 mục khi tính các token bổ sung. Chỉ tải `tokenizer_config.json`, `tokenizer.json` và `config.json` vào bộ nhớ đệm cục bộ.
+
+Phần này chỉ đọc tệp train. Bảng `df_tokens` giữ đủ 11.426 phản hồi, gồm cả hai dòng mâu thuẫn nhãn. Mã hóa theo lô 256 câu với `add_special_tokens=False`, `truncation=False`, `padding=False`. Chưa thêm chỉ dẫn, khuôn hội thoại hoặc nhãn đầu ra.
+
+- Tổng cộng 185.964 token. Trung bình 16,2755 token, độ lệch chuẩn mẫu 10,9650, nhỏ nhất 2 và lớn nhất 176. Số token trung bình cao hơn số đơn vị tách theo khoảng trắng 1,9667 đơn vị mỗi phản hồi.
+- P25, P50, P75, P90, P95, P97,5, P99 và P99,5 lần lượt bằng 9, 13, 20, 29, 37, 46, 56,75 và 67,875 token. Các ví dụ ở chỉ số 0, 27 và 1930 có 6, 13 và 57 token, đều giải mã đúng câu gốc.
+
+| Ngưỡng token | Số mẫu bao phủ | Tỷ lệ bao phủ | Số mẫu vượt |
+| ---: | ---: | ---: | ---: |
+| 32 | 10.556 | 92,3858% | 870 |
+| 64 | 11.352 | 99,3524% | 74 |
+| 96 | 11.417 | 99,9212% | 9 |
+| 128 | 11.424 | 99,9825% | 2 |
+| 160 | 11.425 | 99,9912% | 1 |
+| 192, 256, 384 và 512 | 11.426 | 100% | 0 |
+
+Trong 74 phản hồi vượt 64 token có 67 mẫu tiêu cực (1,2582% của lớp), 3 mẫu trung tính (0,6550%) và 4 mẫu tích cực (0,0709%). Cả hai mẫu vượt 128 token thuộc lớp tiêu cực. Chưa cắt ngắn văn bản hay đánh giá tác động đến chất lượng phân loại.
+
+Đã lưu [histogram và KDE](figures/05_token_length_distribution.png) cùng [đường ECDF](figures/06_token_length_coverage.png) ở 300 DPI. Đếm lại từng câu độc lập cho kết quả khớp với phép đếm theo lô. Đã kiểm tra số mẫu theo lớp, tính đơn điệu của ECDF, tổng ở mỗi ngưỡng, thứ tự dòng và SHA-256 của tệp train. Không có số token bị thiếu hoặc âm. Bốn biểu đồ cũ giữ nguyên.
+
 ## Quyết định nghiên cứu đã thống nhất
 
 - Dùng `sentence` làm đầu vào, `sentiment` làm đích. Giữ quy ước 0 = Tiêu cực, 1 = Trung tính, 2 = Tích cực và phân bố nhãn tự nhiên trong các thực nghiệm chính.
@@ -94,4 +116,4 @@ Số ô bên dưới tính từ 1, gồm cả Markdown. Các ghi chú này chưa
 
 ## Phần chưa thực hiện
 
-Mốc kế tiếp là **10.4.5**, phân tích độ dài bằng tokenizer của **Qwen2.5-3B-Instruct**. Sau đó vẫn còn các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio. Chưa có kết quả thực nghiệm cho các phần này.
+Mốc kế tiếp là **10.4.6**, xem xét độ dài chuỗi hoàn chỉnh để lựa chọn `max_length`. Sau đó vẫn còn các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio. Chưa có kết quả thực nghiệm cho các phần này.
