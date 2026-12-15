@@ -1,0 +1,97 @@
+# Tiến độ Vietnamese-SLM-PEFT
+
+**Cập nhật ngày 15/12/2026. Đã hoàn thành bước 10.4.4.**
+
+**Bước tiếp theo là 10.4.5** — phân tích độ dài văn bản trên tập train bằng tokenizer của **Qwen2.5-3B-Instruct**. Chưa thực hiện bước này và chưa chọn độ dài đầu vào cho mô hình.
+
+## Công việc đã hoàn thành
+
+- Thiết lập dự án trên Windows, môi trường `.venv`, GPU và kernel Jupyter. Đã lưu 118 phiên bản thư viện trong [requirements.txt](requirements.txt). Các phiên bản khớp với môi trường đã kiểm tra. `pip check` không báo xung đột.
+- [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
+- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) đã được lưu thành công sau lần phát hiện tệp 0 byte. Bản lưu có 295.317 byte, 43 ô gồm 30 ô mã và 13 ô Markdown. Có 29 ô mã chứa đầu ra và bốn biểu đồ nhúng. Ô 40 chỉ định nghĩa hàm, ô 43 là Markdown trống. Không có đầu ra báo lỗi.
+- Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
+- Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
+
+## Môi trường đã kiểm tra
+
+| Thành phần | Kết quả |
+| --- | --- |
+| Hệ điều hành và trình soạn thảo | Windows 64-bit, VS Code, Jupyter Notebook |
+| Python | 3.12.10 trong `.venv`, ipykernel 7.4.0 |
+| Phần cứng | RTX 4050 Laptop, VRAM khoảng 6 GiB, RAM 16 GB (hệ thống nhận diện 15,73 GiB) |
+| GPU | Driver 621.47, compute capability 8.9, CUDA khả dụng, hỗ trợ BF16 |
+| PyTorch | 2.10.0+cu128, CUDA 12.8 |
+| Thư viện chính | transformers 5.27.1, peft 0.22.0, accelerate 1.16.0, bitsandbytes 0.51.0, trl 1.20.0, datasets 5.2.0 |
+
+Ô 16 của Notebook 00 đã thử NF4 trên ma trận FP16 giả lập 1.024 × 1.024, seed 42, thiết bị `cuda:0`. Tensor trọng số giảm từ 2 MiB xuống 0,5 MiB (75%). Sai số tuyệt đối trung bình xấp xỉ 0,07281. Phép tính chưa bao gồm `quant_state`, kích hoạt hoặc trạng thái tối ưu hóa. Chưa đo mức giảm VRAM khi huấn luyện QLoRA.
+
+## Kết quả UIT-VSFC đến bước 10.4.4
+
+### Nguồn và chất lượng dữ liệu
+
+- Nguồn Hugging Face `uitnlp/vietnamese_students_feedback`, nhánh `refs/convert/parquet`, revision cục bộ `2d76906157232f87e9883fa37ebfc91ffdee1f83`.
+- Ba tệp tại `data/raw/uit_vsfc/default/<tập>/0000.parquet` có SHA-256 khớp metadata tải xuống. Mỗi mẫu gồm `sentence`, `sentiment` và `topic`.
+- Tổng cộng **16.175 mẫu**, gồm train 11.426, validation 1.583 và test 3.166. Kết quả đã lưu cho thấy không có giá trị null hay dòng trùng toàn bộ trong từng tập.
+- Đối chiếu riêng ngoài notebook cho thấy train và validation không có câu trùng nguyên văn. Kiểm tra trùng trong từng tập ở ô 12 chưa thay thế cho kiểm tra giao nhau giữa các tập.
+- Có một câu xuất hiện hai lần trong train. Hai chỉ số DataFrame `11293` và `11417` cùng chủ đề giảng viên (`topic = 0`), lần lượt mang nhãn tích cực (2) và tiêu cực (0). Câu chứa cả lời khen và phê bình. Hai dòng chiếm 0,0175% tập train.
+- **Phương án dự kiến** ở mục 2.1.3 là tách hai dòng mâu thuẫn khỏi bản train đã xử lý để phân tích định tính. Chưa thực hiện. Các số liệu dưới đây vẫn tính trên đủ 11.426 dòng gốc.
+
+### Phân bố nhãn
+
+| Nhãn | Train | Tỷ lệ train | Validation | Tỷ lệ validation |
+| --- | ---: | ---: | ---: | ---: |
+| 0 — Tiêu cực | 5.325 | 46,60% | 705 | 44,54% |
+| 1 — Trung tính | 458 | 4,01% | 73 | 4,61% |
+| 2 — Tích cực | 5.643 | 49,39% | 805 | 50,85% |
+
+Lớp lớn nhất có số mẫu gấp 12,32 lần lớp nhỏ nhất. Lớp trung tính ít mẫu nhất ở cả hai tập. Chênh lệch tuyệt đối lớn nhất giữa tỷ lệ cùng lớp ở train và validation là khoảng 2,07 điểm phần trăm khi tính trực tiếp từ số mẫu.
+
+### Độ dài trên tập train
+
+| Thống kê | Ký tự | Đơn vị tách theo khoảng trắng |
+| --- | ---: | ---: |
+| Trung bình | 59,08 | 14,31 |
+| Độ lệch chuẩn | 43,09 | 10,09 |
+| Nhỏ nhất | 4 | 2 |
+| Q1 | 31 | 8 |
+| Trung vị | 47 | 11 |
+| Q3 | 73 | 17 |
+| Phân vị 90% | 110 | 26 |
+| Phân vị 95% | 141 | 33 |
+| Phân vị 99% | 218,75 | 52 |
+| Lớn nhất | 660 | 159 |
+| IQR | 42 | 9 |
+| Ngưỡng dưới (Q1 − 1,5 × IQR) | −32 | −5,5 |
+| Ngưỡng trên (Q3 + 1,5 × IQR) | 136 | 30,5 |
+| Số mẫu vượt ngưỡng | 632 (5,53%) | 755 (6,61%) |
+
+Phân bố lệch phải. Đối chiếu độc lập cho thấy 627 mẫu vượt cả hai ngưỡng trên và 760 mẫu vượt ít nhất một ngưỡng. Hai nhóm có phần giao nhau. Các phép đếm hiện tại chưa đo số token của Qwen.
+
+Các hình đã lưu gồm [phân bố cảm xúc](figures/01_sentiment_distribution.png), [so sánh train và validation](figures/02_train_validation_distribution.png), [histogram độ dài](figures/03_text_length_histogram.png) và [boxplot độ dài](figures/04_text_length_boxplot.png).
+
+## Quyết định nghiên cứu đã thống nhất
+
+- Dùng `sentence` làm đầu vào, `sentiment` làm đích. Giữ quy ước 0 = Tiêu cực, 1 = Trung tính, 2 = Tích cực và phân bố nhãn tự nhiên trong các thực nghiệm chính.
+- Chọn **Macro-F1** làm chỉ số chính cho UIT-VSFC. Báo cáo thêm Accuracy, Precision, Recall, F1 từng lớp và ma trận nhầm lẫn. Chú ý lớp trung tính.
+- Giữ nguyên cách chia dữ liệu chính thức và dữ liệu gốc. Dùng train để xây dựng quy trình và validation để chọn cấu hình. Không dùng test để chọn mô hình, siêu tham số hoặc ngưỡng tiền xử lý.
+- Giữ các phản hồi ngắn có ý nghĩa. Không tự động loại mẫu dài vì vượt IQR. Ghi nhận quyết định tiền xử lý và số mẫu bị ảnh hưởng trước khi so sánh các phương pháp.
+
+## Vấn đề còn mở và việc cần chỉnh sửa sau này
+
+Số ô bên dưới tính từ 1, gồm cả Markdown. Các ghi chú này chưa được áp dụng vào hai notebook.
+
+| Vị trí | Vấn đề và hướng xử lý |
+| --- | --- |
+| Notebook 00, ô 20–21 | Ví dụ dùng 0 tích cực và 2 tiêu cực, đảo với UIT-VSFC. Thống nhất tên lớp trước khi dùng lại. Điểm số từ bốn mẫu minh họa không đại diện cho kết quả mô hình. |
+| Notebook 00, các ô cài đặt và ô 22 | Chạy toàn bộ có thể cài lại gói và ghi đè `requirements.txt`. Các cảnh báo kết nối, NumPy và IProgress thuộc lần thiết lập ban đầu. Các ô sau đã nhập được NumPy và ipywidgets. |
+| Hai notebook | Đường dẫn gốc đang cố định ở `D:\Vietnamese-SLM-PEFT`. Khi cần chuyển máy, ưu tiên `pathlib` và đường dẫn tương đối. PowerShell có thể trỏ tới WindowsApps nếu chưa kích hoạt `.venv`. |
+| Notebook 01, ô 4 | Lệnh tải dùng tên nhánh có thể thay đổi. Khi tái lập, dùng revision đã ghi ở trên. Bỏ qua lệnh tải nếu dữ liệu đã có. |
+| Notebook 01, ô 16 và 21 | `sentiment_counts` được dùng cho hai phép đếm. Nên tách tên biến khi được phép sửa. |
+| Notebook 01, ô 28–29 | Rà lại tiêu đề `2.31.` để tránh trùng số mục. Chênh lệch 2,06 điểm phần trăm do trừ số đã làm tròn. Khi chỉnh sửa, tính trực tiếp từ số mẫu rồi làm tròn một lần thành 2,07. |
+| Notebook 01, ô 40–41 | Lần chạy lưu trong tệp là 34 cho ô định nghĩa, 33 cho ô gọi. Khi tái lập, chạy định nghĩa trước rồi gọi hàm. Kết quả lưu khớp phép tính độc lập. |
+| Tiền xử lý | Chưa xử lý hai dòng mâu thuẫn. Cần ghi lại quyết định cuối cùng, lý do và số dòng còn lại trên bản đã xử lý. |
+| Git | Tại thời điểm chuẩn bị bản lưu đầu tiên, Git chưa có `user.name` và `user.email`. Người dùng cần tự cấu hình nếu các giá trị này vẫn còn thiếu. |
+
+## Phần chưa thực hiện
+
+Mốc kế tiếp là **10.4.5**, phân tích độ dài bằng tokenizer của **Qwen2.5-3B-Instruct**. Sau đó vẫn còn các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio. Chưa có kết quả thực nghiệm cho các phần này.
