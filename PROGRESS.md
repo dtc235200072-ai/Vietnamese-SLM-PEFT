@@ -1,14 +1,14 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 15/12/2026. Đã hoàn thành và kiểm tra bước 10.4.5.**
+**Cập nhật ngày 15/12/2026. Đã hoàn thành và kiểm tra bước 10.4.6.**
 
-**Bước tiếp theo là 10.4.6** — xem xét độ dài chuỗi hoàn chỉnh để lựa chọn `max_length`. Chưa triển khai bước này và chưa chọn ngưỡng cuối cùng.
+**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.5.
 
 ## Công việc đã hoàn thành
 
 - Thiết lập dự án trên Windows, môi trường `.venv`, GPU và kernel Jupyter. Đã lưu 118 phiên bản thư viện trong [requirements.txt](requirements.txt). Các phiên bản khớp với môi trường đã kiểm tra. `pip check` không báo xung đột.
 - [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
-- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) đã lưu 63 ô gồm 40 ô mã và 23 ô Markdown, với sáu biểu đồ nhúng. Toàn bộ 43 ô đầu, kết quả và metadata giữ nguyên so với commit `2853657b`. Phần mới gồm các ô 44–63, đã chạy riêng 10 ô mã trong kernel `.venv` và lưu đầu ra thành công.
+- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) đã lưu 89 ô gồm 52 ô mã và 37 ô Markdown, với tám biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
 - Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
 - Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
 
@@ -91,7 +91,48 @@ Trong 74 phản hồi vượt 64 token có 67 mẫu tiêu cực (1,2582% của l
 
 Đã lưu [histogram và KDE](figures/05_token_length_distribution.png) cùng [đường ECDF](figures/06_token_length_coverage.png) ở 300 DPI. Đếm lại từng câu độc lập cho kết quả khớp với phép đếm theo lô. Đã kiểm tra số mẫu theo lớp, tính đơn điệu của ECDF, tổng ở mỗi ngưỡng, thứ tự dòng và SHA-256 của tệp train. Không có số token bị thiếu hoặc âm. Bốn biểu đồ cũ giữ nguyên.
 
+## Bước 10.4.6 đã hoàn thành — khảo sát độ dài chuỗi sinh nhãn
+
+Đã dùng lại tokenizer cục bộ của Qwen2.5-3B-Instruct tại đúng revision của bước 10.4.5. Prompt cố định ở ô 67 giữ nguyên các dấu xuống dòng, kể cả sau từ “thành”. Bảng `df_sequence_lengths` chứa đủ 11.426 mẫu train theo chỉ số gốc, gồm cả hai mẫu mâu thuẫn. Chỉ dùng `sentence` để tạo yêu cầu và `sentiment` để gán câu trả lời cho lượt trợ lý.
+
+Đã đo trực tiếp `input_ids` từ `apply_chat_template` theo lô 256 mẫu, không đệm hay cắt. Tất cả chuỗi suy luận là tiền tố của chuỗi huấn luyện tương ứng. Phần sau tiền tố có 3 token nhãn, `<|im_end|>` (151645) và ký tự xuống dòng (198). Độ dài huấn luyện tăng 69–72 token so với phản hồi gốc. Đã đối chiếu các mẫu 4117, 27 và 3754 bằng cách kết xuất văn bản rồi mã hóa với `add_special_tokens=False`.
+
+| Dạng chuỗi | Trung bình | P50 | P95 | P99 | Lớn nhất |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Phản hồi gốc | 16,2755 | 13 | 37 | 56,75 | 176 |
+| Suy luận | 81,3516 | 78 | 102 | 122 | 241 |
+| Huấn luyện | 86,3516 | 83 | 107 | 127 | 246 |
+
+| Giới hạn | Bao phủ huấn luyện | Mẫu vượt | Tổng token vượt | Đệm cố định |
+| ---: | ---: | ---: | ---: | ---: |
+| 64 | 0% | 11.426 | 255.389 | 0% |
+| 96 | 87,1871% | 1.464 | 18.463 | 11,7337% |
+| 128 | 99,0985% | 103 | 1.716 | 32,6552% |
+| 160 | 99,8950% | 12 | 261 | 46,0445% |
+| 192 | 99,9825% | 2 | 67 | 55,0283% |
+| 256 | 100% | 0 | 0 | 66,2689% |
+| 384 | 100% | 0 | 0 | 77,5126% |
+| 512 | 100% | 0 | 0 | 83,1345% |
+
+Các ngưỡng nhỏ nhất trong danh sách đạt 99%, 99,5%, 99,9% và 100% lần lượt là 128, 160, 192 và 256. Ở mức 128, có 90 mẫu tiêu cực, 3 trung tính và 10 tích cực vượt ngưỡng. Hai mẫu vượt 192 đều thuộc lớp tiêu cực.
+
+Đã kiểm tra các bảng theo ngưỡng và lớp, tính đơn điệu, tổng số vị trí đệm, SHA-256 của tập train và sáu hình cũ. Hai hình mới ở 300 DPI gồm [so sánh độ dài chuỗi](figures/07_sequence_length_comparison.png) và [phân tích giới hạn độ dài](figures/08_max_length_analysis.png).
+
 ## Quyết định nghiên cứu đã thống nhất
+
+### Cấu hình khởi điểm cho phân loại cảm xúc UIT-VSFC với Qwen2.5-3B-Instruct
+
+- Chọn `max_length = 256` cho **chuỗi huấn luyện hoàn chỉnh**. Dùng đệm động (Dynamic Padding) đến độ dài của chuỗi dài nhất trong từng batch.
+- Giữ nguyên prompt khảo sát tại bước 10.4.6, gồm `SYSTEM_PROMPT`, `USER_PROMPT` và các dấu xuống dòng trong ô 67 của [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb).
+- Dự kiến dùng **Completion-only Loss** để chỉ tính hàm mất mát trên phần trả lời của trợ lý và token kết thúc phù hợp. Chưa triển khai cơ chế tính loss.
+- Nếu cần cắt ngắn, chỉ giới hạn nội dung phản hồi. Giữ nguyên chỉ dẫn, nhãn đầu ra và token kết thúc, sau đó dựng lại hội thoại và kiểm tra độ dài toàn chuỗi.
+- Giữ nguyên phân bố nhãn tự nhiên và dùng **Macro-F1** làm chỉ số đánh giá chính. Chỉ cân nhắc phương án dự phòng `max_length = 192` khi thực nghiệm cho thấy giới hạn bộ nhớ.
+
+**Căn cứ lựa chọn.** Trên 11.426 mẫu train, chuỗi huấn luyện dài trung bình 86,3516 token, trung vị 83, P95 bằng 107, P99 bằng 127 và dài nhất 246 token. Ngưỡng 128 bao phủ 99,0985% và ngưỡng 192 bao phủ 99,9825%. Ngưỡng 256 là mức nhỏ nhất trong danh sách khảo sát bao phủ 100% mẫu. Đệm cố định (Fixed Padding) tại 256 sẽ dành 66,2689% tổng số vị trí cho phần đệm. Đệm động cho phép các lô có chuỗi ngắn dùng ít vị trí hơn.
+
+**Phạm vi áp dụng.** Quyết định dựa trên phân tích độ dài dữ liệu. Chưa có thực nghiệm huấn luyện xác nhận cấu hình này tối ưu về VRAM, thời gian huấn luyện hay chất lượng mô hình. Cần đo lại độ dài và đánh giá lại lựa chọn khi thay đổi tokenizer, mô hình, prompt hoặc bộ dữ liệu.
+
+### Quy ước dữ liệu và đánh giá
 
 - Dùng `sentence` làm đầu vào, `sentiment` làm đích. Giữ quy ước 0 = Tiêu cực, 1 = Trung tính, 2 = Tích cực và phân bố nhãn tự nhiên trong các thực nghiệm chính.
 - Chọn **Macro-F1** làm chỉ số chính cho UIT-VSFC. Báo cáo thêm Accuracy, Precision, Recall, F1 từng lớp và ma trận nhầm lẫn. Chú ý lớp trung tính.
@@ -116,4 +157,4 @@ Số ô bên dưới tính từ 1, gồm cả Markdown. Các ghi chú này chưa
 
 ## Phần chưa thực hiện
 
-Mốc kế tiếp là **10.4.6**, xem xét độ dài chuỗi hoàn chỉnh để lựa chọn `max_length`. Sau đó vẫn còn các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio. Chưa có kết quả thực nghiệm cho các phần này.
+Chưa triển khai **10.5**. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
