@@ -4,7 +4,7 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành bước 10.4.4** về phân tích độ dài phản hồi UIT-VSFC bằng histogram, boxplot và khoảng tứ phân vị (IQR). Bước 10.4.5 sẽ đo độ dài theo token của Qwen2.5-3B-Instruct. Xem [nhật ký tiến độ](PROGRESS.md) để biết các số liệu và vấn đề còn mở.
+**Tiến độ đến bước 10.8.** Đã tổng kết phân tích khám phá dữ liệu (EDA) UIT-VSFC và rà soát Notebook 01. Bước 10.9 sẽ kiểm tra khả năng tái lập tuần tự từ kernel mới. Xem [nhật ký tiến độ](PROGRESS.md) để biết các kiểm tra đã thực hiện và hạn chế còn lại.
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -15,7 +15,7 @@ Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh 
 
 | Bộ dữ liệu | Tác vụ | Trạng thái |
 | --- | --- | --- |
-| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã tải và phân tích khám phá đến bước 10.4.4 |
+| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã hoàn thành EDA, chưa thực hiện tiền xử lý chính thức |
 | ViNLI | Suy luận ngôn ngữ tự nhiên tiếng Việt | Dự kiến |
 | VietNews | Tóm tắt văn bản tiếng Việt | Dự kiến |
 
@@ -28,9 +28,9 @@ Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba l�
 | Đường dẫn | Chức năng |
 | --- | --- |
 | [notebooks/00_environment_check.ipynb](notebooks/00_environment_check.ipynb) | Kiểm tra môi trường, GPU, NF4 và ví dụ về chỉ số đánh giá |
-| [notebooks/01_uit_vsfc_analysis.ipynb](notebooks/01_uit_vsfc_analysis.ipynb) | Thu thập và phân tích khám phá UIT-VSFC |
-| [figures/](figures/) | Bốn biểu đồ PNG đã xuất từ Notebook 01 |
-| `data/raw/`, `data/processed/` | Dữ liệu gốc và dữ liệu sau tiền xử lý, lưu riêng trên máy |
+| [notebooks/01_uit_vsfc_analysis.ipynb](notebooks/01_uit_vsfc_analysis.ipynb) | EDA UIT-VSFC, 137 ô gồm 70 ô mã và 67 ô Markdown |
+| [figures/](figures/) | Chín biểu đồ PNG đã xuất từ Notebook 01 |
+| `data/raw/`, `data/processed/` | Dữ liệu gốc cục bộ và nơi dự kiến lưu sản phẩm tiền xử lý |
 | `src/`, `configs/` | Dự kiến chứa mã nguồn dùng chung và cấu hình thực nghiệm |
 | `models/`, `adapters/`, `logs/` | Trọng số, adapter và nhật ký cục bộ |
 | `results/`, `reports/` | Kết quả tổng hợp và tài liệu nghiên cứu |
@@ -50,7 +50,7 @@ Git không lưu thư mục rỗng. Một số thư mục trong bảng chỉ có 
 | Trình điều khiển và tính toán | NVIDIA 621.47, PyTorch 2.10.0+cu128, CUDA 12.8 của PyTorch, hỗ trợ BF16 |
 | Python và kernel | Python 3.12.10, môi trường `.venv`, ipykernel 7.4.0 |
 | Thư viện mô hình | transformers 5.27.1, peft 0.22.0, accelerate 1.16.0, bitsandbytes 0.51.0, trl 1.20.0 |
-| Phân tích dữ liệu | datasets 5.2.0, pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, seaborn 0.13.2 |
+| Phân tích dữ liệu | datasets 5.2.0, pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, seaborn 0.13.2, scikit-learn 1.10.0, SciPy 1.18.1, PyArrow 26.0.1 |
 
 ## Sử dụng trên Windows
 
@@ -79,48 +79,86 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-## Tái lập phần đã hoàn thành
+## Dữ liệu và kết quả EDA
 
-Nếu chỉ cần xem kết quả, mở hai notebook và các hình trong `figures/`. Để tính lại, dùng bản làm việc riêng và chạy từng ô theo thứ tự bên dưới. Số ô được đếm từ 1, gồm cả Markdown. Các ô vẽ hình ghi tệp PNG theo tên cố định.
+UIT-VSFC gồm 16.175 phản hồi sinh viên. Mỗi bản ghi có `sentence`, `sentiment` và `topic`. Giữ nguyên cách chia chính thức.
 
-1. **Kiểm tra môi trường.** Trong Notebook 00, chọn các ô kiểm tra Python, CUDA và nhân ma trận (1, 3, 5), kiểm tra bitsandbytes (14) và thử NF4 (16). Ô 16 dùng seed 42 và ma trận FP16 kích thước 1.024 × 1.024. Bỏ qua các ô `%pip install` và ô 22 ghi lại `requirements.txt`. Các ô 20–21 dùng nhãn ví dụ khác UIT-VSFC.
-2. **Chuẩn bị đường dẫn.** Chạy ô 2–3 của Notebook 01 rồi chạy đoạn mã “Đặt đường dẫn trong phiên Jupyter” bên dưới để khởi tạo `DATASET_DIR` trước khi bỏ qua ô 4. Hai notebook có đường dẫn tuyệt đối của máy ban đầu. Đoạn mã này lấy thư mục gốc theo vị trí chạy hiện tại, từ thư mục gốc hoặc `notebooks/`.
-3. **Chuẩn bị UIT-VSFC.** Nguồn là `uitnlp/vietnamese_students_feedback` trên Hugging Face. Dữ liệu gốc không nằm trong Git. Nếu đã có đủ ba tệp Parquet, bỏ qua ô 4 tải dữ liệu. Nếu dựng lại từ đầu, dùng đoạn tải riêng bên dưới trong thư mục đích mới, trống. Bản cục bộ ghi nhận revision `2d76906157232f87e9883fa37ebfc91ffdee1f83` của nhánh `refs/convert/parquet`.
-4. **Đọc và kiểm tra.** Chạy lần lượt các ô mã từ 5 đến 23. Đối chiếu 11.426 mẫu train, 1.583 mẫu validation, 3.166 mẫu test và hai dòng train có nhãn mâu thuẫn. Với test, các ô hiện có chỉ kiểm tra cấu trúc và chất lượng dữ liệu.
-5. **Phân tích và đối chiếu.** Chạy các ô mã 25–39 trong bản làm việc riêng để tạo biểu đồ, sau đó chạy ô 40 định nghĩa hàm IQR trước ô 41 gọi hàm. So sánh với [số liệu đã ghi nhận](PROGRESS.md). Các thống kê độ dài và IQR được tính trên tập train.
+| Tập | Số mẫu | Vai trò |
+| --- | ---: | --- |
+| Train | 11.426 | Phân tích, xây dựng quy trình và huấn luyện |
+| Validation | 1.583 | Lựa chọn cấu hình |
+| Test | 3.166 | Đánh giá cuối cùng, trong EDA chỉ kiểm tra tính toàn vẹn và giao nhau |
 
-### Đặt đường dẫn trong phiên Jupyter
+- Không phát hiện giá trị thiếu, dòng trùng toàn bộ trong từng tập hay câu chung giữa các tập theo nguyên văn và khóa chuẩn hóa. TF-IDF ký tự 3–5 chỉ học trên Train. Có 138 cặp đạt cosine ≥ 0,90 và 9 cặp đạt ≥ 0,95. Đây là số cặp, chưa đủ để kết luận có hoặc không có rò rỉ dữ liệu.
+- Train có 5.325 mẫu tiêu cực, 458 trung tính và 5.643 tích cực. Lớp lớn nhất gấp 12,32 lần lớp nhỏ nhất. Bên cạnh Macro-F1, dự kiến báo cáo Accuracy, Precision, Recall, F1 từng lớp và ma trận nhầm lẫn.
+- Phân tích độ dài phân biệt ký tự, đơn vị tách theo khoảng trắng và token. Có 627 mẫu vượt cả hai ngưỡng IQR và 760 mẫu vượt ít nhất một ngưỡng. Không loại mẫu chỉ vì vượt IQR hoặc gần trùng.
+- Khi tiền xử lý, tách khỏi Train toàn bộ nhóm cùng nội dung chuẩn hóa nhưng khác `sentiment`. Lưu riêng để truy vết và phân tích định tính, không tự sửa nhãn. Mô phỏng tách index 11293 và 11417 còn 11.424 mẫu. Chưa tạo dữ liệu đã xử lý. Giữ nguyên dữ liệu gốc, Validation và Test. Các phương pháp PEFT dùng chung Train đã xử lý với phân bố tự nhiên, không lấy mẫu tăng hoặc giảm theo lớp.
+- Với prompt ô 67 và tokenizer hiện tại, chuỗi huấn luyện dài nhất là 246 token trên Train ban đầu. Chọn `max_length = 256` và đệm động (Dynamic Padding) theo lô, dự phòng 192 nếu thực nghiệm cho thấy thiếu bộ nhớ. Nếu cần cắt, chỉ rút ngắn phản hồi, bảo toàn nhãn và token kết thúc. Dự kiến dùng Completion-only Loss. Chưa xác minh cấu hình tối ưu về VRAM, thời gian hay chất lượng.
 
-Đoạn mã này cũng khởi tạo `DATASET_DIR` khi bỏ qua ô tải dữ liệu. Các đường dẫn xuất hình trỏ đến bản làm việc đang dùng.
+### Chín biểu đồ đã lưu
+
+- [01_sentiment_distribution.png](figures/01_sentiment_distribution.png) — Phân bố cảm xúc trên Train.
+- [02_train_validation_distribution.png](figures/02_train_validation_distribution.png) — So sánh Train và Validation.
+- [03_text_length_histogram.png](figures/03_text_length_histogram.png) — Phân bố độ dài văn bản.
+- [04_text_length_boxplot.png](figures/04_text_length_boxplot.png) — Biểu đồ hộp độ dài.
+- [05_token_length_distribution.png](figures/05_token_length_distribution.png) — Phân bố token phản hồi.
+- [06_token_length_coverage.png](figures/06_token_length_coverage.png) — Độ bao phủ token phản hồi.
+- [07_sequence_length_comparison.png](figures/07_sequence_length_comparison.png) — So sánh ba dạng chuỗi.
+- [08_max_length_analysis.png](figures/08_max_length_analysis.png) — Độ bao phủ và đệm cố định.
+- [10_near_duplicate_similarity.png](figures/10_near_duplicate_similarity.png) — Số cặp gần trùng theo ngưỡng Cosine.
+
+
+Hình 09 không được tạo vì số khóa giao nhau giữa các tập đều bằng 0 trước và sau chuẩn hóa. Các bảng ở mục 2.5 trình bày đầy đủ kết quả này.
+
+## Chuẩn bị UIT-VSFC và tokenizer
+
+**Nguồn học thuật.** Nguyen và cộng sự giới thiệu bộ dữ liệu UIT-VSFC trong bài báo công bố tại KSE 2018 [1].
+
+[1] K. V. Nguyen, V. D. Nguyen, P. X. V. Nguyen, T. T. H. Truong, and N. L.-T. Nguyen, “UIT-VSFC: Vietnamese Students' Feedback Corpus for Sentiment Analysis,” in *2018 10th International Conference on Knowledge and Systems Engineering (KSE)*, IEEE, 2018, pp. 19–24, doi: [10.1109/KSE.2018.8573337](https://doi.org/10.1109/KSE.2018.8573337). [IEEE Xplore](https://ieeexplore.ieee.org/document/8573337).
+
+**Nguồn tải dữ liệu.** Nghiên cứu sử dụng [kho dữ liệu UIT-VSFC trên Hugging Face](https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback), nhánh `refs/convert/parquet` tại revision `2d76906157232f87e9883fa37ebfc91ffdee1f83`. Mỗi tập có một tệp `data/raw/uit_vsfc/default/<tập>/0000.parquet`, với tên tập là `train`, `validation` hoặc `test`.
+
+Bộ tách token `Qwen2Tokenizer` thuộc [Qwen/Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct), revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`. Ô 46 đọc ba tệp JSON trong `.cache/huggingface/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/<revision>/`. Không cần trọng số mô hình.
+
+**Nếu đã có dữ liệu và tokenizer, bỏ qua đoạn chuẩn bị sau.** Chỉ dùng khi dựng môi trường mới có mạng. Chạy bằng Python trong `.venv` từ thư mục gốc. Mỗi cờ mặc định tắt. Chỉ bật phần còn thiếu. Nếu thư mục đích đã có dữ liệu chưa đủ hoặc sai mã băm, kiểm tra bản tải riêng trước khi thay thế.
 
 ```python
 from pathlib import Path
-
-current_dir = Path.cwd()
-PROJECT_ROOT = current_dir.parent if current_dir.name == "notebooks" else current_dir
-RAW_DATA = PROJECT_ROOT / "data" / "raw"
-PROCESSED_DATA = PROJECT_ROOT / "data" / "processed"
-FIGURES = PROJECT_ROOT / "figures"
-DATASET_DIR = RAW_DATA / "uit_vsfc"
-```
-
-### Tải lại riêng UIT-VSFC trên bản dự án mới
-
-Chỉ thực hiện khi cần tải dữ liệu vào thư mục trống. Đoạn mã ghim revision để tái lập bản Parquet đã phân tích.
-
-```python
 from huggingface_hub import snapshot_download
 
-if DATASET_DIR.exists() and any(DATASET_DIR.iterdir()):
-    raise FileExistsError("Thư mục đã có dữ liệu. Hãy kiểm tra trước khi tải.")
-
-snapshot_download(
-    repo_id="uitnlp/vietnamese_students_feedback",
-    repo_type="dataset",
-    revision="2d76906157232f87e9883fa37ebfc91ffdee1f83",
-    allow_patterns=["default/*/*.parquet"],
-    local_dir=DATASET_DIR,
-)
+download_data = False
+download_tokenizer = False
+root = Path.cwd()
+if not (root / "notebooks/01_uit_vsfc_analysis.ipynb").is_file():
+    raise RuntimeError("Hãy mở thư mục gốc dự án.")
+if download_data:
+    destination = root / "data/raw/uit_vsfc"
+    if destination.exists() and any(destination.iterdir()):
+        raise FileExistsError(destination)
+    snapshot_download(
+        repo_id="uitnlp/vietnamese_students_feedback", repo_type="dataset",
+        revision="2d76906157232f87e9883fa37ebfc91ffdee1f83",
+        allow_patterns=["default/*/0000.parquet"], local_dir=destination,
+    )
+if download_tokenizer:
+    snapshot_download(
+        repo_id="Qwen/Qwen2.5-3B-Instruct",
+        revision="aa8e72537993ba99e69dfaafa59ed015b17504d1",
+        allow_patterns=["config.json", "tokenizer.json", "tokenizer_config.json"],
+        cache_dir=root / ".cache/huggingface/hub",
+    )
 ```
 
-Mỗi tập có một tệp tại `data/raw/uit_vsfc/default/<tập>/0000.parquet`, với tên tập là `train`, `validation` hoặc `test`. Việc tái lập đến bước 10.4.4 không cần tokenizer hay trọng số Qwen.
+## Xem kết quả và chạy từng phần
+
+Có thể đọc trực tiếp đầu ra đã lưu mà không chạy lại. Để kiểm tra trên máy khác, mở thư mục gốc trong VS Code, chọn kernel Python của `.venv` và kiểm tra `sys.executable`, `Path.cwd()`. Trong PowerShell có thể đặt `$env:HF_HUB_OFFLINE = "1"` và `$env:HF_DATASETS_OFFLINE = "1"` trước khi khởi động Jupyter để kiểm tra ngoại tuyến.
+
+1. **Notebook 00.** Các ô 1, 3, 5 kiểm tra môi trường và GPU. Ô 14 kiểm tra bitsandbytes, ô 16 thử NF4 trên ma trận giả lập với seed 42. Tránh các ô cài đặt và ô 22 ghi đè `requirements.txt`. Nhãn minh họa ở ô 20–21 khác quy ước UIT-VSFC. Notebook này còn đường dẫn cố định của máy ban đầu.
+2. **Notebook 01.** Đếm ô từ 1, kể cả Markdown. Chạy ô 2–3 để thiết lập thư viện và đường dẫn. Kernel có thể bắt đầu tại thư mục gốc hoặc `notebooks/`. Cần có `requirements.txt`, Notebook 01 và thư mục `data/raw/`. Ô 4 xác minh SHA-256, ô 5 đọc Parquet cục bộ. Nhật ký tải trong đầu ra ô 4 thuộc phiên cũ.
+3. **Chất lượng và độ dài.** Sau ô 2–5, chạy các ô mã 6–42 theo thứ tự vật lý. Ô 40 định nghĩa hàm IQR, ô 41 gọi hàm, ô 42 tính giao và hợp theo index.
+4. **Tokenizer và chuỗi.** Sau ô 2–3, chạy các ô mã 45–89 theo thứ tự. Nếu chỉ phân tích chuỗi hoàn chỉnh, chạy ô 45–46 trước ô 65–89. Ô 65 dùng lại tokenizer cục bộ ở ô 46.
+5. **Giao nhau và mâu thuẫn.** Sau ô 2–3, mục 2.5 sử dụng ba Parquet và tám hình 01–08. Mục 2.6 chỉ cần Train và hàm ở ô 95. Khi chạy riêng mục 2.6, thực thi ô 2–3, 95 rồi các ô mã 111–124. Mục 2.7 tổng kết kết quả và quyết định.
+
+Các ô vẽ giữ tệp PNG đã có. Ô 105 kiểm tra cả nội dung nhị phân của hình 10, có thể phát hiện khác biệt do môi trường kết xuất. Khi kiểm tra tái lập, dùng bản làm việc riêng và đối chiếu với chín hình gốc.
+
+**Công việc tiếp theo.** Bước 10.9 sẽ kiểm tra các đầu ra từ kernel mới. Tiền xử lý chính thức, thực nghiệm PEFT, đo tài nguyên và demo Gradio chưa triển khai.
