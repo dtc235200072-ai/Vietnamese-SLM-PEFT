@@ -1,14 +1,14 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 17/12/2026. Đã hoàn thành và kiểm tra bước 10.6.**
+**Cập nhật ngày 17/12/2026. Đã hoàn thành và kiểm tra bước 10.7.**
 
-**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.7.
+**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.8 hoặc 10.9.
 
 ## Công việc đã hoàn thành
 
 - Thiết lập dự án trên Windows, môi trường `.venv`, GPU và kernel Jupyter. Đã lưu 118 phiên bản thư viện trong [requirements.txt](requirements.txt). Các phiên bản khớp với môi trường đã kiểm tra. `pip check` không báo xung đột.
 - [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
-- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) hiện có 126 ô gồm 69 ô mã và 57 ô Markdown, với chín biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
+- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) hiện có 137 ô gồm 69 ô mã và 68 ô Markdown, với chín biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
 - Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
 - Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
 
@@ -144,6 +144,14 @@ Mục 2.6 (ô 109–126) dùng riêng 11.426 bản ghi Train. Đã chạy tám �
 - **Mô phỏng trong bộ nhớ.** Tách cả nhóm còn 11.424 mẫu (99,982496%), gồm 5.324 tiêu cực, 458 trung tính và 5.642 tích cực. Tỷ lệ lần lượt là 46,603641%, 4,009104% và 49,387255%. Tỷ số giữa lớp lớn nhất và nhỏ nhất giảm từ 12,320961 xuống 12,318777. Đã kiểm tra từng dòng giữ lại, tổng mẫu và tỷ lệ lớp.
 - **Căn cứ lựa chọn.** Câu có cả lời khen và phê bình, không đủ căn cứ chọn một trong hai nhãn. Tách cả nhóm trong mô phỏng làm thay đổi rất ít tỷ lệ từng lớp. Chưa có kết quả thực nghiệm để kết luận phương án này cải thiện Macro-F1.
 
+## Bước 10.7 đã hoàn thành — tổng kết phân tích khám phá UIT-VSFC
+
+Mục 2.7 (ô 127–137) gồm 11 ô Markdown, 10 tiểu mục và 9 bảng. Đã kiểm tra JSON, thứ tự đề mục, cấu trúc bảng và đối chiếu toàn bộ 126 ô cũ cùng metadata với `61e40d73`. Giữ nguyên chín biểu đồ nhúng, không chạy lại ô mã.
+
+- Đã đối chiếu số đếm Validation trong nhật ký với quy mô tập và tỷ lệ ở ô 26. Chênh lệch lớn nhất tính từ số đếm là 2,07 điểm phần trăm. Đọc riêng cột `sentence` của Train ngoài notebook xác nhận 627 mẫu vượt cả hai ngưỡng IQR và 760 mẫu vượt ít nhất một ngưỡng. Ô 41 chỉ lưu số đếm riêng từng tiêu chí.
+- Giữ quyết định tách nhóm mâu thuẫn khi tiền xử lý, bảo toàn phân bố tự nhiên và dùng chung Train đã xử lý. Quy mô 11.424 mẫu chỉ là mô phỏng. Không loại mẫu chỉ vì IQR hoặc gần trùng. Giữ giới hạn khởi điểm 256 token, đệm động và Macro-F1 làm chỉ số chính. Chưa tạo dữ liệu đã xử lý hoặc đo hiệu quả huấn luyện.
+- **Cần rà soát ở bước 10.8.** README vẫn mô tả mốc 10.4.4 và bốn hình. Notebook 01 còn tiêu đề 2.31, chênh lệch 2,06 do làm tròn sớm, thứ tự thực thi ô 40–41 và đề xuất cũ ở mục 2.6.8 cần đối chiếu với quyết định đã chấp nhận. Chưa sửa các nội dung này.
+
 ## Quyết định nghiên cứu đã thống nhất
 
 ### Xử lý mâu thuẫn nhãn trong các thực nghiệm chính trên UIT-VSFC
@@ -192,4 +200,4 @@ Số ô bên dưới tính từ 1, gồm cả Markdown. Các ghi chú này chưa
 
 ## Phần chưa thực hiện
 
-Chưa triển khai **10.7**. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+Bước **10.8** và bước **10.9** chưa thực hiện. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
