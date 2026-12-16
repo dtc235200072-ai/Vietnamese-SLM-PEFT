@@ -1,14 +1,14 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 15/12/2026. Đã hoàn thành và kiểm tra bước 10.4.6.**
+**Cập nhật ngày 17/12/2026. Đã hoàn thành và kiểm tra bước 10.5.**
 
-**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.5.
+**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.6.
 
 ## Công việc đã hoàn thành
 
 - Thiết lập dự án trên Windows, môi trường `.venv`, GPU và kernel Jupyter. Đã lưu 118 phiên bản thư viện trong [requirements.txt](requirements.txt). Các phiên bản khớp với môi trường đã kiểm tra. `pip check` không báo xung đột.
 - [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
-- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) đã lưu 89 ô gồm 52 ô mã và 37 ô Markdown, với tám biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
+- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) hiện có 108 ô gồm 61 ô mã và 47 ô Markdown, với chín biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
 - Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
 - Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
 
@@ -118,6 +118,24 @@ Các ngưỡng nhỏ nhất trong danh sách đạt 99%, 99,5%, 99,9% và 100% l
 
 Đã kiểm tra các bảng theo ngưỡng và lớp, tính đơn điệu, tổng số vị trí đệm, SHA-256 của tập train và sáu hình cũ. Hai hình mới ở 300 DPI gồm [so sánh độ dài chuỗi](figures/07_sequence_length_comparison.png) và [phân tích giới hạn độ dài](figures/08_max_length_analysis.png).
 
+## Bước 10.5 đã hoàn thành — kiểm tra giao nhau giữa các tập UIT-VSFC
+
+Đã nối mục 2.5 (ô 90–108) và chỉ chạy 9 ô mã mới trong kernel riêng của `.venv`. Giữ nguyên 89 ô trước, đầu ra và metadata so với `3b6ecdcb`. Chỉ đọc cột `sentence` từ ba tệp Parquet chính thức, gồm 11.426 mẫu Train, 1.583 Validation và 3.166 Test. Test chỉ phục vụ kiểm tra tính toàn vẹn và giao nhau, chỉ báo cáo thống kê tổng hợp.
+
+- Không có khóa chung hay bản ghi bị ảnh hưởng trong cả ba giao đôi và giao ba, trước và sau chuẩn hóa. Số khóa riêng biệt lần lượt là 11.425, 1.583 và 3.166 ở cả hai cách so sánh. Không tạo hình 09 vì mọi số đếm giao đều bằng 0.
+- Hàm `normalize_for_audit` dùng NFC, chữ thường, thu gọn khoảng trắng và bỏ khoảng trắng trước dấu câu thông dụng. Đã kiểm tra tính lũy đẳng trên 16.175 câu và đối chiếu phép giao bằng bảng tần số. Đây chỉ là khóa kiểm tra.
+- TF-IDF ký tự 3–5, L2, float64, scikit-learn 1.10.0, chỉ fit trên Train. Có 79.320 đặc trưng, không có câu dưới ba ký tự và có một vector bằng 0 trên Test. Tích ma trận thưa theo lô 128 hàng, loại cặp cùng khóa chuẩn hóa. Lần chạy lưu trong notebook mất 6,227 giây, trong đó so sánh cosine mất 1,737 giây.
+
+| Cặp tập | ≥ 0,90 | ≥ 0,95 | ≥ 0,98 | ≥ 0,99 |
+| --- | ---: | ---: | ---: | ---: |
+| Train – Validation | 41 | 1 | 0 | 0 |
+| Train – Test | 82 | 6 | 0 | 0 |
+| Validation – Test | 15 | 2 | 0 | 0 |
+
+[Hình 10](figures/10_near_duplicate_similarity.png) ở 300 DPI thể hiện số cặp bản ghi theo bốn ngưỡng cố định. Một bản ghi có thể xuất hiện trong nhiều cặp. Đã kiểm tra điểm từng cặp đạt ngưỡng, tính duy nhất, tính đơn điệu, số liệu trên hình và SHA-256 của ba Parquet cùng tám hình cũ. Chỉ minh họa nội dung Train – Validation.
+
+Cách diễn đạt phổ biến có thể tạo điểm cao tự nhiên. Sự tương đồng ký tự chưa chứng minh rò rỉ, đồng nghĩa hay cùng nhãn. Phép kiểm tra có thể bỏ sót câu diễn đạt lại và không đánh giá được cosine của vector 0. Giữ nguyên toàn bộ dữ liệu, cách chia và cấu hình nghiên cứu. Chưa quyết định loại mẫu.
+
 ## Quyết định nghiên cứu đã thống nhất
 
 ### Cấu hình khởi điểm cho phân loại cảm xúc UIT-VSFC với Qwen2.5-3B-Instruct
@@ -157,4 +175,4 @@ Số ô bên dưới tính từ 1, gồm cả Markdown. Các ghi chú này chưa
 
 ## Phần chưa thực hiện
 
-Chưa triển khai **10.5**. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+Chưa triển khai **10.6**. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
