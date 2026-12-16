@@ -1,14 +1,14 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 17/12/2026. Đã hoàn thành và kiểm tra bước 10.5.**
+**Cập nhật ngày 17/12/2026. Đã hoàn thành và kiểm tra bước 10.6.**
 
-**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.6.
+**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.7.
 
 ## Công việc đã hoàn thành
 
 - Thiết lập dự án trên Windows, môi trường `.venv`, GPU và kernel Jupyter. Đã lưu 118 phiên bản thư viện trong [requirements.txt](requirements.txt). Các phiên bản khớp với môi trường đã kiểm tra. `pip check` không báo xung đột.
 - [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
-- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) hiện có 108 ô gồm 61 ô mã và 47 ô Markdown, với chín biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
+- [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) hiện có 126 ô gồm 69 ô mã và 57 ô Markdown, với chín biểu đồ nhúng. Toàn bộ 63 ô đầu, đầu ra và metadata giữ nguyên so với commit `5cf1fc2`. Phần 10.4.6 gồm các ô 64–89. Đã chạy riêng 12 ô mã mới trong kernel `.venv` ngoại tuyến và lưu đầu ra thành công.
 - Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
 - Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
 
@@ -34,7 +34,7 @@
 - Tổng cộng **16.175 mẫu**, gồm train 11.426, validation 1.583 và test 3.166. Kết quả đã lưu cho thấy không có giá trị null hay dòng trùng toàn bộ trong từng tập.
 - Đối chiếu riêng ngoài notebook cho thấy train và validation không có câu trùng nguyên văn. Kiểm tra trùng trong từng tập ở ô 12 chưa thay thế cho kiểm tra giao nhau giữa các tập.
 - Có một câu xuất hiện hai lần trong train. Hai chỉ số DataFrame `11293` và `11417` cùng chủ đề giảng viên (`topic = 0`), lần lượt mang nhãn tích cực (2) và tiêu cực (0). Câu chứa cả lời khen và phê bình. Hai dòng chiếm 0,0175% tập train.
-- **Phương án dự kiến** ở mục 2.1.3 là tách hai dòng mâu thuẫn khỏi bản train đã xử lý để phân tích định tính. Chưa thực hiện. Các số liệu dưới đây vẫn tính trên đủ 11.426 dòng gốc.
+- Phương án tách hai dòng mâu thuẫn ở mục 2.1.3 đã được chấp nhận sau bước 10.6 và chưa thực hiện. Các số liệu dưới đây vẫn tính trên đủ 11.426 dòng gốc.
 
 ### Phân bố nhãn
 
@@ -136,7 +136,24 @@ Các ngưỡng nhỏ nhất trong danh sách đạt 99%, 99,5%, 99,9% và 100% l
 
 Cách diễn đạt phổ biến có thể tạo điểm cao tự nhiên. Sự tương đồng ký tự chưa chứng minh rò rỉ, đồng nghĩa hay cùng nhãn. Phép kiểm tra có thể bỏ sót câu diễn đạt lại và không đánh giá được cosine của vector 0. Giữ nguyên toàn bộ dữ liệu, cách chia và cấu hình nghiên cứu. Chưa quyết định loại mẫu.
 
+## Bước 10.6 đã hoàn thành — kiểm tra mâu thuẫn nhãn trên Train
+
+Mục 2.6 (ô 109–126) dùng riêng 11.426 bản ghi Train. Đã chạy tám ô mã mới và ô 95 định nghĩa `normalize_for_audit` trong kernel `.venv`. Bảo toàn 108 ô đầu, đầu ra, metadata và chín hình so với `21ef4c2b`. SHA-256 của Parquet Train trước và sau đều là `7545fbab6bcebf2ee8bc529d455edb6ce626f71354c24e0422e9f2832806311a`.
+
+- **Quan sát.** Trước và sau chuẩn hóa đều có 11.425 nội dung, gồm 11.424 nội dung xuất hiện một lần và một nhóm trùng có nhãn cảm xúc mâu thuẫn. Hai bản ghi 11293 (tích cực) và 11417 (tiêu cực) chiếm 0,017504% Train, cùng chủ đề 0. Không có nhóm gộp, nhóm mâu thuẫn mới, bản ghi mới bị ảnh hưởng hay mâu thuẫn chủ đề. Đã đối chiếu từng nhóm bằng phép gom nhóm và các tập hợp lập độc lập theo index.
+- **Mô phỏng trong bộ nhớ.** Tách cả nhóm còn 11.424 mẫu (99,982496%), gồm 5.324 tiêu cực, 458 trung tính và 5.642 tích cực. Tỷ lệ lần lượt là 46,603641%, 4,009104% và 49,387255%. Tỷ số giữa lớp lớn nhất và nhỏ nhất giảm từ 12,320961 xuống 12,318777. Đã kiểm tra từng dòng giữ lại, tổng mẫu và tỷ lệ lớp.
+- **Căn cứ lựa chọn.** Câu có cả lời khen và phê bình, không đủ căn cứ chọn một trong hai nhãn. Tách cả nhóm trong mô phỏng làm thay đổi rất ít tỷ lệ từng lớp. Chưa có kết quả thực nghiệm để kết luận phương án này cải thiện Macro-F1.
+
 ## Quyết định nghiên cứu đã thống nhất
+
+### Xử lý mâu thuẫn nhãn trong các thực nghiệm chính trên UIT-VSFC
+
+**Đã quyết định sau bước 10.6, chưa thực hiện tiền xử lý.** Chưa tạo dữ liệu trong `data/processed/` hay tệp lưu riêng các bản ghi mâu thuẫn.
+
+- Khi tiền xử lý chính thức, nhóm các bản ghi Train theo nội dung chuẩn hóa bằng `normalize_for_audit` ở bước 10.5. Nếu một nhóm có nhiều giá trị `sentiment` khác nhau, tách toàn bộ nhóm khỏi Train và lưu riêng cùng index gốc để truy vết và phân tích định tính. Không tự ý sửa nhãn.
+- Với dữ liệu hiện tại, chỉ một nhóm thỏa tiêu chí, gồm hai index `11293` và `11417`. Theo mô phỏng ở bước 10.6, Train dự kiến còn 11.424 trong 11.426 mẫu, bảo toàn 99,982496%. Số mẫu tiêu cực, trung tính và tích cực lần lượt là 5.324, 458 và 5.642. Imbalance Ratio dự kiến là 12,318777.
+- Giữ nguyên dữ liệu gốc, Validation và Test. Không loại mẫu chỉ vì gần trùng lặp hoặc vượt ngưỡng IQR.
+- Dùng cùng một tập Train đã xử lý để so sánh các phương pháp. Giữ phân bố nhãn tự nhiên của tập này, không thực hiện oversampling hoặc undersampling trong các thực nghiệm chính.
 
 ### Cấu hình khởi điểm cho phân loại cảm xúc UIT-VSFC với Qwen2.5-3B-Instruct
 
@@ -170,9 +187,9 @@ Số ô bên dưới tính từ 1, gồm cả Markdown. Các ghi chú này chưa
 | Notebook 01, ô 16 và 21 | `sentiment_counts` được dùng cho hai phép đếm. Nên tách tên biến khi được phép sửa. |
 | Notebook 01, ô 28–29 | Rà lại tiêu đề `2.31.` để tránh trùng số mục. Chênh lệch 2,06 điểm phần trăm do trừ số đã làm tròn. Khi chỉnh sửa, tính trực tiếp từ số mẫu rồi làm tròn một lần thành 2,07. |
 | Notebook 01, ô 40–41 | Lần chạy lưu trong tệp là 34 cho ô định nghĩa, 33 cho ô gọi. Khi tái lập, chạy định nghĩa trước rồi gọi hàm. Kết quả lưu khớp phép tính độc lập. |
-| Tiền xử lý | Chưa xử lý hai dòng mâu thuẫn. Cần ghi lại quyết định cuối cùng, lý do và số dòng còn lại trên bản đã xử lý. |
+| Tiền xử lý | Khi áp dụng quyết định sau bước 10.6, đối chiếu số mẫu thực tế với mô phỏng và ghi lại nơi lưu Train đã xử lý cùng các bản ghi tách riêng. |
 | Git | Tại thời điểm chuẩn bị bản lưu đầu tiên, Git chưa có `user.name` và `user.email`. Người dùng cần tự cấu hình nếu các giá trị này vẫn còn thiếu. |
 
 ## Phần chưa thực hiện
 
-Chưa triển khai **10.6**. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+Chưa triển khai **10.7**. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
