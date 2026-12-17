@@ -4,7 +4,7 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Tiến độ đến bước 10.9.** Đã tổng kết phân tích khám phá dữ liệu (EDA) UIT-VSFC và rà soát Notebook 01. Đã chạy thành công 70/70 ô mã từ kernel mới trên Windows. Xem [nhật ký tiến độ](PROGRESS.md) để biết các kiểm tra đã thực hiện và hạn chế còn lại.
+**Tiến độ đến bước 11.12.** Đã hoàn thành EDA và kiểm tra khả năng tái lập quy trình tiền xử lý UIT-VSFC. Xem [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) và [nhật ký tiến độ](PROGRESS.md). Chưa huấn luyện mô hình.
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -15,7 +15,7 @@ Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh 
 
 | Bộ dữ liệu | Tác vụ | Trạng thái |
 | --- | --- | --- |
-| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã hoàn thành EDA, chưa thực hiện tiền xử lý chính thức |
+| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã tạo và kiểm định dữ liệu v1 cho Train và Validation |
 | ViNLI | Suy luận ngôn ngữ tự nhiên tiếng Việt | Dự kiến |
 | VietNews | Tóm tắt văn bản tiếng Việt | Dự kiến |
 
@@ -29,8 +29,9 @@ Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba l�
 | --- | --- |
 | [notebooks/00_environment_check.ipynb](notebooks/00_environment_check.ipynb) | Kiểm tra môi trường, GPU, NF4 và ví dụ về chỉ số đánh giá |
 | [notebooks/01_uit_vsfc_analysis.ipynb](notebooks/01_uit_vsfc_analysis.ipynb) | EDA UIT-VSFC, 137 ô gồm 70 ô mã và 67 ô Markdown |
-| [figures/](figures/) | Chín biểu đồ PNG đã xuất từ Notebook 01 |
-| `data/raw/`, `data/processed/` | Dữ liệu gốc cục bộ và nơi dự kiến lưu sản phẩm tiền xử lý |
+| [notebooks/02_uit_vsfc_preprocessing.ipynb](notebooks/02_uit_vsfc_preprocessing.ipynb) | Tiền xử lý, mã hóa và kiểm định v1, 86 ô mã và 138 ô Markdown |
+| [figures/](figures/) | Chín PNG từ Notebook 01 và hai PNG từ Notebook 02 |
+| `data/raw/`, `data/processed/` | Dữ liệu gốc và sản phẩm tiền xử lý v1 cục bộ, được Git bỏ qua |
 | `src/`, `configs/` | Dự kiến chứa mã nguồn dùng chung và cấu hình thực nghiệm |
 | `models/`, `adapters/`, `logs/` | Trọng số, adapter và nhật ký cục bộ |
 | `results/`, `reports/` | Kết quả tổng hợp và tài liệu nghiên cứu |
@@ -92,10 +93,10 @@ UIT-VSFC gồm 16.175 phản hồi sinh viên. Mỗi bản ghi có `sentence`, `
 - Không phát hiện giá trị thiếu, dòng trùng toàn bộ trong từng tập hay câu chung giữa các tập theo nguyên văn và khóa chuẩn hóa. TF-IDF ký tự 3–5 chỉ học trên Train. Có 138 cặp đạt cosine ≥ 0,90 và 9 cặp đạt ≥ 0,95. Đây là số cặp, chưa đủ để kết luận có hoặc không có rò rỉ dữ liệu.
 - Train có 5.325 mẫu tiêu cực, 458 trung tính và 5.643 tích cực. Lớp lớn nhất gấp 12,32 lần lớp nhỏ nhất. Bên cạnh Macro-F1, dự kiến báo cáo Accuracy, Precision, Recall, F1 từng lớp và ma trận nhầm lẫn.
 - Phân tích độ dài phân biệt ký tự, đơn vị tách theo khoảng trắng và token. Có 627 mẫu vượt cả hai ngưỡng IQR và 760 mẫu vượt ít nhất một ngưỡng. Không loại mẫu chỉ vì vượt IQR hoặc gần trùng.
-- Khi tiền xử lý, tách khỏi Train toàn bộ nhóm cùng nội dung chuẩn hóa nhưng khác `sentiment`. Lưu riêng để truy vết và phân tích định tính, không tự sửa nhãn. Mô phỏng tách index 11293 và 11417 còn 11.424 mẫu. Chưa tạo dữ liệu đã xử lý. Giữ nguyên dữ liệu gốc, Validation và Test. Các phương pháp PEFT dùng chung Train đã xử lý với phân bố tự nhiên, không lấy mẫu tăng hoặc giảm theo lớp.
-- Với prompt ô 67 và tokenizer hiện tại, chuỗi huấn luyện dài nhất là 246 token trên Train ban đầu. Chọn `max_length = 256` và đệm động (Dynamic Padding) theo lô, dự phòng 192 nếu thực nghiệm cho thấy thiếu bộ nhớ. Nếu cần cắt, chỉ rút ngắn phản hồi, bảo toàn nhãn và token kết thúc. Dự kiến dùng Completion-only Loss. Chưa xác minh cấu hình tối ưu về VRAM, thời gian hay chất lượng.
+- Đã tách riêng index 11293 và 11417 của Train do cùng nội dung chuẩn hóa nhưng khác sentiment. Giữ 11.424 mẫu, không sửa nhãn, không lấy mẫu lại. Dữ liệu gốc và cách chia tập chính thức được bảo toàn.
+- Với prompt ô 67 và tokenizer hiện tại, chuỗi huấn luyện dài nhất là 246 token trên Train ban đầu. Chọn `max_length = 256` và đệm động (Dynamic Padding) theo lô, dự phòng 192 nếu thực nghiệm cho thấy thiếu bộ nhớ. Nếu cần cắt, chỉ rút ngắn phản hồi, bảo toàn nhãn và token kết thúc. Đã tạo labels cho Completion-only Loss, giám sát tên lớp và EOS Assistant, bỏ qua prompt, xuống dòng sau EOS và PAD. Chưa xác minh cấu hình tối ưu về VRAM, thời gian hay chất lượng.
 
-### Chín biểu đồ đã lưu
+### Mười một biểu đồ đã lưu
 
 - [01_sentiment_distribution.png](figures/01_sentiment_distribution.png) — Phân bố cảm xúc trên Train.
 - [02_train_validation_distribution.png](figures/02_train_validation_distribution.png) — So sánh Train và Validation.
@@ -106,7 +107,8 @@ UIT-VSFC gồm 16.175 phản hồi sinh viên. Mỗi bản ghi có `sentence`, `
 - [07_sequence_length_comparison.png](figures/07_sequence_length_comparison.png) — So sánh ba dạng chuỗi.
 - [08_max_length_analysis.png](figures/08_max_length_analysis.png) — Độ bao phủ và đệm cố định.
 - [10_near_duplicate_similarity.png](figures/10_near_duplicate_similarity.png) — Số cặp gần trùng theo ngưỡng Cosine.
-
+- [11_padding_strategy_comparison.png](figures/11_padding_strategy_comparison.png) — Tỷ lệ đệm theo cỡ lô và thứ tự mẫu.
+- [12_dynamic_padding_efficiency.png](figures/12_dynamic_padding_efficiency.png) — Tỷ lệ sử dụng và mức giảm vị trí so với đệm cố định.
 
 Hình 09 không được tạo vì số khóa giao nhau giữa các tập đều bằng 0 trước và sau chuẩn hóa. Các bảng ở mục 2.5 trình bày đầy đủ kết quả này.
 
@@ -149,6 +151,63 @@ if download_tokenizer:
     )
 ```
 
+## Tái tạo và sử dụng UIT-VSFC v1
+
+[Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) chuẩn hóa văn bản, tách nhóm mâu thuẫn, dựng hội thoại, mã hóa, tạo nhãn và kiểm tra hai Data Collator. Mục 12 xuất dữ liệu. Mục 13–14 ghi kết quả kiểm tra và tổng kết. Chưa tải trọng số để huấn luyện hay đo Macro-F1.
+
+### Tái tạo ngoại tuyến
+
+1. Dùng bản Git có lịch sử đầy đủ, `.gitignore`, `requirements.txt`, Notebook 01–02 và thư mục `figures/`. Kiểm tra ba Parquet gốc và ba JSON tokenizer tại đúng revision nêu trên. Notebook 02 đọc cấu hình từ Notebook 01. Không cần chạy Notebook 01 trước.
+2. Để tái tạo từ đầu, dùng bản làm việc riêng với `figures/` trống và chưa có `data/processed/uit_vsfc/v1/`. Không xóa bản đang dùng. Chọn kernel Python 3.12.10 của `.venv` tại gốc bản làm việc, khởi động kernel mới từ gốc hoặc `notebooks/` rồi chạy tuần tự 86 ô mã của Notebook 02. Các ô đầu bật chế độ ngoại tuyến. Không cần GPU.
+3. Mục 11 tạo hình 11–12. Nếu PNG đã tồn tại, notebook yêu cầu nội dung trùng từng byte và dừng khi khác. Mục 12 kiểm tra Git bỏ qua đủ bảy đường dẫn, ghi vào thư mục tạm cùng ổ đĩa và chỉ công bố `v1` sau khi kiểm tra dữ liệu và DataLoader.
+4. Nếu đã có `v1`, cùng quy trình sẽ kiểm tra lại và tái sử dụng khi hợp lệ. Commit nền phải nằm trong lịch sử HEAD. Khi gặp sai lệch, giữ nguyên bản hiện có và so với bản tái tạo riêng. Không sửa danh mục để bỏ qua lỗi.
+
+### Cấu trúc cục bộ
+
+Git bỏ qua `data/processed/uit_vsfc/v1/`. Các đường dẫn dưới đây tính từ thư mục đó.
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `text/train.parquet` | 11.424 mẫu Train sạch, giữ văn bản gốc, hai dạng chuẩn hóa, sentiment, topic và original_index |
+| `text/validation.parquet` | 1.583 mẫu và nhãn tham chiếu |
+| `text/train_conflicts.parquet` | Hai mẫu mâu thuẫn tách riêng, index 11293 và 11417 |
+| `qwen2_5_3b_instruct/train.parquet` | ID, mặt nạ, nhãn theo token và thông tin truy vết, chưa đệm |
+| `qwen2_5_3b_instruct/validation.parquet` | Prompt suy luận chưa đệm, không có đáp án hay labels |
+| `metadata.json` | Nguồn, schema, chính sách xử lý, prompt, revision, thống kê và môi trường xuất |
+| `checksums.sha256` | Sáu SHA-256 của năm Parquet và metadata, không tự băm |
+
+Test gồm 3.166 mẫu gốc. Notebook kiểm tra dữ liệu nguồn nhưng chưa xuất Test hay tạo đầu vào suy luận hàng loạt cho tập này. Chỉ áp dụng quy trình cố định cho Test khi đánh giá cuối cùng.
+
+### Kiểm tra và đọc lại
+
+Từ gốc dự án, dùng Python trong `.venv`. Ví dụ kiểm tra đúng sáu tên và mã băm trước khi đọc. Danh mục cần đến từ nguồn tin cậy. So sánh SHA-256 kiểm tra từng byte, còn mục 12 kiểm tra thêm schema, giá trị và thứ tự bản ghi.
+
+```python
+from pathlib import Path
+from hashlib import file_digest
+import pyarrow.parquet as pq
+
+base = Path("data/processed/uit_vsfc/v1")
+model_dir = "qwen2_5_3b_instruct"
+names = ["metadata.json", "text/train_conflicts.parquet"]
+names += [f"{folder}/{split}.parquet" for folder in ("text", model_dir)
+          for split in ("train", "validation")]
+lines = []
+for name in sorted(names):
+    with (base / name).open("rb") as stream:
+        lines.append(f"{file_digest(stream, 'sha256').hexdigest()}  {name}")
+if lines != (base / "checksums.sha256").read_text(encoding="utf-8").splitlines():
+    raise ValueError("Danh mục SHA-256 không khớp.")
+
+train = pq.read_table(base / model_dir / "train.parquet").to_pylist()
+validation = pq.read_table(base / model_dir / "validation.parquet").to_pylist()
+reference = pq.read_table(base / "text/validation.parquet").to_pylist()
+by_index = {row["original_index"]: row["sentiment"] for row in reference}
+expected = [by_index[row["original_index"]] for row in validation]
+```
+
+Trong Notebook 02 đã khởi tạo đến mục 12, có thể dùng `read_processed(train_file)` và `read_processed(val_file)`. Dùng `collate_training_batch` để đệm phải, `collate_inference_batch` để đệm trái. Chỉ ghép nhãn tham chiếu theo original_index trong cùng tập khi đánh giá. Không đưa metadata vào mô hình. Khi thay tokenizer hoặc khuôn hội thoại, cần mã hóa và kiểm định lại từ bảng văn bản.
+
 ## Xem kết quả và chạy từng phần
 
 Có thể đọc trực tiếp đầu ra đã lưu mà không chạy lại. Để kiểm tra trên máy khác, mở thư mục gốc trong VS Code, chọn kernel Python của `.venv` và kiểm tra `sys.executable`, `Path.cwd()`. Trong PowerShell có thể đặt `$env:HF_HUB_OFFLINE = "1"` và `$env:HF_DATASETS_OFFLINE = "1"` trước khi khởi động Jupyter để kiểm tra ngoại tuyến.
@@ -169,4 +228,4 @@ Trong tiến trình kiểm tra, đặt `HF_HUB_OFFLINE`, `HF_DATASETS_OFFLINE`, 
 
 Số liệu khớp với mốc `9dbec50f`. Hình 01–04 và 10 trùng từng byte. Hình 05–08 thể hiện cùng dữ liệu nhưng khác kích thước và pixel. Các PNG gốc được giữ nguyên. Chưa kiểm tra trên máy khác hay Linux.
 
-**Công việc tiếp theo.** Tiền xử lý chính thức, thực nghiệm PEFT, đo tài nguyên và demo Gradio chưa triển khai.
+**Mốc tiếp theo** là rà soát và commit kết quả của hai bước 11.11–11.12. Thực nghiệm PEFT, đo tài nguyên khi tinh chỉnh và demo Gradio vẫn ở giai đoạn dự kiến.

@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 18/12/2026. Đã hoàn thành nhóm bước 11.6–11.10. Mốc tiếp theo là kiểm tra và tạo commit thứ mười.**
+**Cập nhật ngày 18/12/2026. Đã hoàn thành bước 11.12 và Notebook 02 cho UIT-VSFC v1. Mốc tiếp theo là rà soát và commit kết quả bước 11.11–11.12.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -203,7 +203,7 @@ Các tệp gốc ngoài Notebook 01, README và nhật ký được giữ nguyê
 
 ### Xử lý mâu thuẫn nhãn trong các thực nghiệm chính trên UIT-VSFC
 
-**Đã quyết định sau bước 10.6, chưa thực hiện tiền xử lý.** Chưa tạo dữ liệu trong `data/processed/` hay tệp lưu riêng các bản ghi mâu thuẫn.
+**Đã quyết định sau bước 10.6, áp dụng tại bước 11.4 và lưu tại bước 11.11.** Hai bản ghi mâu thuẫn nằm riêng trong `data/processed/uit_vsfc/v1/text/train_conflicts.parquet`.
 
 - Khi tiền xử lý chính thức, nhóm các bản ghi Train theo nội dung chuẩn hóa bằng `normalize_for_audit` ở bước 10.5. Nếu một nhóm có nhiều giá trị `sentiment` khác nhau, tách toàn bộ nhóm khỏi Train và lưu riêng cùng index gốc để truy vết và phân tích định tính. Không tự ý sửa nhãn.
 - Với dữ liệu hiện tại, chỉ một nhóm thỏa tiêu chí, gồm hai index `11293` và `11417`. Theo mô phỏng ở bước 10.6, Train dự kiến còn 11.424 trong 11.426 mẫu, bảo toàn 99,982496%. Số mẫu tiêu cực, trung tính và tích cực lần lượt là 5.324, 458 và 5.642. Imbalance Ratio dự kiến là 12,318777.
@@ -384,7 +384,53 @@ Khảo sát 24 cấu hình từ độ dài Train, dùng cùng một hoán vị s
 
 Đã xuất và kiểm tra trực quan [Hình 11](figures/11_padding_strategy_comparison.png) và [Hình 12](figures/12_dynamic_padding_efficiency.png) ở 320 DPI. Ảnh nhúng trùng từng byte với PNG. SHA-256 của chín hình cũ, Notebook 00–01, ba Parquet và năm tệp cache không đổi.
 
-Giữ đệm động. Sắp xếp toàn cục chỉ là tham chiếu. Chưa chọn cỡ lô huấn luyện, kiểm chứng generate(), đo VRAM, thời gian hay khả năng chạy GPU 6 GB. Hoàn thành nhóm 11.6–11.10 trong cây làm việc. Chưa stage hoặc commit. Mốc tiếp theo là rà soát nhóm thay đổi và tạo commit thứ mười.
+Giữ đệm động. Sắp xếp toàn cục chỉ là tham chiếu. Chưa chọn cỡ lô huấn luyện, kiểm chứng generate(), đo VRAM, thời gian hay khả năng chạy GPU 6 GB. Nhóm 11.6–11.10 đã được lưu tại commit thứ mười `477d1bab`.
+
+## Bước 11.11 đã hoàn thành — lưu trữ và kiểm định UIT-VSFC v1
+
+Mục 12 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) bổ sung 22 ô, giữ nguyên 187 ô ở commit `477d1bab`, kể cả đầu ra. Kernel mới của `.venv` chạy tuần tự ngoại tuyến 86/86 ô mã, không có đầu ra lỗi. Notebook có 123 ô Markdown. Cảnh báo TCP và luồng selector như bước 11.1.
+
+Lần xuất đầu vào `data/processed/uit_vsfc/v1/` dùng pandas 3.1.2, PyArrow 26.0.1 và Zstandard. Git bỏ qua cả bảy đường dẫn. Đã ghi trong thư mục tạm cùng ổ đĩa, đọc lại, đối chiếu toàn bộ bản ghi và kiểm tra DataLoader trước khi đổi tên thư mục. Nếu v1 đã tồn tại, notebook chỉ kiểm tra và tái sử dụng khi tương đương, dừng nếu khác biệt.
+
+| Tệp trong v1 | Dòng | Cột | Byte |
+| --- | ---: | ---: | ---: |
+| `text/train.parquet` | 11.424 | 6 | 944.801 |
+| `text/validation.parquet` | 1.583 | 6 | 133.893 |
+| `text/train_conflicts.parquet` | 2 | 6 | 3.840 |
+| `qwen2_5_3b_instruct/train.parquet` | 11.424 | 8 | 380.293 |
+| `qwen2_5_3b_instruct/validation.parquet` | 1.583 | 5 | 49.876 |
+| `metadata.json` | — | — | 5.915 |
+| `checksums.sha256` | — | — | 555 |
+| Tổng | | | 1.519.173 |
+
+Tổng 1,448796 MiB. Schema phiên bản 1 dùng original_index int64. Ba bảng văn bản giữ sentence, sentence_audit, sentence_model dạng string và sentiment, topic dạng int32. Hai bảng token giữ input_ids list<int32>, attention_mask list<int8>, prompt_length và sequence_length int32. Riêng Train thêm labels list<int32>, completion_length và supervised_token_count int32. Chưa đệm hoặc cắt. Nhãn tham chiếu Validation truy xuất qua original_index trong bảng văn bản. Không xuất Test.
+
+Đối chiếu từng trường và thứ tự của năm bảng đều khớp, không có null. Index 11293 và 11417 chỉ nằm trong nhóm mâu thuẫn của Train. Tổng ID và tổng mặt nạ đều bằng 986.454 trên Train và 127.560 trên Validation. Độ dài lớn nhất lần lượt 246 và 232, bao phủ 100% ở ngưỡng 256. Train có 929.334 token prompt, 57.120 completion, 34.272 token tên lớp, 11.424 EOS được giám sát, 45.696 đích và 940.758 vị trí bỏ qua.
+
+DataLoader CPU cỡ lô 4, giữ thứ tự và lô cuối, num_workers=0. Train có 2.856 lô, 1.117.732 vị trí, 131.278 PAD, 45.696 đích và 1.072.036 vị trí bỏ qua. Validation có 396 lô, 144.278 vị trí và 16.718 PAD. Khớp toàn bộ bộ đếm ở mục 11.8.
+
+Metadata UTF-8 ghi revision, ba SHA-256 nguồn, cấu hình prompt, tokenizer, loss, đệm, schema và môi trường. SHA-256 khuôn hội thoại là `cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f`. Sáu mã SHA-256 trong danh mục đều khớp sau khi công bố. Danh mục không tự băm. Xem đầy đủ tại mục 12.11. Hai notebook trước, 11 PNG, ba Parquet gốc và năm tệp cache không đổi.
+
+Kiểm tra đọc lại của bước 11.11 xác nhận độ trung thực khi lưu trong cùng phiên. Các phép kiểm tra độc lập và tái sử dụng được thực hiện ở bước 11.12.
+
+## Bước 11.12 đã hoàn thành — tái lập quy trình tiền xử lý UIT-VSFC
+
+Đã bổ sung mục 13 và 14 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) bằng 15 ô Markdown. Tổng 224 ô gồm 86 ô mã và 138 ô Markdown. Giữ nguyên 209 ô cũ và đầu ra. Bản trước khi thêm báo cáo có SHA-256 `0a30d8d4fd4eb606001ac83d3f444a4dd6f1b09a171b5be378df01e574e16146`. Mã bước 11.11 chưa commit, nền Git là `477d1bab`.
+
+| Kiểm tra | Giây | Kết quả |
+| --- | ---: | --- |
+| A, đọc đĩa và mã hóa độc lập | 45,85 | 6/6 mã băm khớp. Đúng schema, chỉ số, văn bản, nhãn và tất cả chuỗi Train, Validation |
+| B, có sẵn v1 | 138,09 | 86/86 ô mã, tái sử dụng cả bảy tệp, giữ SHA-256 và thời gian sửa, không tạo bản dư |
+| C, chưa có v1 | 178,59 | 86/86 ô mã, tự tạo bảy tệp trùng từng byte với bản chính |
+| DataLoader từ tiến trình riêng | 12,34 | Khôi phục chính xác 13.007 mẫu sau đệm, số liệu khớp bước 11.10 |
+
+B và C dùng hai kernel mới trên Windows, ngoại tuyến, CPU, vùng tạm riêng và bản sao Git cục bộ không liên kết cứng. Sao chép trình khởi chạy cùng pyvenv.cfg và đọc thư viện đã cài trong .venv qua tệp .pth. Không sửa mã notebook. Cả hai chạy đủ số thực thi 1–86. Thời gian tính từ khởi động kernel đến hết ô mã cuối. Các tiến trình có chạy đồng thời. Đã dọn bản sao tạm.
+
+So khớp từng trường theo thứ tự và từng phần tử danh sách của cả năm Parquet. Không có khác biệt metadata. Kiểm tra riêng từng danh mục. Cả hai lần tạo lại hình 11–12 đều trùng số liệu của bảng 24 cấu hình, kích thước, DPI, pixel và SHA-256. A xác nhận Train sạch 11.424/11.426 (99,982496%), tỷ số mất cân bằng 12,318777 và 45.696 đích. DataLoader cỡ lô 4 dùng lại bảy định nghĩa hàm từ notebook. Train có 1.117.732 vị trí, 131.278 PAD, 1.072.036 nhãn -100. Validation có 144.278 vị trí, 16.718 PAD.
+
+Sáu bản thử thiếu Parquet, sai hash, khác revision tokenizer, khác MAX_LENGTH, sai một nhãn và sai schema đều bị từ chối, không bị ghi đè. Bốn ca cuối đã cập nhật checksum để kiểm tra nội dung. Thử thêm prompt, revision dữ liệu và hash gốc sai cũng bị từ chối. Mục 12.8 chấp nhận commit tổ tiên. V1 không lưu thời gian. Với cùng tập khóa provenance, giá trị created_at khác nhau được chấp nhận trong thử nghiệm mô phỏng. Thêm khóa này chỉ ở tệp lưu bị từ chối do thay đổi schema.
+
+Chưa kiểm tra trên máy khác hoặc môi trường thư viện khác. Chưa huấn luyện, đo Macro-F1 hoặc đánh giá Test. Đã cập nhật [README](README.md) với cách tái tạo và đọc v1. Kết thúc giai đoạn 11 trong phạm vi cấu hình đã kiểm tra. Chưa stage hay commit.
 
 ## Phần chưa thực hiện
 
