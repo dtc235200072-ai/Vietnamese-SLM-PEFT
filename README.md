@@ -4,7 +4,7 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Tiến độ đến bước 10.8.** Đã tổng kết phân tích khám phá dữ liệu (EDA) UIT-VSFC và rà soát Notebook 01. Bước 10.9 sẽ kiểm tra khả năng tái lập tuần tự từ kernel mới. Xem [nhật ký tiến độ](PROGRESS.md) để biết các kiểm tra đã thực hiện và hạn chế còn lại.
+**Tiến độ đến bước 10.9.** Đã tổng kết phân tích khám phá dữ liệu (EDA) UIT-VSFC và rà soát Notebook 01. Đã chạy thành công 70/70 ô mã từ kernel mới trên Windows. Xem [nhật ký tiến độ](PROGRESS.md) để biết các kiểm tra đã thực hiện và hạn chế còn lại.
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -154,11 +154,19 @@ if download_tokenizer:
 Có thể đọc trực tiếp đầu ra đã lưu mà không chạy lại. Để kiểm tra trên máy khác, mở thư mục gốc trong VS Code, chọn kernel Python của `.venv` và kiểm tra `sys.executable`, `Path.cwd()`. Trong PowerShell có thể đặt `$env:HF_HUB_OFFLINE = "1"` và `$env:HF_DATASETS_OFFLINE = "1"` trước khi khởi động Jupyter để kiểm tra ngoại tuyến.
 
 1. **Notebook 00.** Các ô 1, 3, 5 kiểm tra môi trường và GPU. Ô 14 kiểm tra bitsandbytes, ô 16 thử NF4 trên ma trận giả lập với seed 42. Tránh các ô cài đặt và ô 22 ghi đè `requirements.txt`. Nhãn minh họa ở ô 20–21 khác quy ước UIT-VSFC. Notebook này còn đường dẫn cố định của máy ban đầu.
-2. **Notebook 01.** Đếm ô từ 1, kể cả Markdown. Chạy ô 2–3 để thiết lập thư viện và đường dẫn. Kernel có thể bắt đầu tại thư mục gốc hoặc `notebooks/`. Cần có `requirements.txt`, Notebook 01 và thư mục `data/raw/`. Ô 4 xác minh SHA-256, ô 5 đọc Parquet cục bộ. Nhật ký tải trong đầu ra ô 4 thuộc phiên cũ.
+2. **Notebook 01.** Đếm ô từ 1, kể cả Markdown. Chạy ô 2–3 để thiết lập thư viện và đường dẫn. Kernel có thể bắt đầu tại thư mục gốc hoặc `notebooks/`. Cần có `requirements.txt`, Notebook 01 và thư mục `data/raw/`. Ô 4 xác minh SHA-256, ô 5 đọc Parquet cục bộ.
 3. **Chất lượng và độ dài.** Sau ô 2–5, chạy các ô mã 6–42 theo thứ tự vật lý. Ô 40 định nghĩa hàm IQR, ô 41 gọi hàm, ô 42 tính giao và hợp theo index.
 4. **Tokenizer và chuỗi.** Sau ô 2–3, chạy các ô mã 45–89 theo thứ tự. Nếu chỉ phân tích chuỗi hoàn chỉnh, chạy ô 45–46 trước ô 65–89. Ô 65 dùng lại tokenizer cục bộ ở ô 46.
 5. **Giao nhau và mâu thuẫn.** Sau ô 2–3, mục 2.5 sử dụng ba Parquet và tám hình 01–08. Mục 2.6 chỉ cần Train và hàm ở ô 95. Khi chạy riêng mục 2.6, thực thi ô 2–3, 95 rồi các ô mã 111–124. Mục 2.7 tổng kết kết quả và quyết định.
 
 Các ô vẽ giữ tệp PNG đã có. Ô 105 kiểm tra cả nội dung nhị phân của hình 10, có thể phát hiện khác biệt do môi trường kết xuất. Khi kiểm tra tái lập, dùng bản làm việc riêng và đối chiếu với chín hình gốc.
 
-**Công việc tiếp theo.** Bước 10.9 sẽ kiểm tra các đầu ra từ kernel mới. Tiền xử lý chính thức, thực nghiệm PEFT, đo tài nguyên và demo Gradio chưa triển khai.
+### Kiểm tra tuần tự đã thực hiện ngày 17/12/2026
+
+Dùng bản sao riêng có Notebook 01, requirements.txt, ba Parquet và ba JSON đúng đường dẫn revision ở trên. Tạo thư mục figures trống và liên kết thư mục .venv của bản sao tới .venv gốc bằng junction trên Windows. Chạy từ gốc bản sao với Python 3.12.10.
+
+Trong tiến trình kiểm tra, đặt `HF_HUB_OFFLINE`, `HF_DATASETS_OFFLINE`, `TRANSFORMERS_OFFLINE` và `HF_DATASETS_DISABLE_PROGRESS_BARS` bằng `1`. Dùng thư mục tạm riêng cho IPYTHONDIR, MPLCONFIGDIR, HF_HOME và HF_DATASETS_CACHE. Đặt `MPLBACKEND=module://matplotlib_inline.backend_inline`. Xóa đầu ra và số lần thực thi trên bản sao. Dùng jupyter_client 8.10.0 khởi động ipykernel 7.4.0 mới trên 127.0.0.1 có khóa xác thực, gọi `execute_interactive` theo thứ tự từng ô mã và đóng kernel sau khi thu đầu ra.
+
+Số liệu khớp với mốc `9dbec50f`. Hình 01–04 và 10 trùng từng byte. Hình 05–08 thể hiện cùng dữ liệu nhưng khác kích thước và pixel. Các PNG gốc được giữ nguyên. Chưa kiểm tra trên máy khác hay Linux.
+
+**Công việc tiếp theo.** Tiền xử lý chính thức, thực nghiệm PEFT, đo tài nguyên và demo Gradio chưa triển khai.

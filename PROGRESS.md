@@ -1,8 +1,8 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 17/12/2026. Đã hoàn thành rà soát bước 10.8. Chưa kiểm tra tái lập tuần tự ở bước 10.9.**
+**Cập nhật ngày 17/12/2026. Đã hoàn thành bước 10.9 trên Windows.**
 
-**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện và chưa triển khai bước 10.9.
+**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
 ## Công việc đã hoàn thành
 
@@ -124,7 +124,7 @@ Các ngưỡng nhỏ nhất trong danh sách đạt 99%, 99,5%, 99,9% và 100% l
 
 - Không có khóa chung hay bản ghi bị ảnh hưởng trong cả ba giao đôi và giao ba, trước và sau chuẩn hóa. Số khóa riêng biệt lần lượt là 11.425, 1.583 và 3.166 ở cả hai cách so sánh. Không tạo hình 09 vì mọi số đếm giao đều bằng 0.
 - Hàm `normalize_for_audit` dùng NFC, chữ thường, thu gọn khoảng trắng và bỏ khoảng trắng trước dấu câu thông dụng. Đã kiểm tra tính lũy đẳng trên 16.175 câu và đối chiếu phép giao bằng bảng tần số. Đây chỉ là khóa kiểm tra.
-- TF-IDF ký tự 3–5, L2, float64, scikit-learn 1.10.0, chỉ fit trên Train. Có 79.320 đặc trưng, không có câu dưới ba ký tự và có một vector bằng 0 trên Test. Tích ma trận thưa theo lô 128 hàng, loại cặp cùng khóa chuẩn hóa. Lần chạy lưu trong notebook mất 6,227 giây, trong đó so sánh cosine mất 1,737 giây.
+- TF-IDF ký tự 3–5, L2, float64, scikit-learn 1.10.0, chỉ fit trên Train. Có 79.320 đặc trưng, không có câu dưới ba ký tự và có một vector bằng 0 trên Test. Tích ma trận thưa theo lô 128 hàng, loại cặp cùng khóa chuẩn hóa. Lần chạy ở bước 10.5 mất 6,227 giây, trong đó so sánh cosine mất 1,737 giây.
 
 | Cặp tập | ≥ 0,90 | ≥ 0,95 | ≥ 0,98 | ≥ 0,99 |
 | --- | ---: | ---: | ---: | ---: |
@@ -162,11 +162,42 @@ Mốc đối chiếu là `41f5aa32`. Trước khi sửa có 137 ô (69 mã, 68 M
 - **Giới hạn.** IPython cảnh báo về quyền đặt thuộc tính thư mục security/pid và kết nối TCP không mã hóa. Git cảnh báo chuyển LF sang CRLF khi xử lý tệp sau này.
 - **Tài liệu tham khảo UIT-VSFC.** Đã dẫn bài báo của Nguyen và cộng sự (KSE 2018, IEEE, tr. 19–24) tại ô 1, bổ sung mục 3 ở ô 137 và cập nhật README. Đã đối chiếu tên bài, năm tác giả, số trang và [DOI 10.1109/KSE.2018.8573337](https://doi.org/10.1109/KSE.2018.8573337) với [DBLP](https://dblp.org/rec/conf/kse/NguyenNNTN18.html). IEEE Xplore yêu cầu xác minh JavaScript. Nguồn tải Parquet vẫn là Hugging Face tại revision `2d76906157232f87e9883fa37ebfc91ffdee1f83`. Chỉ sửa hai ô Markdown, giữ nguyên mã và đầu ra sau bước 10.8.
 
-### Việc cần kiểm tra ở bước 10.9 (chưa triển khai)
+## Bước 10.9 đã hoàn thành — kiểm tra tái lập ngày 17/12/2026
 
-1. Kiểm tra tuần tự trên bản làm việc riêng từ kernel mới, ngoại tuyến. Đối chiếu các ô đã đổi mã 2–5, 8, 16, 21–23, 25–27, 32, 38–39, 45–46, 58, 60, 65, 78, 82, 84, 91, 105 và 111. Ô 3–4 đã kiểm tra riêng ngoài kernel, ô 46 chỉ kiểm tra phần đường dẫn. Nhật ký tải ô 4 là đầu ra cũ. Không suy ra khả năng tái lập từ các đầu ra đã lưu.
-2. Kiểm tra thứ tự vật lý 11–12, 40–42 và các mốc khởi động lại kernel trước đây. Xác nhận số liệu, biểu đồ, định dạng hiển thị, ảnh hưởng của cấu hình kết xuất đến hình 10 và mọi cảnh báo. Không tự đánh lại execution count.
-3. Kiểm tra hàm chuẩn hóa ở ô 95 trước mục 2.6, kiểm tra lại mã băm và các bảng tổng kết sau khi thực thi. Chưa tạo dữ liệu đã xử lý.
+Nguồn `9dbec50f12029fe92269617b88c2b31e8038be94`, Git sạch. Một lần chạy riêng theo [quy trình ngoại tuyến](README.md) với `.venv\Scripts\python.exe` của dự án, Python 3.12.10 trên Windows. Từ lúc khởi động đến khi đóng kernel mất 126,061 giây, gồm cả lưu bản sao. Kernel cấp số 1–70 theo thứ tự vật lý, kể cả ô 11–12 và 40–42. Không có lỗi ô hay cảnh báo trong đầu ra. Giữ 137 ID, 67 ô Markdown và chín hình nhúng. Chỉ sửa cách in đường dẫn ở ô 3, 4, 91, 111 trước khi chạy và cập nhật trạng thái ô 1. Ô 4 chỉ báo xác minh Parquet.
+
+- Cả ba tập khớp 11.426 / 1.583 / 3.166, không thiếu giá trị hoặc trùng cả dòng. Bảo toàn index. Phân bố nhãn Train và Validation khớp, IR Train 12,320961, chênh lệch lớn nhất 2,07 điểm phần trăm.
+- Trung bình 59,08 ký tự và 14,31 đơn vị theo khoảng trắng. Ngưỡng IQR 136 và 30,5 cho 632 và 755 ngoại lệ, giao 627, riêng 5 và 128, hợp 760.
+- Qwen2.5-3B-Instruct từ ba JSON cục bộ tại `aa8e72537993ba99e69dfaafa59ed015b17504d1`. Mã hóa đủ Train, giữ prompt, kiểm tra tiền tố và năm token trả lời kèm kết thúc. Tổng gốc / suy luận / huấn luyện là 185.964 / 929.523 / 986.653. Các phân vị khớp. Số mẫu vượt 128 / 160 / 192 / 256 là 103 / 12 / 2 / 0. Đệm cố định tại 256 chiếm 66,2689%. Giữ cấu hình đã chọn.
+- Không giao nguyên văn hay sau chuẩn hóa. TF-IDF chỉ fit Train, 79.320 đặc trưng, vector 0 lần lượt 0 / 0 / 1. Cosine từ 0,90 có 138 cặp, từ 0,95 có 9, từ 0,98 và 0,99 đều không có. So sánh mất 1,504 giây trong tổng 3,879 giây của mục 2.5.
+- Trước và sau chuẩn hóa chỉ có nhóm 11293 và 11417. Mô phỏng còn 11.424 mẫu, IR 12,318777, giữ 99,982496%. Chưa loại dòng hay tạo dữ liệu processed.
+- Văn bản đầu ra chỉ khác ở đường dẫn, nhật ký tải, thanh tiến độ và thời gian. Console kiểm tra ban đầu dùng CP1258 gây lỗi in tiếng Việt, đã chuyển tiến trình sang UTF-8. ipykernel cảnh báo TCP chưa mã hóa dù giới hạn loopback và có xác thực. ZeroMQ dùng thêm luồng selector qua Tornado trên Windows.
+- Tạo đủ chín PNG, không có hình 09. Giải mã thành công ở 299,9994 DPI. Kiểm tra tiêu đề, trục, chú thích, dấu tiếng Việt và dữ liệu không thấy chồng chữ nghiêm trọng. Hình 01–04 và 10 trùng từng byte. Hình 05–08 dùng DejaVu Sans theo mã, metadata cùng Matplotlib 3.11.2, khác kích thước và pixel sau quy đổi về cùng kích thước. Chưa xác định chính xác nguyên nhân kết xuất hoặc thử trên máy khác.
+
+### SHA-256 tại mốc nguồn và bản kiểm tra
+
+Các tệp gốc ngoài Notebook 01, README và nhật ký được giữ nguyên. Cột cuối cho PNG là kết quả xuất riêng.
+
+| Tệp | SHA-256 ban đầu | Bản kiểm tra |
+| --- | --- | --- |
+| `notebooks/00_environment_check.ipynb` | `2439382b2f0eb13fb87eb4775b0ba5667bfc3c855cd2f795251317e3e17baedf` | Trùng |
+| `notebooks/01_uit_vsfc_analysis.ipynb` | `144f1d03150b1834082fd115e8ab5c2e5033d90731b6b7c24a5d4854f7d5e642` | `53e7057cc016646eec935a23a473e39f665956ff09f6e96bb5f445b5681b4a29` |
+| `data/raw/uit_vsfc/default/test/0000.parquet` | `74a223204066690a2d6b6c3dac85178e8acc43b0a7f2b11e25e52d5837911e78` | Trùng |
+| `data/raw/uit_vsfc/default/train/0000.parquet` | `7545fbab6bcebf2ee8bc529d455edb6ce626f71354c24e0422e9f2832806311a` | Trùng |
+| `data/raw/uit_vsfc/default/validation/0000.parquet` | `68b0a7c97ced26c8c971e0a996719a345e7897870e8d3ea0d319cdce16b90514` | Trùng |
+| `figures/01_sentiment_distribution.png` | `c2d330d7d42c54dd51c85d6c5f32ee820708caacecc17e31b83534e5858770d0` | Trùng |
+| `figures/02_train_validation_distribution.png` | `446e01aaa5ae6dae2dec9e1d30ad04a6f881bf09e2ab5ecd024749ef1d677a29` | Trùng |
+| `figures/03_text_length_histogram.png` | `0a764cd65ae07ca79c74079abf6f931b5a1e506e04f36f1431530a09109a2ba9` | Trùng |
+| `figures/04_text_length_boxplot.png` | `519273eefbd8480fbf0505047b6a57d3368086eba54a911fe2c7e38426b23f4b` | Trùng |
+| `figures/05_token_length_distribution.png` | `10678f698d64cb6a6d469e9ce353145eb774217e03c473839f44b45617755945` | `3bb5df8c6f700f532fc8a98de7ff76c46e10320893efc5dcdea851b1de77d14b` |
+| `figures/06_token_length_coverage.png` | `7bf21feb315b6a08f5628489d97f9db316b750ecf776845d7bfac649d752e09d` | `88d04e7107ff28d5d7d68b3127b88ce10b3deab4b62781e5bbe7a660fc802d43` |
+| `figures/07_sequence_length_comparison.png` | `9ef9bd9b478ac753c65723c25a7575f01b25b54448add47fd77d5421c6eb4721` | `4fadcddd3a53784b27cf5b63afb1c98e0d603b8d4f21e192d06ab6f202116e01` |
+| `figures/08_max_length_analysis.png` | `8ab2a3b13eb77640e95bac2554f0aabeb37306952c31583ccc3b1c82b3f79ec0` | `2bbebb4eac679dddb09df51a791c6a5f721afcc476f055d18a26b7766c38501f` |
+| `figures/10_near_duplicate_similarity.png` | `485f4ecd5e973cec3084e2620eb71672c5dc78ad5ae3d8fc3b69f5063f399008` | Trùng |
+| `requirements.txt` | `4d969687aca6d4ea89140042bf742f1a43e50f7f8c43d1e4b4ea27fac84d4553` | Trùng |
+| `README.md` | `8b46f9979cda1c70660d2634ac74af42f848747157b66ad553abf2e09ef58c90` | `7b942461120b2539d4f814b62c61445a16bcde475203c7657fa15120e7dd1e97` |
+| `AGENTS.md` | `da9f4196127fd045b0be793e578843aef6f62d9628b8a049fa55b0e744dbaca4` | Trùng |
+| `.gitignore` | `daf0ba6135365d61e2656b707f25790c9b00acacd57ebff6ae9336d9128c68cd` | Trùng |
 
 ## Quyết định nghiên cứu đã thống nhất
 
@@ -207,9 +238,8 @@ Số ô bên dưới tính từ 1, gồm cả Markdown.
 | Notebook 00, ô 20–21 | Ví dụ dùng 0 tích cực và 2 tiêu cực, đảo với UIT-VSFC. Thống nhất tên lớp trước khi dùng lại. Điểm số từ bốn mẫu minh họa không đại diện cho kết quả mô hình. |
 | Notebook 00, các ô cài đặt và ô 22 | Chạy toàn bộ có thể cài lại gói và ghi đè `requirements.txt`. Các cảnh báo kết nối, NumPy và IProgress thuộc lần thiết lập ban đầu. Các ô sau đã nhập được NumPy và ipywidgets. |
 | Notebook 00 | Đường dẫn gốc vẫn cố định trên máy ban đầu. Chưa chỉnh sửa Notebook 00. |
-| Notebook 01, ô 40–41 | Lần chạy lưu trong tệp là 34 cho ô định nghĩa, 33 cho ô gọi. Khi tái lập, chạy định nghĩa trước rồi gọi hàm. Kết quả lưu khớp phép tính độc lập. |
 | Tiền xử lý | Khi áp dụng quyết định sau bước 10.6, đối chiếu số mẫu thực tế với mô phỏng và ghi lại nơi lưu Train đã xử lý cùng các bản ghi tách riêng. |
 
 ## Phần chưa thực hiện
 
-Bước **10.9** chưa thực hiện. Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
