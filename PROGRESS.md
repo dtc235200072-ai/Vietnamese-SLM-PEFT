@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 17/12/2026. Đã hoàn thành các bước 11.1–11.5. Bước tiếp theo là 11.6.**
+**Cập nhật ngày 18/12/2026. Đã hoàn thành nhóm bước 11.6–11.10. Mốc tiếp theo là kiểm tra và tạo commit thứ mười.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -214,7 +214,7 @@ Các tệp gốc ngoài Notebook 01, README và nhật ký được giữ nguyê
 
 - Chọn `max_length = 256` cho **chuỗi huấn luyện hoàn chỉnh**. Dùng đệm động (Dynamic Padding) đến độ dài của chuỗi dài nhất trong từng batch.
 - Giữ nguyên prompt khảo sát tại bước 10.4.6, gồm `SYSTEM_PROMPT`, `USER_PROMPT` và các dấu xuống dòng trong ô 67 của [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb).
-- Dự kiến dùng **Completion-only Loss** để chỉ tính hàm mất mát trên phần trả lời của trợ lý và token kết thúc phù hợp. Chưa triển khai cơ chế tính loss.
+- Đã tạo nhãn **Completion-only Loss** ở bước 11.9. Giám sát tên lớp và EOS Assistant, bỏ qua prompt và xuống dòng sau EOS. Đã kiểm thử hàm mất mát với logits giả lập trên CPU.
 - Nếu cần cắt ngắn, chỉ giới hạn nội dung phản hồi. Giữ nguyên chỉ dẫn, nhãn đầu ra và token kết thúc, sau đó dựng lại hội thoại và kiểm tra độ dài toàn chuỗi.
 - Giữ nguyên phân bố nhãn tự nhiên và dùng **Macro-F1** làm chỉ số đánh giá chính. Chỉ cân nhắc phương án dự phòng `max_length = 192` khi thực nghiệm cho thấy giới hạn bộ nhớ.
 
@@ -292,7 +292,99 @@ Mục 6 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) giữ ngu
 - Bốn bảng đúng cấu trúc, không có lỗi văn bản, chuẩn hóa hay miền nhãn. Train sau tách không còn nhóm trùng theo ba cột gốc hoặc từng khóa văn bản, không còn mâu thuẫn theo hai khóa chuẩn hóa. Cả chín phép giao chính xác đều bằng 0. Chưa loại trừ gần trùng hoặc các dạng rò rỉ khác.
 - Theo thứ tự tiêu cực, trung tính, tích cực, Train có 5.324 / 458 / 5.642 mẫu, Validation có 705 / 73 / 805. IR Train 12,318777. Chênh lệch tuyệt đối lớn nhất 2,067950 điểm phần trăm ở lớp tiêu cực.
 
-Dữ liệu đủ điều kiện chuyển sang xây dựng prompt và mã hóa với `sentence_model`. Chỉ dùng `sentence_audit` để kiểm tra. Chưa ghi dữ liệu processed hoặc triển khai bước 11.6.
+Dữ liệu đủ điều kiện chuyển sang xây dựng prompt và mã hóa với `sentence_model`. Chỉ dùng `sentence_audit` để kiểm tra. Các bước 11.1–11.5 đã được lưu tại `e23c5d44`.
+
+## Bước 11.6 đã hoàn thành — xây dựng Prompt và khuôn hội thoại
+
+Mục 7 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) giữ nguyên 79 ô trước. Kernel mới của `.venv` chạy ngoại tuyến 41/41 ô mã, không có đầu ra lỗi. Notebook có 57 ô Markdown. Cảnh báo TCP loopback và luồng selector như bước 11.1.
+
+- Dùng Qwen2Tokenizer nhanh của `Qwen/Qwen2.5-3B-Instruct` với Transformers 5.27.1, snapshot cục bộ `aa8e72537993ba99e69dfaafa59ed015b17504d1`. Đối chiếu revision với ô 46 và so sánh chính xác hai prompt, ánh xạ nhãn với ô 67 của Notebook 01. Giữ nguyên khuôn mặc định.
+- `build_inference_messages` chỉ nhận phản hồi. `build_training_messages` thêm tên lớp ở lượt trợ lý. `render_inference_prompt` và `render_training_prompt` gọi `apply_chat_template` với `tokenize=False`. Minh họa Train theo index nhỏ nhất mỗi lớp (2, 6, 0 theo thứ tự ID).
+- 22/22 ca kiểm thử đạt. Không phát hiện token đặc biệt trong phản hồi hai tập. Cả 11.424 mẫu Train đạt kiểm tra vai trò, nội dung, tiền tố chuỗi và hậu tố. Cả 1.583 mẫu Validation đạt kiểm tra suy luận. Không tạo hội thoại Test. DataFrame, ba tệp Parquet và ba JSON tokenizer không đổi.
+
+Ở bước 11.6 chỉ kiểm tra chuỗi văn bản trước khi mã hóa hàng loạt.
+
+## Bước 11.7 đã hoàn thành — mã hóa và kiểm định chuỗi token
+
+Mục 8 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) giữ nguyên 98 ô trước. Kernel mới của `.venv` chạy ngoại tuyến thành công 50/50 ô mã, 69 ô Markdown. Không có đầu ra lỗi. Cảnh báo hạ tầng như bước 11.1. Dùng lại tokenizer mục 7. Kết quả trực tiếp là BatchEncoding chỉ có input_ids, mỗi mẫu là danh sách số nguyên. Kiểm tra miền ID theo toàn bộ từ vựng, thứ tự token đặc biệt và giải mã giữ nguyên khoảng trắng. Cả 20 ca kiểm thử đạt.
+
+Đã kiểm tra 37.438 chuỗi, không có chuỗi rỗng hoặc PAD. Mọi hội thoại mã hóa trực tiếp bằng khuôn đều khớp cách mã hóa văn bản đã kết xuất với `add_special_tokens=False`. Hai bảng `train_tokens` và `validation_tokens` dùng original_index trong bộ nhớ. Không mã hóa Test.
+
+| Tập và dạng chuỗi | Mẫu | Tổng token | Trung bình | P50 | P95 | P99 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train, phản hồi | 11.424 | 185.905 | 16,273197 | 13 | 37 | 56,77 | 176 |
+| Train, suy luận | 11.424 | 929.334 | 81,349265 | 78 | 102 | 122 | 241 |
+| Train, huấn luyện | 11.424 | 986.454 | 86,349265 | 83 | 107 | 127 | 246 |
+| Validation, phản hồi | 1.583 | 24.551 | 15,509160 | 13 | 35 | 53 | 167 |
+| Validation, suy luận | 1.583 | 127.560 | 80,581175 | 78 | 100 | 118 | 232 |
+
+Tái dựng đúng mốc Notebook 01 theo index. Tách hai mẫu giảm lần lượt 54 / 184 / 194 token ở ba dạng Train. Năm thay đổi khoảng trắng giảm thêm 5 token ở mỗi dạng. Mức 256 bao phủ 100% chuỗi Train và đầu vào Validation. Mức 192 có 2 chuỗi huấn luyện và 1 đầu vào Validation vượt ngưỡng. Chưa đệm hay cắt.
+
+Tiền tố khớp 11.424/11.424. Sau khi tách hậu tố theo độ dài suy luận, thu được ID tiêu cực `[45351, 124634, 129541]`, trung tính `[1282, 2185, 128439]`, tích cực `[51, 125531, 129541]`. Cả ba kết thúc bằng EOS 151645 và xuống dòng 198. Các bảng nguồn, ba Parquet và ba JSON tokenizer không đổi.
+
+Ở bước 11.7 chưa tạo attention mask hoặc nhãn huấn luyện. Nếu cắt phản hồi phải dựng lại chuỗi và kiểm tra lại tiền tố. Khi suy luận cần dự trù ngân sách sinh riêng.
+
+## Bước 11.8 đã hoàn thành — xây dựng Input IDs và Attention Mask
+
+Mục 9 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) giữ nguyên 119 ô trước. Kernel mới của `.venv` chạy ngoại tuyến 58/58 ô mã, không có đầu ra lỗi. Notebook có 81 ô Markdown. Cảnh báo hạ tầng giống bước 11.1.
+
+- Dùng lại `checked_ids` trong `validate_sequence`. Các hàm `base_features`, `build_attention_mask`, `build_training_features` và `build_inference_features` tạo danh sách ID và mặt nạ độc lập. Đạt 21/21 ca kiểm thử.
+- Hai danh sách bản ghi có `input_ids`, `attention_mask` và metadata `original_index`, `prompt_length`, `sequence_length`. Riêng `train_features` có thêm `completion_length`. Nhãn tham chiếu Validation nằm trong `df_validation_work`.
+- Train có 11.424 mẫu, 986.454 token (929.334 prompt và 57.120 completion), tổng mặt nạ 986.454, dài nhất 246. Validation có 1.583 mẫu, 127.560 token suy luận, tổng mặt nạ 127.560, dài nhất 232. Mọi đầu vào Validation đều khớp `encode_inference`.
+- Cả 13.007 mẫu giữ thứ tự và index, 26.014 danh sách độc lập, không có PAD, chuỗi rỗng, cắt ngắn hoặc vượt 256. Các bảng nguồn, ID, khuôn, từ vựng, Parquet và ba JSON tokenizer không đổi. Ước tính đệ quy các đối tượng Python có thể truy cập từ hai tập là 46,349 MiB (Train riêng 41,108, Validation riêng 5,248). Đây không phải bộ nhớ tăng thêm hoặc VRAM.
+
+Chưa tạo đặc trưng Test, ghi dữ liệu processed, tạo nhãn huấn luyện hay tính mất mát. Bước 11.9 cần dùng ranh giới theo từng mẫu, phân biệt EOS, xuống dòng và vị trí đệm khi xác định phần tính mất mát.
+
+## Bước 11.9 đã hoàn thành — nhãn huấn luyện và Completion-only Loss
+
+Mục 10 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) bổ sung 23 ô, giữ nguyên mã, Markdown, ID và thứ tự 139 ô trước. Kernel Jupyter mới của `.venv` chạy tuần tự ngoại tuyến 66/66 ô mã, không có đầu ra lỗi. Notebook có 96 ô Markdown. Lần đầu Windows khóa lịch sử IPython tạm khi đóng kernel trước khi lưu. Lần chạy lại dùng lịch sử trong bộ nhớ. Cảnh báo TCP và luồng selector như bước 11.1.
+
+- `build_completion_labels` đối chiếu tiền tố suy luận của từng mẫu, tìm EOS duy nhất trong completion và giải mã tên lớp theo sentiment nguồn. Giám sát toàn bộ tên lớp để học câu trả lời và EOS 151645 để học điểm dừng. Gán `IGNORE_INDEX = -100` cho prompt và xuống dòng 198 sau EOS vì đây là ký tự phân cách lượt. Vị trí đệm sau này cũng sẽ nhận -100.
+- `build_labeled_training_features` sao chép ID và attention mask, thêm labels cùng vị trí và supervised_token_count. Chỉ tạo `train_labeled_features` trong bộ nhớ. Không đưa metadata vào đối số dự kiến của mô hình. Không tạo nhãn huấn luyện cho Validation hay đặc trưng Test.
+- Đọc mã Transformers 5.27.1 trong `.venv`. Đường mặc định từ Qwen2ForCausalLM tới ForCausalLMLoss ghép logits ở vị trí t với đích ở t+1. Không dịch labels khi lưu.
+- Đạt 29/29 ca thử. Với PyTorch 2.10.0+cu128 trên CPU, seed 42 và từ vựng giả lập 8 ID, Cross-Entropy bằng 2,624278 khi dùng ignore_index, khi chỉ chọn đích hợp lệ và khi đổi logits ở các hàng bị bỏ qua. Tăng và giảm logit đúng 2 đơn vị lần lượt cho loss 1,069331 và 4,532970. Gradient trực tiếp ở các hàng bị bỏ qua bằng 0. Logits tại 2 và 4 dự đoán nhãn đầu tiên và EOS tại 3 và 5.
+
+| Phần chuỗi Train | Số token | Số đích tính loss |
+| --- | ---: | ---: |
+| Prompt | 929.334 | 0 |
+| Tên lớp | 34.272 | 34.272 |
+| EOS Assistant | 11.424 | 11.424 |
+| Xuống dòng sau EOS | 11.424 | 0 |
+| Tổng | 986.454 | 45.696 |
+
+Trong 57.120 token completion, mỗi mẫu đóng góp đúng 4 đích. Trên toàn chuỗi, 4,632350% vị trí được giám sát và 940.758 vị trí bị bỏ qua (95,367650%). Sau dịch, 45.696 trong 975.030 cặp dự đoán đóng góp vào loss (4,686625%). Tổng đích theo thứ tự tiêu cực, trung tính, tích cực là 21.296, 1.832 và 22.568.
+
+Kiểm định trên 11.424 mẫu không phát hiện lỗi. Hai index 11293 và 11417 vẫn bị tách. Có 60.286 danh sách độc lập giữa ba tập đặc trưng. DataFrame, bảng token, hai tập đặc trưng ban đầu, ba Parquet, cache và Notebook 00–01 không đổi.
+
+Chính sách ban đầu chưa được chứng minh tối ưu. Prompt vẫn cung cấp ngữ cảnh và có thể tham gia lan truyền gradient. Tỷ lệ mục tiêu thấp không đồng nghĩa chi phí giảm tương ứng. Chưa chạy forward, huấn luyện thật hoặc đo Macro-F1. Bước tiếp theo là 11.10.
+
+## Bước 11.10 đã hoàn thành — Data Collator và đệm động
+
+Mục 11 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) bổ sung 25 ô. Giữ nguyên cả 162 ô trước, gồm cả đầu ra. Kernel mới của `.venv` chạy ngoại tuyến 77/77 ô mã, không có đầu ra lỗi. Có 110 ô Markdown. Cảnh báo TCP và luồng selector như bước 11.1.
+
+- `collate_training_batch` đệm phải với PAD của tokenizer (151643), attention mask bằng 0 và labels bằng -100. Giữ nguyên nhãn bước 11.9, kể cả EOS Assistant (151645). `collate_inference_batch` đệm trái, chỉ xuất ID và mặt nạ, giữ token thực ở cột cuối. Cả hai chỉ cần trường mô hình, trả tensor torch.long trên CPU và giữ nguyên phía đệm của tokenizer.
+- Đệm đến độ dài lớn nhất từng lô. Giữ giới hạn 256, chưa dùng ngưỡng dự phòng 192, không làm tròn lên bội số, không cắt hay ghép chuỗi. Đạt 35/35 ca thử.
+- DataLoader dùng cỡ lô 4, shuffle=False, drop_last=False và num_workers=0. Đã kiểm tra lô đầu, giữa, cuối và khôi phục chính xác mọi hàng theo thứ tự gốc. Validation kết thúc bằng lô 3 mẫu. Train giữ 34.272 token tên lớp và 11.424 EOS. Số vị trí bỏ qua tăng từ 940.758 lên 1.072.036, đúng bằng phần đệm thêm.
+
+| Tập | Mẫu | Lô | Độ rộng lô | Token thực | Đệm | Tổng vị trí |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train | 11.424 | 2.856 | 77–246 | 986.454 | 131.278 | 1.117.732 |
+| Validation | 1.583 | 396 | 73–232 | 127.560 | 16.718 | 144.278 |
+
+Khảo sát 24 cấu hình từ độ dài Train, dùng cùng một hoán vị seed 42. Bảng ghi tỷ lệ đệm (%). Đệm cố định 256 cần 2.924.544 vị trí, gồm 1.938.090 PAD. Ở cỡ lô 4 theo thứ tự gốc, kết quả khớp DataLoader, sử dụng 88,2550% vị trí và giảm 1.806.812 vị trí (61,7810%) so với đệm cố định.
+
+| Cỡ lô | Cố định | Thứ tự gốc | Xáo trộn | Xếp theo độ dài |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 66,2698 | 0,0000 | 0,0000 | 0,0000 |
+| 2 | 66,2698 | 5,7239 | 5,7252 | 0,0101 |
+| 4 | 66,2698 | 11,7450 | 11,8072 | 0,0334 |
+| 8 | 66,2698 | 17,6737 | 17,6731 | 0,0772 |
+| 16 | 66,2698 | 23,4984 | 23,4357 | 0,1726 |
+| 32 | 66,2698 | 28,6039 | 28,8888 | 0,3759 |
+
+Đã xuất và kiểm tra trực quan [Hình 11](figures/11_padding_strategy_comparison.png) và [Hình 12](figures/12_dynamic_padding_efficiency.png) ở 320 DPI. Ảnh nhúng trùng từng byte với PNG. SHA-256 của chín hình cũ, Notebook 00–01, ba Parquet và năm tệp cache không đổi.
+
+Giữ đệm động. Sắp xếp toàn cục chỉ là tham chiếu. Chưa chọn cỡ lô huấn luyện, kiểm chứng generate(), đo VRAM, thời gian hay khả năng chạy GPU 6 GB. Hoàn thành nhóm 11.6–11.10 trong cây làm việc. Chưa stage hoặc commit. Mốc tiếp theo là rà soát nhóm thay đổi và tạo commit thứ mười.
 
 ## Phần chưa thực hiện
 
