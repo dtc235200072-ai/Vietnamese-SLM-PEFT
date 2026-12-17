@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 17/12/2026. Đã hoàn thành bước 10.9 trên Windows.**
+**Cập nhật ngày 17/12/2026. Đã hoàn thành các bước 11.1–11.5. Bước tiếp theo là 11.6.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -240,6 +240,60 @@ Số ô bên dưới tính từ 1, gồm cả Markdown.
 | Notebook 00 | Đường dẫn gốc vẫn cố định trên máy ban đầu. Chưa chỉnh sửa Notebook 00. |
 | Tiền xử lý | Khi áp dụng quyết định sau bước 10.6, đối chiếu số mẫu thực tế với mô phỏng và ghi lại nơi lưu Train đã xử lý cùng các bản ghi tách riêng. |
 
+## Bước 11.1 đã hoàn thành — khởi tạo cấu hình tiền xử lý UIT-VSFC
+
+Từ mốc `29a1a0e7`, đã tạo [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) gồm 10 ô Markdown và 5 ô mã. Kế thừa prompt ô 67, revision tokenizer ô 46 của Notebook 01, thứ tự nhãn và Macro-F1. Giữ giới hạn 256 token, dự phòng 192 và đệm động theo lô. Các số 11.426 / 1.583 / 3.166 và 11.424 mẫu Train sau khi tách nhóm mâu thuẫn là kỳ vọng từ EDA.
+
+Đã chạy tuần tự 5/5 ô mã trên mỗi kernel mới của `.venv` (Windows, Python 3.12.10), một lần từ gốc và một lần từ `notebooks/`. Lưu đầu ra lần thứ hai, số thực thi 1–5. Cả hai lần xác định đúng gốc, tìm thấy ba Parquet và kiểm tra cấu hình thành công. Không có đầu ra lỗi. Cảnh báo TCP chưa mã hóa trên loopback và luồng selector của ZeroMQ xuất hiện ở tiến trình kiểm tra.
+
+Ở bước 11.1 chỉ kiểm tra sự tồn tại của tệp.
+
+## Bước 11.2 đã hoàn thành — đọc và kiểm tra dữ liệu gốc UIT-VSFC
+
+Đã bổ sung mục 3.1–3.8 vào [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb), giữ nguyên 15 ô đầu. Kernel mới của `.venv` chạy ngoại tuyến 12/12 ô mã theo thứ tự từ thư mục `notebooks/`. Notebook có 19 ô Markdown và 12 ô mã. Không có đầu ra lỗi. Tiến trình kiểm tra vẫn có hai cảnh báo hạ tầng như bước 11.1.
+
+- SHA-256 tính theo khối 1 MiB trước và sau khi đọc đều khớp ba mã ở bước 10.9. Đọc riêng bằng `pandas.read_parquet`, giữ thứ tự và chỉ số gốc. Train 11.426, Validation 1.583 và Test 3.166, tổng 16.175 mẫu.
+- Mỗi bảng có ba cột riêng biệt, chỉ số dòng duy nhất. Kiểu dữ liệu là `str` cho sentence và `int64` cho sentiment, topic. Không có giá trị thiếu, văn bản rỗng, chỉ chứa khoảng trắng hoặc sai kiểu. Không có mã cảm xúc ngoài 0–2 hay mã chủ đề ngoài 0–3.
+- Số mẫu tiêu cực, trung tính và tích cực lần lượt là 5.325 / 458 / 5.643 trên Train và 705 / 73 / 805 trên Validation, khớp EDA. Test chỉ được kiểm tra tính toàn vẹn và hợp lệ.
+
+Ở bước 11.2 chưa chuẩn hóa, tách nhóm mâu thuẫn, tạo dữ liệu processed hay khởi tạo tokenizer. Train 11.424 mẫu vẫn là dự kiến.
+
+## Bước 11.3 đã hoàn thành — chuẩn hóa văn bản tiếng Việt
+
+Mục 4 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) giữ nguyên 31 ô trước, bổ sung 9 ô Markdown và 6 ô mã. Đã chạy 18/18 ô mã từ kernel mới của `.venv` ngoại tuyến. Hai hàm đều đạt 17/17 ca kiểm thử, kể cả từ chối đầu vào sai kiểu. Không có lỗi ô. Cảnh báo hạ tầng Jupyter giống bước 11.1.
+
+- Tạo ba bản sao sâu trong bộ nhớ. Giữ chỉ số gốc trong `original_index`. Hàm `normalize_for_audit` kế thừa thân hàm ô 95 của Notebook 01 để tạo khóa đối chiếu. Hàm `normalize_for_model` áp dụng NFC, bỏ khoảng trắng hai đầu và thu gọn tab cùng khoảng trắng ngang, giữ xuống dòng bên trong để hạn chế thay đổi dấu hiệu cảm xúc.
+- Train giữ 11.426 mẫu, 5 mẫu thay đổi (0,043760%) do khoảng trắng ngang, 11.421 mẫu giữ nguyên. Tổng ký tự 675.104 → 675.099, trung bình 59,084894 → 59,084457. Validation giữ 1.583 mẫu, 89.221 ký tự, trung bình 56,361971. Không có thay đổi do NFC hoặc bỏ khoảng trắng hai đầu, không có nhóm mới đồng nhất trên từng tập này.
+- Test giữ 3.166 mẫu. Cả ba tập giữ nguyên dữ liệu gốc, nhãn, thứ tự và index. Không có giá trị thiếu hay văn bản rỗng. Đầu vào mô hình đạt NFC, cả hai hàm lũy đẳng trên dữ liệu. SHA-256 ba Parquet không đổi.
+
+Ở bước 11.3 chưa tách nhóm mâu thuẫn, ghi dữ liệu processed hoặc khởi tạo tokenizer. Cần đo lại độ dài token và độ bao phủ khi mã hóa.
+
+## Bước 11.4 đã hoàn thành — tách nhóm mâu thuẫn cảm xúc trên Train
+
+Mục 5 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) dùng `groupby` theo `sentence_audit` và `transform("nunique")` trên sentiment để đánh dấu mọi thành viên của nhóm có nhiều nhãn. Không dùng topic hoặc index để chọn mẫu. Cả 15 ca kiểm thử đều đạt. Đã chạy ngoại tuyến 25/25 ô mã từ kernel mới của `.venv`, giữ nguyên 46 ô trước. Không có lỗi ô. Hai cảnh báo hạ tầng như bước 11.1.
+
+Trong 11.425 khóa phân biệt chỉ có một nhóm lặp, gồm index 11293 (tích cực) và 11417 (tiêu cực). Kết quả khớp bước 10.6. Không có nhóm mâu thuẫn bổ sung theo `sentence_model`. Phản hồi có cả khen và phê bình, chưa xác nhận nhãn nào sai.
+
+| Chỉ tiêu | Train ban đầu | Train sau tách |
+| --- | ---: | ---: |
+| Tổng mẫu | 11.426 | 11.424 |
+| Tiêu cực | 5.325 | 5.324 |
+| Trung tính | 458 | 458 |
+| Tích cực | 5.643 | 5.642 |
+| IR | 12,320961 | 12,318777 |
+
+Đã tạo trong bộ nhớ `df_train_clean` (99,982496%) và `df_train_conflicts` (2 dòng, 0,017504%). Hai phần không giao nhau, ghép lại khôi phục chính xác Train. Các bảng gốc, bảng làm việc, Validation, Test và ba Parquet không đổi. Chưa ghi dữ liệu processed. Các phương pháp chính sẽ dùng cùng Train sau tách. Bước 11.5 chưa triển khai.
+
+## Bước 11.5 đã hoàn thành — kiểm tra chất lượng sau tiền xử lý
+
+Mục 6 của [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) giữ nguyên 63 ô trước. Kernel mới của `.venv` chạy ngoại tuyến thành công 32/32 ô mã. Notebook có 47 ô Markdown. Bảng kiểm định có 21 điều kiện bắt buộc đạt và 6 kết quả mô tả. Không có lỗi ô. Cảnh báo hạ tầng như bước 11.1.
+
+- Train 11.424, Validation 1.583 và Test 3.166, tổng 16.173 mẫu thực nghiệm. Cả 16.175 dòng kể cả hai dòng tách riêng đều khớp nội dung, nhãn và thứ tự nguồn. Đề xuất dùng cặp `(split, original_index)` khi lưu. SHA-256 ba Parquet không đổi.
+- Bốn bảng đúng cấu trúc, không có lỗi văn bản, chuẩn hóa hay miền nhãn. Train sau tách không còn nhóm trùng theo ba cột gốc hoặc từng khóa văn bản, không còn mâu thuẫn theo hai khóa chuẩn hóa. Cả chín phép giao chính xác đều bằng 0. Chưa loại trừ gần trùng hoặc các dạng rò rỉ khác.
+- Theo thứ tự tiêu cực, trung tính, tích cực, Train có 5.324 / 458 / 5.642 mẫu, Validation có 705 / 73 / 805. IR Train 12,318777. Chênh lệch tuyệt đối lớn nhất 2,067950 điểm phần trăm ở lớp tiêu cực.
+
+Dữ liệu đủ điều kiện chuyển sang xây dựng prompt và mã hóa với `sentence_model`. Chỉ dùng `sentence_audit` để kiểm tra. Chưa ghi dữ liệu processed hoặc triển khai bước 11.6.
+
 ## Phần chưa thực hiện
 
-Các phần tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
