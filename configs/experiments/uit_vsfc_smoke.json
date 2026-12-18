@@ -1,0 +1,20 @@
+{
+  "experiment_id": "uit_vsfc_smoke",
+  "purpose": "cpu_smoke",
+  "dataset_config": "configs/datasets/uit_vsfc.json",
+  "model_config": "configs/models/qwen2_5_3b.json",
+  "seed": 42,
+  "data_seed": 42,
+  "allocation_seed": null,
+  "few_shot_seed": null,
+  "deterministic": false,
+  "max_length": 256,
+  "fallback_max_length": 192,
+  "padding_strategy": "dynamic",
+  "train_padding_side": "right",
+  "inference_padding_side": "left",
+  "ignore_index": -100,
+  "loss_policy": "Completion-only Loss",
+  "batch_size": 4,
+  "output_dir": "results/uit_vsfc_smoke"
+}

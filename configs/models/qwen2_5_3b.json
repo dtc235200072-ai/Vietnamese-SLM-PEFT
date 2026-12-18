@@ -1,0 +1,12 @@
+{
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": null,
+  "tokenizer_id": "Qwen/Qwen2.5-3B-Instruct",
+  "tokenizer_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "model_type": "causal_lm",
+  "local_files_only": true,
+  "trust_remote_code": false,
+  "pad_token_id": 151643,
+  "eos_token_id": 151645,
+  "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+}

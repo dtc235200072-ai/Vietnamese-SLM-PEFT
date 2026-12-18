@@ -1,0 +1,18 @@
+{
+  "dataset_id": "UIT-VSFC",
+  "dataset_revision": "2d76906157232f87e9883fa37ebfc91ffdee1f83",
+  "processed_version": "v1",
+  "schema_version": 1,
+  "task_type": "classification",
+  "processed_dir": "data/processed/uit_vsfc/v1",
+  "metadata_path": "metadata.json",
+  "checksums_path": "checksums.sha256",
+  "label_id_to_text": {"0": "Tiêu cực", "1": "Trung tính", "2": "Tích cực"},
+  "num_classes": 3,
+  "primary_metric": "macro_f1",
+  "text_field": "sentence",
+  "model_text_field": "sentence_model",
+  "label_field": "sentiment",
+  "prompt_sha256": "67f0f4f4474d28cb96ef99cf7115a7ae4a7ab43564862a27606d89f6ee8b721b",
+  "preprocessing_sha256": "f71ba645724029c17e25bee1adb475ce9a1374e7232f9c6ddca45abec5529888"
+}

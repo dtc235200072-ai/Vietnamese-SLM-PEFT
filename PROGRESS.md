@@ -432,6 +432,37 @@ Sáu bản thử thiếu Parquet, sai hash, khác revision tokenizer, khác MAX_
 
 Chưa kiểm tra trên máy khác hoặc môi trường thư viện khác. Chưa huấn luyện, đo Macro-F1 hoặc đánh giá Test. Đã cập nhật [README](README.md) với cách tái tạo và đọc v1. Kết thúc giai đoạn 11 trong phạm vi cấu hình đã kiểm tra. Chưa stage hay commit.
 
+## Bước 12.1–12.3 — cấu hình và khả năng tái lập trên CPU
+
+Đã chấp nhận 12 quyết định kiến trúc của bước 12.1 theo xác nhận của người dùng. Hoàn thành 12.2 và 12.3 trên nền `74f8ed4d`. Các tệp triển khai chưa stage hoặc commit.
+
+- [src/config.py](src/config.py) đọc JSON UTF-8, kiểm tra schema bằng Pydantic, tổng hợp cấu hình và tách riêng việc đối chiếu metadata v1. SHA-256 dùng JSON sắp khóa, loại đường dẫn, tên lần chạy và thông tin môi trường.
+- [uit_vsfc.json](configs/datasets/uit_vsfc.json) giữ ba nhãn theo thứ tự Tiêu cực, Trung tính, Tích cực và Macro-F1. [qwen2_5_3b.json](configs/models/qwen2_5_3b.json) dùng Qwen/Qwen2.5-3B-Instruct, revision tokenizer theo v1, revision trọng số còn null. Chỉ cho phép tài nguyên cục bộ, tắt trust_remote_code.
+- [uit_vsfc_smoke.json](configs/experiments/uit_vsfc_smoke.json) dùng độ dài 256, dự phòng 192, đệm động bên phải khi huấn luyện và bên trái khi suy luận. Completion-only Loss giám sát tên nhãn và EOS của assistant, ignore_index = -100. Cỡ lô 4 chỉ dùng thử DataLoader CPU. Chưa tạo thư mục kết quả hoặc chọn siêu tham số huấn luyện.
+- [src/utils/reproducibility.py](src/utils/reproducibility.py) dùng seed nguyên từ 0 đến 2³² − 1. Seed chính 42 cho Python, NumPy và PyTorch CPU. Data seed 42 dùng bộ sinh riêng. Seed phân bổ rank và few-shot còn null. Chế độ nghiêm ngặt là tùy chọn. Cấu hình thử tắt thuật toán xác định bắt buộc, cuDNN deterministic và benchmark. PYTHONHASHSEED và CUBLAS_WORKSPACE_CONFIG đều chưa đặt. PYTHONHASHSEED cần thiết lập trước khi khởi động Python.
+
+Trên Windows, Python 3.12.10 trong `.venv`, Pydantic 2.14.4, NumPy 2.5.5 và PyTorch 2.10.0+cu128, lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 24/24 trong 5,492 giây. Gồm 16 ca [cấu hình](tests/test_config.py) và 8 ca [tái lập](tests/test_reproducibility.py). DataLoader dùng dữ liệu giả lập và num_workers=0, kiểm tra seed_worker riêng.
+
+Hai tiến trình chạy từ gốc và `notebooks/` cùng khớp metadata v1, tái lập chuỗi của cả ba bộ sinh và cho cùng SHA-256 cấu hình `6c76657dc658b1cf02431ede2af248d2b3f3854c728599f122e30cd2817ece91`. Từ notebooks cần thêm gốc vào sys.path của tiến trình để import src. Không khởi tạo CUDA. Chỉ kiểm tra sự hiện diện của danh mục checksum, chưa kiểm lại nội dung Parquet ở bước này. Chưa xác minh đa tiến trình DataLoader, Linux, GPU hoặc môi trường khác. Seed không bảo đảm kết quả giống tuyệt đối giữa các nền tảng.
+
+## Bước 12.4–12.5 đã hoàn thành — đọc UIT-VSFC v1 và đệm động
+
+Người dùng đã chấp nhận 12.2–12.3. Giữ nguyên mã, cấu hình và kiểm thử của hai bước trước trên nền `74f8ed4d`. Thêm gói [src/data](src/data/__init__.py), chưa stage hoặc commit.
+
+- [processed.py](src/data/processed.py) xác minh danh mục, 6/6 SHA-256, metadata và 5/5 schema Parquet. Kiểm tra thứ tự original_index, đối chiếu nhãn Train với token tên lớp ở ô 145 của Notebook 02, EOS, xuống dòng, masking và độ dài. Hai chỉ số 11293 và 11417 thuộc train_conflicts, không vào Train. `load_processed(config)` trả hai Dataset chưa đệm và bảng `validation_labels[original_index]` riêng. Không đọc Test.
+- [collators.py](src/data/collators.py) đệm động trên CPU bằng torch.long. TrainingCollator đệm phải, giữ nguyên labels và che PAD bằng -100. GenerationCollator đệm trái, chỉ trả input_ids và attention_mask. Cả hai dùng cấu hình smoke và bỏ metadata khỏi đầu ra.
+
+Lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 38/38 trong 19,787 giây trên Windows, gồm 24 ca cũ, 9 ca [đọc dữ liệu](tests/test_processed.py) và 5 ca [collator và tích hợp](tests/test_collators.py). Thử lỗi trên bản sao tạm hoặc mẫu độc lập. Đã kiểm tra từ gốc và thử tải hai tập, đệm hai lô từ notebooks/ với gốc trong sys.path.
+
+DataLoader CPU dùng seed và data_seed 42, batch_size 4, shuffle=False, num_workers=0, drop_last=False. Khôi phục và đối chiếu với Parquet từng mẫu sau bỏ đệm, khớp 13.007/13.007. Mọi số đếm khớp Notebook 02.
+
+| Tập | Mẫu | Lô | Token thực | Vị trí sau đệm | PAD | Dài nhất | Đích | Labels = -100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train | 11.424 | 2.856 | 986.454 | 1.117.732 | 131.278 | 246 | 45.696 | 1.072.036 |
+| Validation | 1.583 | 396 | 127.560 | 144.278 | 16.718 | 232 | — | — |
+
+Chỉ xác minh bản v1 và tokenizer đã chốt, không mã hóa lại văn bản. Chưa chạy đa worker, GPU, Trainer hoặc generate. Chưa triển khai 12.6, chờ rà soát trước khi commit.
+
 ## Phần chưa thực hiện
 
 Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
