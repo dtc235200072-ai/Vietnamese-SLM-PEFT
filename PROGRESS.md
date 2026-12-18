@@ -463,6 +463,36 @@ DataLoader CPU dùng seed và data_seed 42, batch_size 4, shuffle=False, num_wor
 
 Chỉ xác minh bản v1 và tokenizer đã chốt, không mã hóa lại văn bản. Chưa chạy đa worker, GPU, Trainer hoặc generate. Chưa triển khai 12.6, chờ rà soát trước khi commit.
 
+## Bước 12.6 đã hoàn thành — đánh giá phân loại UIT-VSFC
+
+Các bước 12.2–12.5 đã được chấp nhận và lưu ở commit thứ 12 `14c05924`. Thêm [gói đánh giá](src/evaluation/__init__.py), [classification.py](src/evaluation/classification.py) và [kiểm thử](tests/test_classification.py). Chưa stage hoặc commit bước 12.6.
+
+- `parse_completion` chỉ nhận nội dung trả lời đã decode, không cắt prompt. Chuẩn hóa NFC, strip và casefold rồi khớp toàn chuỗi theo DatasetConfig. Giữ dấu tiếng Việt, dấu câu và khoảng trắng bên trong. Không suy diễn, tìm chuỗi con hay chuyển chữ số thành nhãn. Chuỗi rỗng, nhiều nhãn hoặc kèm giải thích trả về -1. Sai kiểu gây TypeError.
+- `evaluate_texts` và `evaluate_ids` giữ mọi dự đoán -1 trong mẫu số và tính sai, tăng FN của lớp thật. Macro-F1 là trung bình F1 trên đúng ba lớp 0 Tiêu cực, 1 Trung tính, 2 Tích cực, kể cả lớp vắng mặt. Dùng zero_division=0. Ma trận 3 × 4 có hàng là lớp thật, cột là lớp dự đoán theo cùng thứ tự và cột cuối Không hợp lệ. Kết quả xuất JSON không làm tròn.
+- Ví dụ sáu mẫu tính tay khớp Accuracy 4/6, F1 từng lớp 2/3, 1/2, 1, Macro-F1 13/18 và tỷ lệ không hợp lệ 1/6.
+
+**Dự đoán mô phỏng để kiểm thử**, không phải kết quả thực nghiệm mô hình. Dùng 1.583 nhãn Validation v1, support 705, 73, 805. Đã đối chiếu ma trận và kiểm tra ghép nhãn theo original_index khi xáo trộn với data_seed 42.
+
+| Mô phỏng | Accuracy | Macro-F1 | Tỷ lệ không hợp lệ |
+| --- | ---: | ---: | ---: |
+| Đúng toàn bộ | 1 | 1 | 0 |
+| Luôn Tích cực | 805/1583 | 1610/(2388 × 3) | 0 |
+| Toàn bộ không hợp lệ | 0 | 0 | 1 |
+
+Python trong .venv, NumPy 2.5.5 và scikit-learn 1.10.0. Lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 57/57 trong 7,176 giây tính theo unittest, gồm 38 ca cũ và 19 ca mới. Không đọc Test, không chạy mô hình hoặc GPU. Chưa xác minh đầu ra sinh thật. Dừng trước 12.7.
+
+## Bước 12.7–12.8 — đo tài nguyên và quản lý lần chạy
+
+Người dùng đã chấp nhận 12.6. Giữ nguyên phần 12.6 chưa commit trên nền `14c05924`. Hoàn thành kiểm thử CPU cho hai module mới với psutil 7.2.2 và PyTorch 2.10.0+cu128 trong .venv.
+
+- [resources.py](src/utils/resources.py) đo giây bằng perf_counter cho nạp mô hình, tiền xử lý, huấn luyện, đánh giá và suy luận. RAM hệ thống và RSS tiến trình lấy ở hai đầu khoảng đo. Chênh lệch RSS bằng cuối trừ đầu, chưa đo đỉnh RSS. Bộ nhớ CUDA do PyTorch quản lý trả null trên CPU. Chỉ thử đồng bộ, đặt lại đỉnh và đọc các bộ đếm CUDA bằng mock. Không đo tổng VRAM thiết bị.
+- Đếm tham số theo numel và requires_grad, bỏ trùng đối tượng Parameter dùng chung. Chưa xác minh trọng số đóng gói 4-bit hay QLoRA. Tốc độ bằng từng số đếm chia số giây, giữ riêng mẫu, token không đệm, token sinh và token được giám sát. Dung lượng logic tính bằng byte, MiB và GiB chia lần lượt cho 2²⁰ và 2³⁰. Tách tệp trọng số adapter chuẩn khỏi tổng thư mục.
+- [experiment.py](src/utils/experiment.py) dùng start_run với thư mục gốc chỉ định, nhóm smoke hoặc E0–E4. Mỗi run có định danh riêng. Lưu config.json, metadata.json, metrics.json, resources.json trong results/<experiment_id>/<run_id>/ và events.jsonl trong logs/<experiment_id>/<run_id>/. JSON thay thế nguyên tử từng tệp, nhật ký nối dòng. Chỉ hỗ trợ một tiến trình ghi. Metadata có SHA-256 cấu hình, Git, môi trường, seed, thời gian UTC và trạng thái running, completed hoặc failed. Chỉ lưu loại ngoại lệ, không lưu thông báo thô. Không truyền bí mật vào các trường tự do.
+
+**Kiểm thử tích hợp mô phỏng trong TemporaryDirectory.** Cấu hình uit_vsfc_smoke, seed 42, nn.Linear(4, 3) có 15 tham số. Khi đóng băng trọng số còn 3 tham số được huấn luyện (20%). Dự đoán tổng hợp có 2/3 đúng và 1 không hợp lệ. Đã đọc lại các bản ghi, xác minh run thành công và run cố ý gây RuntimeError, giữ ngoại lệ gốc kể cả khi ghi sự kiện lỗi thất bại. Không phải kết quả Qwen hoặc PEFT. Không ghi vào results/ hay logs/ chính thức.
+
+Lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 77/77 trong 18,792 giây theo unittest, gồm 57 ca cũ, 10 ca [tài nguyên](tests/test_resources.py) và 10 ca [quản lý run](tests/test_experiment.py). Chưa đo GPU thật, huấn luyện hoặc chạy suy luận Qwen. Chưa stage hay commit. Dừng trước 12.9.
+
 ## Phần chưa thực hiện
 
 Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
