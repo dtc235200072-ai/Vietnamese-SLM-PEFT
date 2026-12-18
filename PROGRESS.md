@@ -493,6 +493,41 @@ Người dùng đã chấp nhận 12.6. Giữ nguyên phần 12.6 chưa commit t
 
 Lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 77/77 trong 18,792 giây theo unittest, gồm 57 ca cũ, 10 ca [tài nguyên](tests/test_resources.py) và 10 ca [quản lý run](tests/test_experiment.py). Chưa đo GPU thật, huấn luyện hoặc chạy suy luận Qwen. Chưa stage hay commit. Dừng trước 12.9.
 
+## Bước 12.9–12.10 — tích hợp CPU và kiểm định tái lập
+
+Nhóm 12.6–12.8 đã được chấp nhận và lưu ở commit thứ 13 `afb8767e`. Đã hoàn thành hai bước cuối của giai đoạn 12 trên Windows 64-bit, Python 3.12.10 trong .venv, PyTorch 2.10.0+cu128 chạy CPU, NumPy 2.5.5, PyArrow 26.0.1, scikit-learn 1.10.0, psutil 7.2.2 và Pydantic 2.14.4.
+
+[Kiểm thử tích hợp](tests/test_pipeline_integration.py) dùng cấu hình smoke, seed và data_seed 42, lô 4, shuffle=False, num_workers=0, drop_last=False. Xác minh sáu SHA-256 qua load_processed, đối chiếu từng mẫu trước và sau collator, đúng số liệu 12.4–12.5 ở bảng trên. Train có 11.424 mẫu và 45.696 đích, Validation có 1.583 prompt với lô cuối ba mẫu. Giữ phân bố tự nhiên. Chỉ dùng original_index của Validation để nối nhãn, kể cả khi xáo trộn. Không đọc tập Test.
+
+Tiếp tục dùng Qwen/Qwen2.5-3B-Instruct, revision tokenizer `aa8e72537993ba99e69dfaafa59ed015b17504d1`, model_revision null, độ dài 256 và dự phòng 192, đệm động, Completion-only Loss và Macro-F1 chính. Chưa mở rộng schema. Khi xây dựng E0–E4 chính thức phải đưa phương pháp PEFT, siêu tham số, cấu hình sinh và mọi thông số ảnh hưởng đến kết quả vào cấu hình tính SHA-256. Chỉ ghi chúng vào metadata riêng sẽ không làm thay đổi research_hash hiện tại.
+
+**Bốn kịch bản mô phỏng phục vụ kiểm thử, không phải số đo chất lượng Qwen.** Tính lại độc lập theo từng ô ma trận và support 705, 73, 805. Kịch bản hỗn hợp dùng random.Random(42) chọn đều từ [0, 1, 2, -1] theo thứ tự Validation, biểu diễn -1 bằng chuỗi “Tích cực.”.
+
+| Mô phỏng | Accuracy | Macro Precision | Macro Recall | Macro-F1 | Weighted-F1 | Không hợp lệ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Đúng toàn bộ | 1 | 1 | 1 | 1 | 1 | 0 |
+| Luôn Tích cực | 0,508528 | 0,169509 | 0,333333 | 0,224735 | 0,342852 | 0 |
+| Toàn bộ không hợp lệ | 0 | 0 | 0 | 0 | 0 | 1.583 |
+| Hỗn hợp | 0,243841 | 0,322967 | 0,228360 | 0,235601 | 0,310354 | 407 |
+
+Hai run thành công có ID riêng, giữ nguyên từng byte của run trước. Run cố ý gây RuntimeError ghi failed, giữ ngoại lệ gốc và không lưu nội dung lỗi. Kiểm tra UTC, đọc lại bốn JSON và events.jsonl trong TemporaryDirectory. VRAM null. Hai thư mục results/ và logs/ chính thức vẫn trống.
+
+### Tái lập ngoại tuyến
+
+Đặt PYTHONHASHSEED trước khi mở từng tiến trình, bật HF_HUB_OFFLINE, HF_DATASETS_OFFLINE và TRANSFORMERS_OFFLINE. Hai tiến trình seed 42 từ gốc và notebooks/ khớp mã băm cấu hình `6c76657dc658b1cf02431ede2af248d2b3f3854c728599f122e30cd2817ece91`, thứ tự xáo trộn, original_index, nhãn tham chiếu, bản ghi nguồn, input_ids, attention_mask, labels, tensor sau đệm, thống kê token, dự đoán và toàn bộ chỉ số kể cả ma trận. SHA-256 của bốn báo cáo đánh giá chuẩn hóa là `e037483f2f00a7c28cc7ce9771b77deffdbab018783bf9f769842a6bbc2905c7`.
+
+Tiến trình thứ ba đổi seed, data_seed và PYTHONHASHSEED sang 43 trong bộ nhớ và môi trường tiến trình. Mã băm cấu hình, hoán vị, dự đoán hỗn hợp và chỉ số thay đổi. Dữ liệu, nhãn và lô không xáo trộn giữ nguyên. Không yêu cầu trùng ID, UTC, thời gian hoặc RAM. Khoảng đo evaluation gồm duyệt lô, kiểm tra, băm và đánh giá mô phỏng, không gồm tải dữ liệu. RSS chỉ đo hai đầu, không phải đỉnh.
+
+| Thư mục | Seed | Giây | RSS đầu (byte) | RSS cuối (byte) |
+| --- | ---: | ---: | ---: | ---: |
+| Gốc | 42 | 2,428972 | 683515904 | 685551616 |
+| notebooks/ | 42 | 2,328331 | 676712448 | 678846464 |
+| Gốc | 43 | 2,361658 | 683962368 | 685494272 |
+
+Lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 79/79 trong 14,707 giây theo unittest, gồm 77 ca cũ và 2 ca tích hợp mới. SHA-256 trước và sau khớp 33 tệp gồm ba notebook, bảy tệp v1, requirements.txt, src, configs và kiểm thử cũ. [README](README.md) đã bổ sung hướng dẫn. Chỉ thêm /results/ vào .gitignore. git check-ignore --no-index xác nhận 16 đường dẫn cần bỏ qua và 10 đường dẫn cần giữ.
+
+Mốc tiếp theo là **giai đoạn 13**, chưa triển khai. Còn phải xác minh trọng số, khả năng chạy trên GPU 6 GiB, số tham số lượng tử hóa, đồng bộ và VRAM thực tế, đầu ra sinh, thời gian và chất lượng mô hình. Chưa kiểm chứng tái lập trên Linux, GPU hoặc nhiều worker. Chưa stage hay commit hai bước cuối.
+
 ## Phần chưa thực hiện
 
 Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.

@@ -37,6 +37,7 @@ datasets--*/
 /models/
 /adapters/
 /logs/
+/results/
 *.log
 
 # Checkpoint và trọng số, kể cả khi được lưu ngoài thư mục mặc định

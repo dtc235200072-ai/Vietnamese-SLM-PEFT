@@ -4,7 +4,7 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Tiến độ đến bước 11.12.** Đã hoàn thành EDA và kiểm tra khả năng tái lập quy trình tiền xử lý UIT-VSFC. Xem [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) và [nhật ký tiến độ](PROGRESS.md). Chưa huấn luyện mô hình.
+**Tiến độ đến bước 12.10.** Đã kiểm định dữ liệu UIT-VSFC v1 và chạy tích hợp hạ tầng thực nghiệm trên CPU. Các dự đoán ở giai đoạn 12 đều được mô phỏng để kiểm tra mã đánh giá. Chưa huấn luyện hoặc suy luận bằng Qwen. Xem [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) và [nhật ký tiến độ](PROGRESS.md).
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -32,9 +32,10 @@ Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba l�
 | [notebooks/02_uit_vsfc_preprocessing.ipynb](notebooks/02_uit_vsfc_preprocessing.ipynb) | Tiền xử lý, mã hóa và kiểm định v1, 86 ô mã và 138 ô Markdown |
 | [figures/](figures/) | Chín PNG từ Notebook 01 và hai PNG từ Notebook 02 |
 | `data/raw/`, `data/processed/` | Dữ liệu gốc và sản phẩm tiền xử lý v1 cục bộ, được Git bỏ qua |
-| `src/`, `configs/` | Dự kiến chứa mã nguồn dùng chung và cấu hình thực nghiệm |
+| [src/](src/), [configs/](configs/) | Module Python dùng chung và cấu hình JSON cho dữ liệu, mô hình, thực nghiệm |
+| [tests/](tests/) | Kiểm thử đơn vị, hồi quy và tích hợp CPU bằng unittest |
 | `models/`, `adapters/`, `logs/` | Trọng số, adapter và nhật ký cục bộ |
-| `results/`, `reports/` | Kết quả tổng hợp và tài liệu nghiên cứu |
+| `results/`, `reports/` | Kết quả tự sinh cục bộ được Git bỏ qua trong results. Báo cáo chọn lọc có thể lưu trong reports |
 | `demo/` | Ứng dụng Gradio dự kiến |
 | [requirements.txt](requirements.txt) | 118 gói đã ghi phiên bản |
 | [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) | Quy tắc làm việc với Codex và tiến độ dự án |
@@ -228,4 +229,58 @@ Trong tiến trình kiểm tra, đặt `HF_HUB_OFFLINE`, `HF_DATASETS_OFFLINE`, 
 
 Số liệu khớp với mốc `9dbec50f`. Hình 01–04 và 10 trùng từng byte. Hình 05–08 thể hiện cùng dữ liệu nhưng khác kích thước và pixel. Các PNG gốc được giữ nguyên. Chưa kiểm tra trên máy khác hay Linux.
 
-**Mốc tiếp theo** là rà soát và commit kết quả của hai bước 11.11–11.12. Thực nghiệm PEFT, đo tài nguyên khi tinh chỉnh và demo Gradio vẫn ở giai đoạn dự kiến.
+## Hạ tầng thực nghiệm trên CPU
+
+### Từ cấu hình đến đánh giá
+
+1. [src/config.py](src/config.py) đọc [cấu hình smoke](configs/experiments/uit_vsfc_smoke.json) rồi giải quyết tham chiếu tới [UIT-VSFC](configs/datasets/uit_vsfc.json) và [Qwen](configs/models/qwen2_5_3b.json). Pydantic kiểm tra kiểu và trường khai báo. `research_hash()` băm JSON UTF-8 sắp khóa, loại tên lần chạy và đường dẫn lưu trữ. Revision trọng số vẫn là null. Revision tokenizer không xác minh trọng số.
+2. [reproducibility.py](src/utils/reproducibility.py) đặt seed Python, NumPy và PyTorch CPU, tạo bộ sinh riêng cho dữ liệu. Cấu hình smoke dùng seed và data_seed 42, chưa bật chế độ deterministic nghiêm ngặt.
+3. [processed.py](src/data/processed.py) kiểm tra sáu SHA-256, metadata, năm schema Parquet và từng mẫu. [collators.py](src/data/collators.py) đệm động theo chuỗi dài nhất trong lô, bên phải cho Train và bên trái cho Validation. Giới hạn 256 token, dự phòng 192. Completion-only Loss giữ tên lớp và EOS của assistant, che prompt, xuống dòng cuối và PAD bằng -100. Validation chỉ có prompt, tra nhãn riêng theo `original_index`.
+4. [classification.py](src/evaluation/classification.py) nhận riêng completion đã decode. Chuẩn hóa NFC, bỏ khoảng trắng hai đầu và dùng casefold trước khi so toàn chuỗi. Giữ dấu và dấu câu. Câu trả lời khác tên lớp nhận -1 và tính sai, kể cả khi chứa tên lớp trong lời giải thích. Macro-F1 lấy trung bình đúng ba lớp theo thứ tự Tiêu cực, Trung tính, Tích cực. Ma trận có ba hàng nhãn thật và bốn cột dự đoán, cột cuối dành cho -1.
+
+### Chạy kiểm thử ngoại tuyến trên Windows
+
+Cần .venv đã cài các phiên bản trong requirements.txt và đủ bảy tệp processed v1 cục bộ. Chạy từ thư mục gốc trong PowerShell. Đặt PYTHONHASHSEED trước khi mở tiến trình Python. Hai lệnh cuối lần lượt chạy riêng kiểm thử tích hợp và toàn bộ bộ kiểm thử, trong đó đã bao gồm kiểm thử tích hợp.
+
+```powershell
+$env:PYTHONHASHSEED = "42"
+$env:HF_HUB_OFFLINE = "1"
+$env:HF_DATASETS_OFFLINE = "1"
+$env:TRANSFORMERS_OFFLINE = "1"
+.\.venv\Scripts\python.exe -B -m unittest tests.test_pipeline_integration -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
+
+[Kiểm thử tích hợp](tests/test_pipeline_integration.py) đọc 11.424 mẫu Train và 1.583 mẫu Validation theo thứ tự, lô 4, num_workers=0, không bỏ lô cuối. Cỡ lô này chỉ phục vụ kiểm thử CPU. Bốn bộ dự đoán mô phỏng gồm đúng toàn bộ, luôn Tích cực, toàn bộ không hợp lệ và hỗn hợp theo seed. Mã kiểm thử đối chiếu chỉ số bằng số đếm độc lập, kiểm tra ghép nhãn sau xáo trộn, đọc lại hai run thành công và một run lỗi trong thư mục tạm. Không cần tokenizer, trọng số hoặc dữ liệu Test.
+
+Khi chạy từ `notebooks/`, thêm thư mục cha vào đường dẫn import của tiến trình. Ví dụ sau cho phép in các mã băm để đối chiếu với một tiến trình mới từ gốc. Chạy cùng đoạn Python ở mỗi vị trí với các biến ngoại tuyến ở trên.
+
+```python
+import sys
+from pathlib import Path
+
+if Path.cwd().name == "notebooks":
+    sys.path.insert(0, str(Path.cwd().parent))
+
+from tests.test_pipeline_integration import PipelineTests
+
+case = PipelineTests("test_repeated_pipeline")
+try:
+    case.setUp()
+    print(case.pipeline(case.config)["stable"])
+    case.tearDown()
+finally:
+    case.doCleanups()
+```
+
+### Tài nguyên và lưu kết quả
+
+[resources.py](src/utils/resources.py) đo giây bằng perf_counter, RAM hệ thống và RSS tiến trình ở đầu và cuối khoảng đo. Hai lần đọc RSS không xác định được đỉnh. Các tốc độ chia số mẫu hoặc từng loại token cho số giây. Tham số dùng chung được đếm một lần theo đối tượng Parameter. Chưa xác minh phép đếm trọng số 4-bit. Trên CPU, chỉ số VRAM là null. Các API CUDA đo bộ cấp phát PyTorch mới được thử bằng mock.
+
+[experiment.py](src/utils/experiment.py) tạo run_id riêng bằng `start_run`. Mỗi lần chạy có config.json, metadata.json, metrics.json và resources.json trong `results/<experiment_id>/<run_id>/`, cùng events.jsonl trong `logs/<experiment_id>/<run_id>/`. Git bỏ qua cả hai cây. Một tiến trình ghi cho mỗi run. Trạng thái chuyển từ running sang completed hoặc failed. Không truyền bí mật vào các trường tự do.
+
+### Phạm vi tái lập và hướng tiếp theo
+
+Trên Windows với .venv hiện tại, hai tiến trình cùng seed cho cùng mã băm cấu hình, dữ liệu, lô đã đệm, thứ tự xáo trộn, dự đoán mô phỏng và chỉ số. Run ID, thời gian UTC, thời lượng và RSS có thể khác. Chưa kiểm chứng trên Linux, nhiều worker hoặc GPU thật cho quy trình này.
+
+Giai đoạn 13 chưa triển khai. Trước thực nghiệm E0–E4 cần đưa phương pháp PEFT, siêu tham số và cấu hình sinh vào nội dung tính SHA-256. Việc đo VRAM khi tinh chỉnh, so sánh chất lượng mô hình và demo Gradio vẫn đang được dự kiến.
