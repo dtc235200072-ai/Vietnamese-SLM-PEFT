@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 19/12/2026. Đã hoàn thành kiểm thử kỹ thuật 13.6 với Qwen2.5-3B-Instruct NF4. Chờ rà soát trước bước 13.7.**
+**Cập nhật ngày 19/12/2026. Đã hoàn thành bước 13.7–13.8 với đúng một cập nhật QLoRA. Chờ rà soát trước bước 13.9.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -551,6 +551,15 @@ Hai cỡ lô khớp 15/15 đầu ra, tất cả đúng định dạng và dừng
 Lô 1 và 4 lần lượt đạt 3,959 và 12,670 mẫu/giây, đỉnh CUDA allocated 1.991,75 và 2.056,04 MiB. Không CUDA OOM. Sau khi tiến trình thoát, GPU còn trống 5.920 MiB như ban đầu. Kiểm thử hồi quy CPU riêng đạt 79/79.
 
 Đây là kiểm thử kỹ thuật quy mô nhỏ, chưa đánh giá E0 chính thức hoặc huấn luyện. Dừng sau 13.6 để rà soát.
+
+## Bước 13.7–13.8 — kiểm thử một bước QLoRA ngày 19/12/2026
+
+Bước 13.6 đã lưu tại commit thứ 16 `850019d4`. [Script thử nghiệm](scripts/smoke_qwen_qlora_training.py) dùng seed 42, nền Qwen2.5-3B-Instruct NF4, BF16 autocast, checkpointing không tái nhập. [Báo cáo](reports/13_qwen_qlora_training.md) ghi số đo T0–T9 và giới hạn.
+
+- **13.7.** Gắn LoRA r = 8, alpha = 16, dropout = 0,05 trên 252 projection của 36 block. Đóng băng 3.085.938.688 tham số nền. Có 14.966.784 tham số adapter FP32, chiếm 0,482659% tổng tham số logic.
+- **13.8.** Chọn Train v1 original_index 27 (Tiêu cực), đúng trung vị 83 token, bốn đích. Batch 1, AdamW 1e-4, cập nhật đúng một lần. Training loss 0,307295144. Eval trên cùng mẫu từ 0,307295144 xuống 0,000200960. Gradient hữu hạn, chuẩn 53,844501 về 1 sau clipping. Cả 252 B thay đổi, 252 A giữ nguyên. Đỉnh CUDA allocated trong bước huấn luyện 3.397,37 MiB và reserved 3.604 MiB. Không CUDA OOM. Hồi quy CPU đạt 79/79.
+
+Không lưu hay merge adapter. E0 phải khởi tạo từ trọng số gốc. Chưa huấn luyện chính thức, chưa đánh giá chất lượng, chưa triển khai 13.9.
 
 ## Phần chưa thực hiện
 
