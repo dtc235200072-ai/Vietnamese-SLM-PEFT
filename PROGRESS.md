@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 18/12/2026. Đã hoàn thành bước 11.12 và Notebook 02 cho UIT-VSFC v1. Mốc tiếp theo là rà soát và commit kết quả bước 11.11–11.12.**
+**Cập nhật ngày 19/12/2026. Đã hoàn thành bước 13.5. Bước tiếp theo là 13.6, kiểm thử suy luận văn bản tiếng Việt với Qwen2.5-3B-Instruct NF4.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -527,6 +527,20 @@ Tiến trình thứ ba đổi seed, data_seed và PYTHONHASHSEED sang 43 trong b
 Lệnh `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` đạt 79/79 trong 14,707 giây theo unittest, gồm 77 ca cũ và 2 ca tích hợp mới. SHA-256 trước và sau khớp 33 tệp gồm ba notebook, bảy tệp v1, requirements.txt, src, configs và kiểm thử cũ. [README](README.md) đã bổ sung hướng dẫn. Chỉ thêm /results/ vào .gitignore. git check-ignore --no-index xác nhận 16 đường dẫn cần bỏ qua và 10 đường dẫn cần giữ.
 
 Mốc tiếp theo là **giai đoạn 13**, chưa triển khai. Còn phải xác minh trọng số, khả năng chạy trên GPU 6 GiB, số tham số lượng tử hóa, đồng bộ và VRAM thực tế, đầu ra sinh, thời gian và chất lượng mô hình. Chưa kiểm chứng tái lập trên Linux, GPU hoặc nhiều worker. Chưa stage hay commit hai bước cuối.
+
+## Bước 13.1–13.5 — nạp Qwen NF4 và đo tài nguyên ngày 19/12/2026
+
+Giai đoạn 12 đã hoàn thành tại commit thứ 14 `4e3bf1d3`. Đã chấp nhận kết quả năm bước dưới đây. [Báo cáo thực nghiệm](reports/13_qwen_nf4_loading.md) lưu cấu hình, bảng T0–T7, kiểm tra projection và giới hạn phép đo.
+
+| Bước đã hoàn thành | Kết quả |
+| --- | --- |
+| 13.1 · Kiểm tra phần cứng | RTX 4050 Laptop GPU 6 GiB, RAM 15,73 GiB. CUDA, FP16, BF16 và Linear4bit hoạt động. |
+| 13.2 · Xác minh mô hình | Qwen/Qwen2.5-3B-Instruct, revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, truy xuất ngoại tuyến 7/7 tệp. |
+| 13.3 · Kiểm định trọng số | SHA-256 khớp cả hai shard, 434/434 tensor hợp lệ, 3.085.938.688 tham số logic. |
+| 13.4 · Khởi tạo Qwen NF4 | Nạp trong 13,524 giây, double quantization, tính toán BF16, 252/252 projection trên 36 block, không offload. |
+| 13.5 · Đo tài nguyên thực tế | Footprint 1,872 GiB, đỉnh CUDA allocated 1,963 GiB và reserved 1,982 GiB. Sau nạp còn 3.038 MiB theo CUDA và 3.805,41 MiB theo NVML. Không CUDA OOM, đã giải phóng tài nguyên. |
+
+Chưa chạy suy luận hoặc huấn luyện QLoRA. **Bước tiếp theo là 13.6**, kiểm thử suy luận văn bản tiếng Việt với Qwen2.5-3B-Instruct NF4.
 
 ## Phần chưa thực hiện
 

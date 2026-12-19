@@ -4,7 +4,7 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Tiến độ đến bước 12.10.** Đã kiểm định dữ liệu UIT-VSFC v1 và chạy tích hợp hạ tầng thực nghiệm trên CPU. Các dự đoán ở giai đoạn 12 đều được mô phỏng để kiểm tra mã đánh giá. Chưa huấn luyện hoặc suy luận bằng Qwen. Xem [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) và [nhật ký tiến độ](PROGRESS.md).
+**Tiến độ đến bước 13.5.** Đã nạp Qwen2.5-3B-Instruct NF4 trên RTX 4050 Laptop GPU 6 GiB và đo bộ nhớ thực tế. Xem [báo cáo bước 13.1–13.5](reports/13_qwen_nf4_loading.md) và [nhật ký tiến độ](PROGRESS.md). Chưa chạy suy luận hoặc huấn luyện bằng Qwen.
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -21,7 +21,7 @@ Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh 
 
 Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba lớp gồm `0` tiêu cực, `1` trung tính và `2` tích cực. Macro-F1 là chỉ số chính. Giữ nguyên các tập chính thức, dùng tập validation để lựa chọn cấu hình và dành tập test cho đánh giá cuối cùng.
 
-Đến mốc này, dự án đã kiểm tra GPU, thử NF4 với ma trận giả lập và phân tích dữ liệu. Chưa có kết quả huấn luyện, so sánh các phương pháp PEFT hoặc đo VRAM khi tinh chỉnh Qwen.
+Đã kiểm định dữ liệu UIT-VSFC v1 trong [Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) và chạy tích hợp trên CPU. Các dự đoán ở giai đoạn 12 đều được mô phỏng để kiểm tra mã đánh giá.
 
 ## Cấu trúc dự án
 
@@ -275,7 +275,7 @@ finally:
 
 ### Tài nguyên và lưu kết quả
 
-[resources.py](src/utils/resources.py) đo giây bằng perf_counter, RAM hệ thống và RSS tiến trình ở đầu và cuối khoảng đo. Hai lần đọc RSS không xác định được đỉnh. Các tốc độ chia số mẫu hoặc từng loại token cho số giây. Tham số dùng chung được đếm một lần theo đối tượng Parameter. Chưa xác minh phép đếm trọng số 4-bit. Trên CPU, chỉ số VRAM là null. Các API CUDA đo bộ cấp phát PyTorch mới được thử bằng mock.
+[resources.py](src/utils/resources.py) đo giây bằng perf_counter, RAM hệ thống và RSS tiến trình ở đầu và cuối khoảng đo. Hai lần đọc RSS không xác định được đỉnh. Các tốc độ chia số mẫu hoặc từng loại token cho số giây. Tham số dùng chung được đếm một lần theo đối tượng Parameter. Với trọng số 4-bit, hàm đếm trả về số phần tử lưu trữ. Bước 13.5 kiểm tra riêng số tham số logic bằng kích thước ma trận. Trên CPU, chỉ số VRAM là null.
 
 [experiment.py](src/utils/experiment.py) tạo run_id riêng bằng `start_run`. Mỗi lần chạy có config.json, metadata.json, metrics.json và resources.json trong `results/<experiment_id>/<run_id>/`, cùng events.jsonl trong `logs/<experiment_id>/<run_id>/`. Git bỏ qua cả hai cây. Một tiến trình ghi cho mỗi run. Trạng thái chuyển từ running sang completed hoặc failed. Không truyền bí mật vào các trường tự do.
 
@@ -283,4 +283,10 @@ finally:
 
 Trên Windows với .venv hiện tại, hai tiến trình cùng seed cho cùng mã băm cấu hình, dữ liệu, lô đã đệm, thứ tự xáo trộn, dự đoán mô phỏng và chỉ số. Run ID, thời gian UTC, thời lượng và RSS có thể khác. Chưa kiểm chứng trên Linux, nhiều worker hoặc GPU thật cho quy trình này.
 
-Giai đoạn 13 chưa triển khai. Trước thực nghiệm E0–E4 cần đưa phương pháp PEFT, siêu tham số và cấu hình sinh vào nội dung tính SHA-256. Việc đo VRAM khi tinh chỉnh, so sánh chất lượng mô hình và demo Gradio vẫn đang được dự kiến.
+## Giai đoạn 13 — kiểm tra Qwen trên GPU
+
+Đã kiểm tra phần cứng, xác minh mô hình và kiểm định cả hai tệp trọng số. Lần nạp ngoại tuyến hoàn chỉnh mất 13,524 giây. Cả 252 projection trong 36 block dùng NF4 với double quantization và tính toán BF16. Toàn bộ trọng số nằm trên GPU.
+
+Footprint của mô hình là 1,872 GiB. Trong khi nạp, đỉnh CUDA allocated đạt 1,963 GiB và đỉnh reserved đạt 1,982 GiB. [Báo cáo thực nghiệm](reports/13_qwen_nf4_loading.md) phân biệt các số đo này với VRAM toàn thiết bị.
+
+**Bước 13.6 chưa thực hiện.** Tiếp theo là kiểm thử suy luận văn bản tiếng Việt với Qwen2.5-3B-Instruct NF4. Chưa đo VRAM khi tinh chỉnh, huấn luyện QLoRA, so sánh chất lượng mô hình hoặc xây dựng demo Gradio. Trước thực nghiệm E0–E4 cần đưa phương pháp PEFT, siêu tham số và cấu hình sinh vào nội dung tính SHA-256.
