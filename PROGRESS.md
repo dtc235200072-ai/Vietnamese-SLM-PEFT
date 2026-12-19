@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 19/12/2026. Đã hoàn thành bước 13.7–13.8 với đúng một cập nhật QLoRA. Chờ rà soát trước bước 13.9.**
+**Cập nhật ngày 19/12/2026. Đã hoàn thành giai đoạn 13 trong phạm vi khảo sát tài nguyên và kiểm thử kỹ thuật. Đã phê duyệt cấu hình khởi điểm QLoRA 2 × 8. Mốc tiếp theo là giai đoạn 14, thực nghiệm Baseline E0 trên UIT-VSFC.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -560,6 +560,32 @@ Bước 13.6 đã lưu tại commit thứ 16 `850019d4`. [Script thử nghiệm]
 - **13.8.** Chọn Train v1 original_index 27 (Tiêu cực), đúng trung vị 83 token, bốn đích. Batch 1, AdamW 1e-4, cập nhật đúng một lần. Training loss 0,307295144. Eval trên cùng mẫu từ 0,307295144 xuống 0,000200960. Gradient hữu hạn, chuẩn 53,844501 về 1 sau clipping. Cả 252 B thay đổi, 252 A giữ nguyên. Đỉnh CUDA allocated trong bước huấn luyện 3.397,37 MiB và reserved 3.604 MiB. Không CUDA OOM. Hồi quy CPU đạt 79/79.
 
 Không lưu hay merge adapter. E0 phải khởi tạo từ trọng số gốc. Chưa huấn luyện chính thức, chưa đánh giá chất lượng, chưa triển khai 13.9.
+
+## Bước 13.9 — khảo sát tính khả thi của QLoRA ngày 19/12/2026
+
+Sau commit thứ 17 `bf4e158e`, [script khảo sát](scripts/profile_qwen_qlora_training.py) chạy ngoại tuyến trên Train v1 với cấu hình 13.8. [Báo cáo](reports/13_qwen_qlora_feasibility.md) và [CSV](reports/13_qwen_qlora_feasibility.csv) lưu số đo. Nhật ký thô trong `results/smoke_qlora_feasibility/` được Git bỏ qua.
+
+A–G hoàn thành 21 cập nhật. G còn 98 MiB trống theo CUDA nên bỏ qua H vì rủi ro bộ nhớ. Không ghi nhận OOM. Sau khi sửa lỗi chọn mẫu trước nạp mô hình, S chạy 10 bước micro batch 2 × 8 trên 160 mẫu khác nhau, 640 đích. Tổng 31 cập nhật. Đỉnh allocated/reserved của S là 4.126,89/4.284 MiB. Bước 2–10 đạt 3,129 mẫu/giây, ước tính 60,85 phút huấn luyện thuần mỗi epoch, chưa tính đánh giá hoặc lưu checkpoint. Hồi quy CPU đạt 79/79.
+
+### Quyết định sau khi rà soát bước 13.9
+
+Đã phê duyệt cấu hình khởi điểm dưới đây dựa trên khả năng đáp ứng tài nguyên của RTX 4050 Laptop GPU 6 GiB. Chưa đánh giá chất lượng trên Validation nên chưa xác định cấu hình tối ưu về chất lượng mô hình.
+
+| Thành phần | Cấu hình khởi điểm đã phê duyệt |
+| --- | --- |
+| Lô huấn luyện | Micro batch size 2, gradient accumulation 8, effective batch size 16 |
+| Chuỗi và hàm mất mát | `max_length=256`, đệm động bên phải (Dynamic Padding), Completion-only Loss |
+| Mô hình | Qwen2.5-3B-Instruct NF4 4-bit, double quantization bật, compute dtype BF16 |
+| Bộ nhớ | Gradient checkpointing bật với `use_reentrant=False`, `use_cache=False` |
+| LoRA | Rank 8, alpha 16, dropout 0,05, bias none trên 252 projection như bước 13.7 |
+| Tối ưu hóa | AdamW, learning rate 1e-4, weight decay 0, gradient clipping với max_norm 1,0 |
+| Tái lập | Seed 42 và data seed 42 |
+
+**Phương án dự phòng.** Nếu thiếu bộ nhớ, ưu tiên giảm micro batch xuống 1 và tăng gradient accumulation lên 16 để giữ lô hiệu dụng 16 và `max_length=256`. Chỉ xem xét `max_length=192` khi có bằng chứng thực nghiệm cho thấy cần giảm độ dài.
+
+**Giới hạn.** Chuỗi dài nhất trong 160 mẫu tích lũy là 178 token. Kịch bản F đạt với micro batch 2 và chiều rộng 246 token ở accumulation 1. Chưa thử chiều rộng này với accumulation 8 hoặc xác minh độ ổn định suốt một epoch. Thời gian 60,85 phút/epoch là ngoại suy từ bước 2–10, chưa phải thời gian đo trọn epoch.
+
+**Kết thúc giai đoạn 13.** Đã hoàn thành khảo sát và kiểm thử khả năng triển khai. Không lưu adapter hoặc trạng thái optimizer. Chưa thực hiện E0 hay E1 chính thức. Giai đoạn 14 sẽ bắt đầu với Baseline E0 trên UIT-VSFC từ trọng số nền gốc chưa gắn adapter.
 
 ## Phần chưa thực hiện
 

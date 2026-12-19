@@ -4,7 +4,7 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Tiến độ đến bước 13.5.** Đã nạp Qwen2.5-3B-Instruct NF4 trên RTX 4050 Laptop GPU 6 GiB và đo bộ nhớ thực tế. Xem [báo cáo bước 13.1–13.5](reports/13_qwen_nf4_loading.md) và [nhật ký tiến độ](PROGRESS.md). Chưa chạy suy luận hoặc huấn luyện bằng Qwen.
+**Đã hoàn thành giai đoạn 13.** Dự án đã kiểm thử suy luận tiếng Việt và huấn luyện thử QLoRA trên RTX 4050 Laptop GPU 6 GiB. [Nhật ký tiến độ](PROGRESS.md) ghi cấu hình khởi điểm đã phê duyệt và phương án dự phòng. Mốc tiếp theo là giai đoạn 14, thực nghiệm Baseline E0 trên UIT-VSFC.
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -154,7 +154,7 @@ if download_tokenizer:
 
 ## Tái tạo và sử dụng UIT-VSFC v1
 
-[Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) chuẩn hóa văn bản, tách nhóm mâu thuẫn, dựng hội thoại, mã hóa, tạo nhãn và kiểm tra hai Data Collator. Mục 12 xuất dữ liệu. Mục 13–14 ghi kết quả kiểm tra và tổng kết. Chưa tải trọng số để huấn luyện hay đo Macro-F1.
+[Notebook 02](notebooks/02_uit_vsfc_preprocessing.ipynb) chuẩn hóa văn bản, tách nhóm mâu thuẫn, dựng hội thoại, mã hóa, tạo nhãn và kiểm tra hai Data Collator. Mục 12 xuất dữ liệu. Mục 13–14 ghi kết quả kiểm tra và tổng kết. Notebook này không nạp trọng số hoặc đo Macro-F1 của Qwen.
 
 ### Tái tạo ngoại tuyến
 
@@ -285,8 +285,13 @@ Trên Windows với .venv hiện tại, hai tiến trình cùng seed cho cùng m
 
 ## Giai đoạn 13 — kiểm tra Qwen trên GPU
 
-Đã kiểm tra phần cứng, xác minh mô hình và kiểm định cả hai tệp trọng số. Lần nạp ngoại tuyến hoàn chỉnh mất 13,524 giây. Cả 252 projection trong 36 block dùng NF4 với double quantization và tính toán BF16. Toàn bộ trọng số nằm trên GPU.
+| Bước và báo cáo | Kết quả kiểm thử kỹ thuật |
+| --- | --- |
+| [13.1–13.5 · Nạp Qwen NF4](reports/13_qwen_nf4_loading.md) | Nạp ngoại tuyến Qwen2.5-3B-Instruct trong 13,524 giây. Toàn bộ trọng số nằm trên GPU, footprint 1,872 GiB. Cả 252 projection trong 36 block dùng NF4 với double quantization và tính toán BF16. |
+| [13.6 · Suy luận tiếng Việt](reports/13_qwen_nf4_inference.md) | Hai cỡ lô cho cùng đầu ra trên 15 câu thủ công. Cả 15 câu đúng định dạng, 12 câu có nhãn đều khớp kỳ vọng. |
+| [13.7–13.8 · Khởi tạo LoRA và cập nhật một bước](reports/13_qwen_qlora_training.md) | Gắn adapter với 14.966.784 tham số được phép huấn luyện (0,482659% tổng tham số logic). Forward, backward và cập nhật AdamW thành công. |
+| [13.9 · Khảo sát QLoRA](reports/13_qwen_qlora_feasibility.md) · [CSV từng bước](reports/13_qwen_qlora_feasibility.csv) | Hoàn thành 21 bước khảo sát và 10 bước cập nhật có tích lũy gradient trên 160 mẫu Train khác nhau. Bỏ qua H do rủi ro bộ nhớ. |
 
-Footprint của mô hình là 1,872 GiB. Trong khi nạp, đỉnh CUDA allocated đạt 1,963 GiB và đỉnh reserved đạt 1,982 GiB. [Báo cáo thực nghiệm](reports/13_qwen_nf4_loading.md) phân biệt các số đo này với VRAM toàn thiết bị.
+**Cấu hình khởi điểm đã phê duyệt về tài nguyên** dùng micro batch 2 × 8 lần tích lũy gradient, lô hiệu dụng 16 và `max_length=256`. Từ bước 2–10 của phép thử tích lũy, ước tính khoảng **60,85 phút huấn luyện thuần mỗi epoch** (714 bước), chưa tính đánh giá Validation và lưu checkpoint. Chưa kiểm chứng độ ổn định suốt một epoch.
 
-**Bước 13.6 chưa thực hiện.** Tiếp theo là kiểm thử suy luận văn bản tiếng Việt với Qwen2.5-3B-Instruct NF4. Chưa đo VRAM khi tinh chỉnh, huấn luyện QLoRA, so sánh chất lượng mô hình hoặc xây dựng demo Gradio. Trước thực nghiệm E0–E4 cần đưa phương pháp PEFT, siêu tham số và cấu hình sinh vào nội dung tính SHA-256.
+Giai đoạn 13 chỉ kiểm tra khả năng triển khai. Chưa đo chất lượng trên Validation, chưa xác định cấu hình tối ưu về chất lượng và chưa chạy E0 hay E1 chính thức. Baseline E0 sẽ dùng nền gốc chưa gắn adapter. Trước thực nghiệm E0–E4 cần đưa phương pháp PEFT, siêu tham số và cấu hình sinh vào nội dung tính SHA-256.
