@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 19/12/2026. Đã hoàn thành bước 13.5. Bước tiếp theo là 13.6, kiểm thử suy luận văn bản tiếng Việt với Qwen2.5-3B-Instruct NF4.**
+**Cập nhật ngày 19/12/2026. Đã hoàn thành kiểm thử kỹ thuật 13.6 với Qwen2.5-3B-Instruct NF4. Chờ rà soát trước bước 13.7.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -541,6 +541,16 @@ Giai đoạn 12 đã hoàn thành tại commit thứ 14 `4e3bf1d3`. Đã chấp 
 | 13.5 · Đo tài nguyên thực tế | Footprint 1,872 GiB, đỉnh CUDA allocated 1,963 GiB và reserved 1,982 GiB. Sau nạp còn 3.038 MiB theo CUDA và 3.805,41 MiB theo NVML. Không CUDA OOM, đã giải phóng tài nguyên. |
 
 Chưa chạy suy luận hoặc huấn luyện QLoRA. **Bước tiếp theo là 13.6**, kiểm thử suy luận văn bản tiếng Việt với Qwen2.5-3B-Instruct NF4.
+
+## Bước 13.6 — kiểm thử suy luận tiếng Việt ngày 19/12/2026
+
+Sau commit thứ 15 `6e5af972`, [script ngoại tuyến](scripts/smoke_qwen_nf4_inference.py) đã chạy 15 câu tự xây dựng với prompt Notebook 02, seed 42, greedy, tối đa 16 token mới. Không dùng các tập UIT-VSFC cho suy luận. [Báo cáo chi tiết](reports/13_qwen_nf4_inference.md) lưu đầu ra, ma trận, cấu hình và số đo.
+
+Hai cỡ lô khớp 15/15 đầu ra, tất cả đúng định dạng và dừng bằng EOS. Trên 12 câu có nhãn kỳ vọng, Accuracy và Macro-F1 đều bằng 1. Ba câu hỗn hợp chỉ phân tích định tính. Chạy lại P01, N01, U01 khớp ID đầu vào, ID sinh, văn bản và nhãn.
+
+Lô 1 và 4 lần lượt đạt 3,959 và 12,670 mẫu/giây, đỉnh CUDA allocated 1.991,75 và 2.056,04 MiB. Không CUDA OOM. Sau khi tiến trình thoát, GPU còn trống 5.920 MiB như ban đầu. Kiểm thử hồi quy CPU riêng đạt 79/79.
+
+Đây là kiểm thử kỹ thuật quy mô nhỏ, chưa đánh giá E0 chính thức hoặc huấn luyện. Dừng sau 13.6 để rà soát.
 
 ## Phần chưa thực hiện
 
