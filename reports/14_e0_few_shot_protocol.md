@@ -1,6 +1,6 @@
 # Giao thức E0 Few-shot trên UIT-VSFC
 
-**20/12/2026 · Bước 14.4.1–14.4.3 · Mốc đã khóa danh mục `6674151d`**
+**Bước 14.4.1–14.4.4 · Mốc khóa danh mục `6674151d` · Mốc kiểm định token `d258bdbe`**
 
 Đã phê duyệt FS-01 đến FS-10, khóa một bộ năm ví dụ và hoàn thành khảo sát token trên CPU. FS-11 (giới hạn đầu vào) và FS-12 (cỡ lô) đã được phê duyệt ngày 20/12/2026, lần lượt là 576 token và cỡ lô khởi điểm 4. FS-13 đã được duyệt ở mức kế hoạch kiểm thử GPU. FS-14 là khảo sát bổ sung. Chưa chạy suy luận hoặc đo chất lượng Few-shot.
 
@@ -75,7 +75,7 @@ Các mã dưới đây là 12 ký tự đầu của SHA-256 trên byte UTF-8 c�
 | text/train.parquet | `c96642d05fdc68a0f89d683300603bc9c80438eb2cc49e4e0a95becc878608e5` |
 | Manifest 1.925 byte | `96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6` |
 
-JSON schema 1 dùng UTF-8 không BOM, sắp khóa tăng dần, giữ ký tự Unicode, không cho phép NaN, dùng dấu phẩy và dấu hai chấm không kèm khoảng trắng, không có ký tự xuống dòng cuối. Mảng ví dụ giữ nguyên thứ tự trình bày. Phiên bản Python thuộc nội dung danh mục, nên cần dùng đúng 3.12.10 để đối chiếu từng byte. Không lưu thời gian, đường dẫn máy hoặc mã băm tự tham chiếu. SHA-256 của danh mục được tính trên toàn bộ byte sau khi lưu. Research hash Few-shot sẽ được tính riêng khi khóa cấu hình đánh giá.
+JSON schema 1 dùng UTF-8 không BOM, sắp khóa tăng dần, giữ ký tự Unicode, không cho phép NaN, dùng dấu phẩy và dấu hai chấm không kèm khoảng trắng, không có ký tự xuống dòng cuối. Mảng ví dụ giữ nguyên thứ tự trình bày. Phiên bản Python thuộc nội dung danh mục, nên cần dùng đúng 3.12.10 để đối chiếu từng byte. Không lưu thời gian, đường dẫn máy hoặc mã băm tự tham chiếu. SHA-256 của danh mục được tính trên toàn bộ byte sau khi lưu. Research hash Few-shot đã được tính riêng ở mục 14.
 
 Từ gốc dự án, kiểm tra lại bằng [script CPU](../scripts/select_uit_vsfc_few_shot.py) với lệnh sau.
 
@@ -95,7 +95,7 @@ Kiểm định trên CPU cho đúng 12 message, 13 token mở lượt và 12 tok
 
 [Báo cáo khảo sát](14_e0_few_shot_token_analysis.md) lưu đầy đủ phương pháp, bảng số liệu và ba hình 15–17. Đo ngoại tuyến không đệm, không cắt trên CPU bằng tokenizer revision đã khóa. Few-shot có 635703 token thực, trung bình 401,581175, trung vị 399, P95 421, P99 439, nhỏ nhất 389 và lớn nhất 553. Độ lệch chuẩn tổng thể với ddof=0 là 10,622843. Overhead được tính từng mẫu và kiểm tra ranh giới token, bằng 321 ở mọi mẫu, tổng tăng 508143 token, hệ số tổng 4,983561 lần Zero-shot.
 
-Ngưỡng 256 và 384 không bao phủ mẫu nào. Ngưỡng 512 bao phủ 1582/1583 mẫu, thiếu index 1066 dài 553 token. Bổ sung khảo sát 576 và 640 để đánh giá khoảng dự phòng giữa 512 và 768. Cả 576, 640 và 768 bao phủ đủ. Độ dài tối thiểu bao phủ toàn Validation là 553. FS-11 đã phê duyệt là `max_input_length=576`, dự phòng 23 token trên cực đại, ngân sách sinh riêng 16 và tổng tối đa theo giới hạn đề xuất là 592. Quyết định này không thay đổi `max_length=256` của huấn luyện QLoRA.
+Ngưỡng 256 và 384 không bao phủ mẫu nào. Ngưỡng 512 bao phủ 1582/1583 mẫu, thiếu index 1066 dài 553 token. Bổ sung khảo sát 576 và 640 để đánh giá khoảng dự phòng giữa 512 và 768. Cả 576, 640 và 768 bao phủ đủ. Độ dài tối thiểu bao phủ toàn Validation là 553. FS-11 đã phê duyệt là `max_input_length=576`, dự phòng 23 token trên cực đại, ngân sách sinh riêng 16 và tổng tối đa theo giới hạn đã duyệt là 592. Quyết định này không thay đổi `max_length=256` của huấn luyện QLoRA.
 
 Đã mô phỏng đệm động cỡ lô 1, 2, 4 và 8 theo thứ tự nguồn, không bỏ lô cuối. Với cỡ lô 4, có 396 lô, lô cuối 3, 16718 PAD và 652421 vị trí sau đệm, tỷ lệ PAD 2,562456%. Đệm trái thật trên CPU và attention mask của toàn bộ 396 lô đều khớp mô phỏng. Lô dài nhất [1064,1065,1066,1067] có chiều rộng 553 và 2212 vị trí. FS-12 đã phê duyệt là cỡ lô khởi điểm 4, còn cần kiểm chứng GPU. Các con số padding không xác định VRAM hoặc throughput GPU.
 
@@ -110,13 +110,54 @@ Một bộ năm ví dụ không mô tả hết sự đa dạng trong từng lớ
 | Bước | Phạm vi dự kiến |
 | --- | --- |
 | 14.4.3 | Đã hoàn thành trên CPU, FS-11 và FS-12 đã phê duyệt |
-| 14.4.4 | Xây dựng pipeline, kiểm thử CPU, xem xét cỡ lô 4 theo FS-12 và khóa cấu hình |
+| 14.4.4 | Đã khóa cấu hình, xây dựng pipeline và kiểm định toàn bộ Validation trên CPU |
 | 14.4.5 | Theo kế hoạch FS-13, kiểm thử GPU trên bảy mẫu đầu và lô dài nhất, tránh chạy trùng lô |
 | 14.4.6 | Đánh giá chính thức Validation sau phê duyệt |
 | 14.4.7 | Phân tích và so sánh với Zero-shot. FS-14 chỉ thực hiện khi được phê duyệt riêng |
 
-Đã hoàn thành 14.4.3. Bước tiếp theo dự kiến là 14.4.4 với thông số đã phê duyệt, chưa triển khai trong nhiệm vụ hiện tại. Chưa có số liệu về chất lượng, thời gian hay bộ nhớ GPU của E0 Few-shot.
+FS-11 giữ nguyên cả năm ví dụ và truy vấn. 576 là ngưỡng khảo sát nhỏ nhất bao phủ toàn bộ Validation, không đệm mọi mẫu lên 576. Theo FS-12, cỡ lô 2 chỉ dùng khi có bằng chứng thực nghiệm GPU không đáp ứng. Không tự động đổi cỡ lô trong lần đánh giá chính thức. Chưa xác minh độ bao phủ trên Test.
 
-FS-11 đã duyệt: max_input_length=576, max_new_tokens=16, tổng giới hạn 592 token; không truncate, Dynamic Left Padding, bảo toàn toàn bộ năm ví dụ và nội dung truy vấn. 576 là ngưỡng nhỏ nhất trong các ngưỡng khảo sát đạt 100% coverage Validation; độ dài đầu vào tối thiểu bao phủ toàn bộ Validation quan sát được là 553 token, khoảng dự phòng 23 token. Dynamic Padding chỉ đệm theo câu dài nhất từng lô, không đệm mọi mẫu lên 576 token.
+## 14. Pipeline đánh giá đã kiểm định trên CPU ở bước 14.4.4
 
-FS-12 đã duyệt: batch size khởi điểm 4; dự phòng 2 nếu có bằng chứng thực nghiệm GPU không đáp ứng. Không tự động thay đổi batch size trong cùng một lần đánh giá chính thức. Chưa xác minh coverage trên Test hoặc VRAM, throughput, chất lượng Few-shot trên GPU. max_length huấn luyện QLoRA vẫn là 256. Chưa triển khai pipeline và chưa tạo tệp cấu hình đánh giá Few-shot chính thức.
+[Cấu hình đã resolve](../configs/experiments/e0_uit_vsfc_qwen3b_few_shot_5_nf4.json) dùng ID `e0_uit_vsfc_qwen3b_few_shot_5_nf4`. [Schema Few-shot](../src/e0_few_shot_config.py) kiểm tra hợp đồng E0 bằng cấu hình và mã băm Zero-shot đã khóa. Metadata v1 vẫn đối chiếu với kế hoạch huấn luyện 256. Riêng GenerationCollator nhận giới hạn suy luận 576.
+
+| Thành phần | Giá trị đã khóa |
+| --- | --- |
+| Dữ liệu | UIT-VSFC v1, Validation 1.583 mẫu, seed, data seed và few-shot seed đều là 42 |
+| Ngữ cảnh | Năm ví dụ theo mục 8, hội thoại mục 10, không cắt, đầu vào ≤ 576, sinh ≤ 16 |
+| Lô | 4, đệm trái động, giữ thứ tự và lô cuối, num_workers=0 |
+| Mô hình và tokenizer | Qwen/Qwen2.5-3B-Instruct, revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, ngoại tuyến, không mã từ xa |
+| Thực thi GPU dự kiến | cuda:0, NF4 4-bit, lượng tử hóa kép, BF16, không adapter hay offload |
+| Sinh | Greedy, do_sample=false, một beam và một chuỗi, use_cache=true, repetition_penalty=1,05, temperature/top_k/top_p đều null |
+| Kết thúc | EOS [151645, 151643], PAD 151643, chỉ giải mã phần sau chiều rộng đã đệm |
+
+SHA-256 nghiên cứu Few-shot là `90487333b4f5dd65e7556ed618020f0cb48db9944f3862d128f84dd43cf6db10`. Tính lại độc lập từ JSON cho cùng kết quả. Dùng UTF-8, khóa tăng dần, giữ Unicode, không khoảng trắng thừa, không số phi hữu hạn. Bỏ experiment_id, manifest_path, processed_dir, metadata_path và checksums_path. Mã băm bao gồm thứ tự index và nhãn minh họa, SHA-256 manifest ở mục 9, prompt, khuôn chat, phiên bản cấu trúc hội thoại, parser và quy tắc tính điểm. Run ID, thời gian và đường dẫn máy nằm ngoài nội dung băm.
+
+[Script đánh giá](../scripts/evaluate_uit_vsfc_few_shot.py) kiểm tra danh mục và byte nguồn Train, đối chiếu khóa với Validation rồi dùng module mục 10 để mã hóa và kiểm tra lại từng truy vấn. Bảng tham chiếu chỉ đọc index và sentiment sau khi đã dựng xong đầu vào. Script dùng lại bộ nạp lô, hàm nạp NF4, predict và save_outputs của [Zero-shot](../scripts/evaluate_uit_vsfc_zero_shot.py). Kiểm định 12 message nằm riêng trong encode_query. Chỉ input_ids và attention_mask đi vào mô hình cùng tham số sinh.
+
+Chạy từ gốc dự án bằng PowerShell. Hai lệnh dưới đây chỉ xem trợ giúp và kiểm định CPU.
+
+```powershell
+$env:PYTHONHASHSEED = "42"
+.\.venv\Scripts\python.exe -B -X utf8 scripts/evaluate_uit_vsfc_few_shot.py --help
+.\.venv\Scripts\python.exe -B -X utf8 scripts/evaluate_uit_vsfc_few_shot.py --dry-run
+```
+
+Ba chế độ loại trừ nhau. Không truyền cờ tương đương `--dry-run`, chỉ in JSON và không tạo run. Hai nhánh GPU mới được kiểm thử bằng mô phỏng.
+
+- `--smoke-test` dùng group=smoke và official=false. Kế hoạch gồm [0,1,2,3], [4,5,6] và [1064,1065,1066,1067]. Hai nhóm dùng DataLoader riêng để giữ lô ba mẫu. Nếu có giao, các mẫu chung chỉ chạy trong lô rộng nhất. Nhật ký lưu nhóm gốc, giao và nhóm thực thi.
+- `--run` dùng group=E0. Chỉ công nhận kết quả khi trạng thái completed, official=true và có đủ 1.583 index duy nhất. Khi gặp lỗi trong run, ExperimentRun ghi failed. Không tự thử lại hay đổi cỡ lô.
+
+Khi thực thi GPU, model.eval() và torch.inference_mode() áp dụng như Zero-shot. Sau khi sinh mới ghép nhãn theo index. Parser chuẩn hóa NFC, strip và casefold, chỉ khớp toàn chuỗi. Giữ −1 trong mẫu số và cột cuối của ma trận 3 × 4. Macro-F1 tính trên ba lớp. Báo cáo cả Accuracy, Macro Precision, Macro Recall, Weighted-F1, chỉ số từng lớp và tỷ lệ không hợp lệ.
+
+Mỗi run có thư mục mới dưới `results/<experiment_id>/<run_id>/`. Các tệp gồm config.json, metadata.json, resources.json, predictions.jsonl, metrics.json, confusion_matrix.csv, class_metrics.csv và few_shot_manifest.json sao chép đúng byte. Nhật ký ở `logs/<experiment_id>/<run_id>/events.jsonl`. Metadata lưu Git, môi trường, revision và research hash. Sự kiện validated và resources lưu kiểm định đầu vào cùng mã băm manifest. Đo riêng pha nạp, toàn vòng đánh giá và tổng thời gian generate. rates và loop_rates lần lượt dùng thời gian generate và toàn vòng để tính mẫu/s, token thực/s và token sinh/s. Đỉnh allocated và reserved thuộc bộ cấp phát PyTorch. Chỉ lưu completion sinh ra, không ghi prompt hay phản hồi nguồn.
+
+### Kết quả dry-run và hồi quy
+
+Trên CPU đã kiểm tra từng input_ids và attention_mask của 396 lô cỡ 4, lô cuối 3. Có 1.583 index duy nhất theo thứ tự gốc, không thiếu, trùng, vượt 576 hay bị cắt. Tổng 635.703 token thực, 16.718 PAD, 652.421 vị trí. Trung vị 399, P95 421, P99 439, cực đại 553. Tăng đúng 321 token trên từng mẫu. SHA-256 token ghép theo mục 11 khớp `f06d220868bc1adb4a48620ca97f05af8bac3bf577993c2f53dda9b166b58830`.
+
+Lô rộng nhất có batch_index=266 tính từ 0, gồm [1064,1065,1066,1067], rộng 553, tổng 2.212 vị trí với 1.746 token thực và 466 PAD. Không giao bảy mẫu đầu.
+
+Dry-run Zero-shot khớp 1.583 mẫu, 127.560 token thực, 16.718 PAD, 144.278 vị trí, cực đại 232 và research hash `a84d8f08b43187703b674e5fbf8d9baa5c72df143fb92f1e5d06629264081d7e`. SHA-256 bảy tệp kết quả chính thức cùng nhật ký khớp mốc 14.3.3.
+
+[16 unittest mới](../tests/test_e0_few_shot.py) cùng 148 ca cũ đạt 164/164, không lỗi, thất bại hay bỏ qua. Kiểm thử lưu run dùng dữ liệu giả trong thư mục tạm. Chưa chạy suy luận GPU Few-shot, chưa có số đo chất lượng, VRAM hay thông lượng. Bước tiếp theo là 14.4.5 sau khi được phép chạy GPU.

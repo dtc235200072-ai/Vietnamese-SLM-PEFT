@@ -1,0 +1,103 @@
+{
+  "experiment": {
+    "experiment_id": "e0_uit_vsfc_qwen3b_few_shot_5_nf4",
+    "task": "sentiment_classification",
+    "split": "validation",
+    "expected_samples": 1583,
+    "method": "few_shot",
+    "demonstrations": 5,
+    "adapter": null,
+    "seed": 42,
+    "data_seed": 42,
+    "batch_size": 4,
+    "padding_side": "left",
+    "max_input_length": 576,
+    "shuffle": false,
+    "drop_last": false,
+    "num_workers": 0,
+    "parsing": "nfc_strip_casefold_exact_v1",
+    "generation": {
+      "do_sample": false,
+      "num_beams": 1,
+      "num_return_sequences": 1,
+      "max_new_tokens": 16,
+      "use_cache": true,
+      "pad_token_id": 151643,
+      "eos_token_id": [
+        151645,
+        151643
+      ],
+      "repetition_penalty": 1.05,
+      "temperature": null,
+      "top_k": null,
+      "top_p": null
+    },
+    "quantization": {
+      "load_in_4bit": true,
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": true,
+      "bnb_4bit_compute_dtype": "bfloat16",
+      "dtype": "bfloat16",
+      "device": "cuda:0",
+      "cpu_offload": false,
+      "disk_offload": false,
+      "use_kernels": false,
+      "use_safetensors": true
+    },
+    "few_shot_seed": 42,
+    "padding_strategy": "dynamic",
+    "truncation": false,
+    "manifest_path": "configs/few_shot/uit_vsfc_v1_5shot_seed42.json",
+    "manifest_sha256": "96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6",
+    "example_indices": [
+      11194,
+      4614,
+      373,
+      1916,
+      4122
+    ],
+    "presentation_order": [
+      0,
+      2,
+      1,
+      0,
+      2
+    ],
+    "conversation": "system_5x_user_assistant_user_generation_prefix_v1",
+    "metrics": "three_class_macro_weighted_invalid_minus_one_3x4_v1"
+  },
+  "dataset": {
+    "dataset_id": "UIT-VSFC",
+    "dataset_revision": "2d76906157232f87e9883fa37ebfc91ffdee1f83",
+    "processed_version": "v1",
+    "schema_version": 1,
+    "task_type": "classification",
+    "processed_dir": "data/processed/uit_vsfc/v1",
+    "metadata_path": "metadata.json",
+    "checksums_path": "checksums.sha256",
+    "label_id_to_text": {
+      "0": "Tiêu cực",
+      "1": "Trung tính",
+      "2": "Tích cực"
+    },
+    "num_classes": 3,
+    "primary_metric": "macro_f1",
+    "text_field": "sentence",
+    "model_text_field": "sentence_model",
+    "label_field": "sentiment",
+    "prompt_sha256": "67f0f4f4474d28cb96ef99cf7115a7ae4a7ab43564862a27606d89f6ee8b721b",
+    "preprocessing_sha256": "f71ba645724029c17e25bee1adb475ce9a1374e7232f9c6ddca45abec5529888"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "tokenizer_id": "Qwen/Qwen2.5-3B-Instruct",
+    "tokenizer_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "model_type": "causal_lm",
+    "local_files_only": true,
+    "trust_remote_code": false,
+    "pad_token_id": 151643,
+    "eos_token_id": 151645,
+    "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+  }
+}

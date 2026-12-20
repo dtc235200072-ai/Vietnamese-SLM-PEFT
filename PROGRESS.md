@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 20/12/2026. Đã chấp nhận bước 14.4.3 và phê duyệt FS-11, FS-12. Chưa có kết quả suy luận Few-shot.**
+**Đã triển khai bước 14.4.4 và kiểm định toàn bộ Validation trên CPU. Chưa chạy GPU Few-shot. Bước tiếp theo là 14.4.5.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -639,10 +639,16 @@ Tokenizer Qwen2Tokenizer nhanh dùng snapshot cục bộ revision `aa8e72537993b
 
 **FS-11 và FS-12 đã được phê duyệt ngày 20/12/2026.** Chốt `max_input_length=576`, ngân sách sinh riêng 16, tổng giới hạn 592 và cỡ lô khởi điểm 4. Chưa kiểm chứng VRAM, throughput hoặc chất lượng Few-shot. Chưa đọc Test, khởi tạo CUDA, nạp trọng số hay sinh dự đoán. Giữ nguyên dữ liệu, notebook, cấu hình QLoRA và pipeline cùng kết quả Zero-shot. Đã đối chiếu checksum trước và sau, kiểm tra cú pháp, liên kết Markdown và `git diff --check`. Dừng ở 14.4.3. Bước tiếp theo dự kiến là 14.4.4, chưa triển khai.
 
+## Bước 14.4.4 — pipeline E0 Few-shot và dry-run CPU
+
+Bắt đầu từ master sạch tại commit thứ 22 `d258bdbe`. [Cấu hình](configs/experiments/e0_uit_vsfc_qwen3b_few_shot_5_nf4.json) và [schema](src/e0_few_shot_config.py) khóa UIT-VSFC v1 Validation, Qwen2.5-3B-Instruct NF4 BF16, ba seed 42, năm ví dụ, đầu vào 576, sinh greedy tối đa 16 token, lô 4 đệm trái động. Cỡ 2 chỉ dự phòng nếu có bằng chứng GPU không đáp ứng, không chuyển tự động. Không cắt truy vấn hoặc ví dụ. Mức 576 là ngưỡng khảo sát nhỏ nhất bao phủ đầy đủ Validation, dư 23 token so với cực đại 553. Đệm theo mẫu dài nhất từng lô. Chưa xác minh độ bao phủ Test. Giữ QLoRA 256.
+
+[Script](scripts/evaluate_uit_vsfc_few_shot.py) dùng lại hội thoại 12 message, tách nhãn trước khi ghép kết quả, dùng chung GenerationCollator, predict, parser, metrics và ExperimentRun với Zero-shot. Từ gốc chạy `.\.venv\Scripts\python.exe -B -X utf8 scripts/evaluate_uit_vsfc_few_shot.py --dry-run` trên CPU. Không cờ cũng chỉ kiểm định. Hai chế độ GPU `--smoke-test` và `--run` dành cho các bước sau. [Giao thức mục 14](reports/14_e0_few_shot_protocol.md) ghi chi tiết cấu hình, lưu run và phạm vi đo.
+
+Research hash Few-shot `90487333b4f5dd65e7556ed618020f0cb48db9944f3862d128f84dd43cf6db10` khớp phép tính độc lập. Manifest `96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6` và mã băm token bước 14.4.3 giữ nguyên. Đã đối chiếu từng hàng và mask trên 1.583 index duy nhất, 396 lô, lô cuối 3. Tổng 635.703 token thực, 16.718 PAD, 652.421 vị trí. Trung vị 399, P95 421, P99 439, lớn nhất 553. Tăng 321 token/mẫu, không mất, trùng hay cắt mẫu. Lô số 266 tính từ 0 gồm [1064,1065,1066,1067], rộng 553, có 1.746 token thực và 466 PAD trong 2.212 vị trí.
+
+Dry-run Zero-shot giữ nguyên research hash và toàn bộ thống kê. [16 ca mới](tests/test_e0_few_shot.py) và 148 ca cũ đạt 164/164 trong 74,189 giây, không lỗi hay bỏ qua. Chỉ mô phỏng sinh và lưu run trong thư mục tạm. Chưa đọc Test, chưa khởi tạo CUDA hoặc nạp trọng số. Chưa có kết quả chất lượng, VRAM hay thông lượng Few-shot. Dừng ở 14.4.4. Bước tiếp theo là 14.4.5, kiểm thử GPU bảy mẫu đầu và lô rộng nhất sau phê duyệt.
+
 ## Phần chưa thực hiện
 
 Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
-
-FS-11 đã duyệt: max_input_length=576, max_new_tokens=16, tổng giới hạn 592 token; không truncate, Dynamic Left Padding, bảo toàn toàn bộ năm ví dụ và nội dung truy vấn. 576 là ngưỡng nhỏ nhất trong các ngưỡng khảo sát đạt 100% coverage Validation; độ dài đầu vào tối thiểu bao phủ toàn bộ Validation quan sát được là 553 token, khoảng dự phòng 23 token. Dynamic Padding chỉ đệm theo câu dài nhất từng lô, không đệm mọi mẫu lên 576 token.
-
-FS-12 đã duyệt: batch size khởi điểm 4; dự phòng 2 nếu có bằng chứng thực nghiệm GPU không đáp ứng. Không tự động thay đổi batch size trong cùng một lần đánh giá chính thức. Chưa xác minh coverage trên Test hoặc VRAM, throughput, chất lượng Few-shot trên GPU. max_length huấn luyện QLoRA vẫn là 256. Chưa triển khai pipeline và chưa tạo tệp cấu hình đánh giá Few-shot chính thức.
