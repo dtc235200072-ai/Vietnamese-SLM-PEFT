@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 20/12/2026. Đã hoàn thành bước 14.3.4. Baseline E0 Zero-shot trên UIT-VSFC Validation đạt Macro-F1 70,7954% và Accuracy 82,6279%. Chờ rà soát trước commit thứ 20.**
+**Cập nhật ngày 20/12/2026. Đã hoàn thành bước 14.4.1–14.4.2 và khóa năm ví dụ E0 Few-shot từ Train v1. Chờ rà soát trước bước 14.4.3. Chưa có kết quả suy luận Few-shot.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -614,6 +614,16 @@ Sau khi được phép thử lại, RAM ngay trước nạp đạt 7,0756 GiB v�
 **14.3.4 — Kiểm định và phân tích.** [Script CPU](scripts/analyze_e0_zero_shot.py) đối chiếu SHA-256, nhãn và thứ tự Validation, tính lại chỉ số từ dự đoán bằng công thức và scikit-learn. Kết quả khớp trong sai số tuyệt đối 10⁻¹². [Báo cáo khoa học](reports/14_e0_zero_shot_validation.md) trình bày sáu hướng lỗi và 18 ví dụ chọn bằng seed 42. Tiêu cực → Tích cực chiếm 171/275 lỗi (62,1818%). Trung tính có tỷ lệ lỗi cao nhất trong từng lớp (40/73). Các ví dụ chưa chứng minh nguyên nhân.
 
 Bốn hình 300 DPI gồm [ma trận đếm](figures/11_e0_zero_shot_confusion_matrix.png), [ma trận chuẩn hóa theo hàng](figures/12_e0_zero_shot_normalized_confusion_matrix.png), [chỉ số từng lớp](figures/13_e0_zero_shot_class_metrics.png) và [phân bố nhãn](figures/14_e0_zero_shot_label_distribution.png). Giữ nguyên prompt, parser, nhãn và toàn bộ kết quả cũ. Bước 14.3.4 chỉ dùng CPU và dữ liệu đã lưu. Chưa sử dụng Test, chưa triển khai Few-shot hoặc so sánh chất lượng với mô hình tinh chỉnh.
+
+## Bước 14.4.1–14.4.2 — thiết kế và khóa danh mục E0 Few-shot ngày 20/12/2026
+
+**14.4.1 — Thiết kế.** Phân tích Zero-shot đã lưu tại commit thứ 20 `81755016`. [Giao thức Few-shot](reports/14_e0_few_shot_protocol.md) ghi nhận FS-01 đến FS-10 đã phê duyệt. Dùng năm ví dụ Train v1 cố định cho mọi truy vấn, phân bố gần cân bằng 2/1/2, không lọc độ dài hoặc chọn thủ công. Tỷ trọng Trung tính trong ngữ cảnh là 20% so với 4,0091% ở Train. Giữ nguyên hai prompt và dùng hội thoại nhiều lượt theo chat template Qwen2.5. Không dùng dự đoán Zero-shot để chọn ví dụ.
+
+**14.4.2 — Khóa danh mục.** [Module](src/data/few_shot.py) và [script CPU](scripts/select_uit_vsfc_few_shot.py) chỉ đọc bảng văn bản Train cùng metadata và checksum v1. Đã xác minh 11.424 mẫu, phân bố 5.324/458/5.642, không chứa index 11293 và 11417. Sau khi sắp tăng theo `original_index`, dùng một `random.Random(42)` lấy không hoàn lại 2, 1, 2 mẫu theo lớp 0, 1, 2 bằng ba lần gọi `sample`. Giữ thứ tự rút trong từng lớp. Thứ tự trình bày 0/2/1/0/2 tương ứng các index **11194, 4614, 373, 1916, 4122**.
+
+[Manifest](configs/few_shot/uit_vsfc_v1_5shot_seed42.json) không chứa văn bản gốc. SHA-256 `96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6`. Hai tiến trình Python 3.12.10 độc lập kiểm tra từ gốc và từ `notebooks/` cho cùng danh mục và SHA-256. [Kiểm thử mới](tests/test_few_shot_selection.py) đạt 23/23 và nhóm hồi quy CPU đã chọn đạt 76/76. Chưa chạy toàn bộ 99 ca cũ để tránh các luồng đọc Validation, notebook có đầu ra và các kiểm thử dùng bộ giải mã giả. Không đọc bản ghi Validation hoặc Test, không khởi tạo tokenizer, CUDA hay mô hình.
+
+**Bước tiếp theo là 14.4.3.** Chưa dựng prompt hoặc khảo sát token. Dự kiến kiểm tra các ngưỡng 256, 384, 512 và 768. FS-11 (giới hạn suy luận) và FS-12 (cỡ lô) chưa chốt. FS-13 đã duyệt về kế hoạch smoke-test GPU. FS-14 là khảo sát bổ sung chưa thực hiện. Giữ nguyên giới hạn huấn luyện QLoRA và giao thức Zero-shot.
 
 ## Phần chưa thực hiện
 
