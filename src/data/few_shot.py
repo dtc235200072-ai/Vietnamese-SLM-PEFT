@@ -1,6 +1,7 @@
-"""Chọn và kiểm định danh mục E0 5-shot từ duy nhất bảng văn bản Train v1."""
+"""Chọn ví dụ từ Train v1 và mã hóa truy vấn E0 bằng danh mục đã khóa."""
 
 from collections import Counter
+from dataclasses import dataclass
 import hashlib
 from io import BytesIO
 import json
@@ -170,3 +171,92 @@ def create_manifest(path: Path, manifest: dict) -> str:
     with path.open("xb") as stream:
         stream.write(data)
     return check_manifest(path, manifest)
+
+
+MANIFEST_SHA256 = "96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6"
+INDICES = (11194, 4614, 373, 1916, 4122)
+
+
+@dataclass(frozen=True)
+class PromptContext:
+    """Chỉ lưu các trường cần dùng từ năm ví dụ Train đã khóa."""
+
+    system: str
+    user: str
+    examples: tuple[str, ...]
+    audit_keys: frozenset[str]
+
+    def messages(self, sentence_model: str, *, zero_shot: bool = False) -> list[dict]:
+        """Nhận duy nhất văn bản truy vấn, giữ nguyên cả dấu xuống dòng."""
+        require(isinstance(sentence_model, str) and bool(sentence_model.strip()), "Truy vấn rỗng.")
+        messages = [{"role": "system", "content": self.system}]
+        if not zero_shot:
+            for sentence, label in zip(self.examples, ORDER, strict=True):
+                messages.append({"role": "user", "content": self.user.format(sentence=sentence)})
+                messages.append({"role": "assistant", "content": LABELS[label]})
+        messages.append({"role": "user", "content": self.user.format(sentence=sentence_model)})
+        return messages
+
+    def validate(self, messages: list[dict], query: str, *, zero_shot: bool = False) -> None:
+        """Đối chiếu từng lượt với nguồn, kể cả vị trí kết thúc hội thoại."""
+        examples = () if zero_shot else self.examples
+        roles = ["system"] + ["user", "assistant"] * (0 if zero_shot else 5) + ["user"]
+        require([m["role"] for m in messages] == roles and all(
+            set(m) == {"role", "content"} for m in messages), "Sai cấu trúc hội thoại.")
+        require(messages[0]["content"] == self.system and
+                [m["content"] for m in messages[1::2]] ==
+                [self.user.format(sentence=s) for s in (*examples, query)] and
+                [m["content"] for m in messages[2::2]] ==
+                ([] if zero_shot else [LABELS[i] for i in ORDER]), "Sai nội dung hoặc thứ tự.")
+
+
+def load_prompt_context() -> PromptContext:
+    """Đọc đúng index đã khóa, không lấy mẫu lại theo truy vấn."""
+    require(MANIFEST.resolve() == MANIFEST, "Liên kết manifest không hợp lệ.")
+    raw = MANIFEST.read_bytes()
+    require(digest(raw) == MANIFEST_SHA256, "Sai SHA-256 manifest.")
+    examples = json.loads(raw)["examples"]
+    train = {row["original_index"]: row for row in load_train()}
+    sentences, keys = [], set()
+    for index, label, entry in zip(INDICES, ORDER, examples, strict=True):
+        row = train[index]
+        require(entry["original_index"] == index and row["sentiment"] == entry["sentiment"] == label
+                and entry["label_text"] == LABELS[label], "Sai ví dụ đã khóa.")
+        for field in ("sentence_model", "sentence_audit"):
+            require(digest(row[field].encode()) == entry[field + "_sha256"], f"Sai {field} ở {index}.")
+        sentences.append(row["sentence_model"])
+        keys.add(row["sentence_audit"])
+    require(len(keys) == 5, "Trùng nội dung ví dụ.")
+    data = (DATA / "metadata.json").read_bytes()
+    require(digest(data) == METADATA_SHA256, "Sai metadata v1.")
+    prompt = json.loads(data)["prompt"]
+    return PromptContext(prompt["system"], prompt["user"], tuple(sentences), frozenset(keys))
+
+
+def encode_query(tokenizer, context: PromptContext, sentence_model: str, *,
+                 zero_shot: bool = False) -> dict[str, list[int]]:
+    """Mã hóa một lần bằng khuôn chính thức. Kiểm tra độc lập trên chuỗi đã kết xuất."""
+    messages = context.messages(sentence_model, zero_shot=zero_shot)
+    context.validate(messages, sentence_model, zero_shot=zero_shot)
+    result = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                           return_dict=True, padding=False, truncation=False)
+    require(set(result) == {"input_ids", "attention_mask"}, "Có trường ngoài đầu vào sinh.")
+    ids = result["input_ids"]
+    rendered = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    require(ids == tokenizer.encode(rendered, add_special_tokens=False, padding=False, truncation=False)
+            and tokenizer.decode(ids, skip_special_tokens=False,
+                                 clean_up_tokenization_spaces=False) == rendered,
+            "Mất nội dung, cắt chuỗi hoặc thêm token đặc biệt.")
+    special = set(tokenizer.all_special_ids)
+    require(result["attention_mask"] == [1] * len(ids)
+            and [i for i in ids if i in special] == [151644, 151645] * len(messages) + [151644]
+            and ids[-5:] == [151645, 198, 151644, 77091, 198], "Sai token điều khiển hoặc mask.")
+    # Chỉ kiểm tra các ranh giới đã có trong kết quả, không tự ghép prompt Qwen.
+    starts = [i for i, value in enumerate(ids) if value == 151644]
+    role_ids = {"system": 8948, "user": 872, "assistant": 77091}
+    for message, start, stop in zip(messages, starts[:-1], starts[1:], strict=True):
+        require(ids[start+1:start+3] == [role_ids[message["role"]], 198]
+                and ids[stop-2:stop] == [151645, 198]
+                and tokenizer.decode(ids[start+3:stop-2], clean_up_tokenization_spaces=False)
+                == message["content"], "Sai vai trò hoặc nội dung đã mã hóa.")
+    return dict(result)

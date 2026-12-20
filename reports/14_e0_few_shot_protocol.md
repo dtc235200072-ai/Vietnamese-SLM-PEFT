@@ -1,8 +1,8 @@
 # Giao thức E0 Few-shot trên UIT-VSFC
 
-**20/12/2026 · Bước 14.4.1–14.4.2 · Mốc mã nguồn trước triển khai `81755016`**
+**20/12/2026 · Bước 14.4.1–14.4.3 · Mốc đã khóa danh mục `6674151d`**
 
-Đã phê duyệt FS-01 đến FS-10 và khóa một bộ năm ví dụ. FS-11 (giới hạn đầu vào) và FS-12 (cỡ lô) còn mở. FS-13 đã được duyệt ở mức kế hoạch kiểm thử GPU. FS-14 là khảo sát bổ sung. Chưa dựng prompt, mã hóa token, chạy suy luận hay đo chất lượng Few-shot.
+Đã phê duyệt FS-01 đến FS-10, khóa một bộ năm ví dụ và hoàn thành khảo sát token trên CPU. FS-11 (giới hạn đầu vào) và FS-12 (cỡ lô) đã được phê duyệt ngày 20/12/2026, lần lượt là 576 token và cỡ lô khởi điểm 4. FS-13 đã được duyệt ở mức kế hoạch kiểm thử GPU. FS-14 là khảo sát bổ sung. Chưa chạy suy luận hoặc đo chất lượng Few-shot.
 
 ## 1. Mục tiêu
 
@@ -85,13 +85,21 @@ Từ gốc dự án, kiểm tra lại bằng [script CPU](../scripts/select_uit_
 
 Chế độ `--create` chỉ dành cho lần tạo đầu tiên khi chưa có tệp. Chế độ `--check-only` dựng lại trong bộ nhớ, so sánh từng byte và dừng nếu tệp thiếu hoặc sai khác. Hai tiến trình kiểm tra độc lập từ gốc và từ `notebooks/` cho cùng chỉ số, nhãn, thứ tự và mã băm. [Kiểm thử](../tests/test_few_shot_selection.py) bao gồm dữ liệu giả lập và đối chiếu danh mục với Train v1.
 
-## 10. Thiết kế hội thoại dự kiến
+## 10. Hội thoại đã xây dựng và kiểm định
 
-Giữ nguyên `SYSTEM_PROMPT`, `USER_PROMPT`, dấu xuống dòng và chat template chính thức của Qwen2.5 như [giao thức E0](14_e0_experimental_protocol.md). Dùng một thông điệp hệ thống, năm cặp user/assistant theo thứ tự danh mục, rồi một lượt user chứa phản hồi cần phân loại. Mỗi câu ví dụ dùng `sentence_model` đã kiểm tra mã băm và lượt assistant tương ứng chỉ chứa tên nhãn. Lượt cuối chờ mô hình sinh, không chứa nhãn tham chiếu của truy vấn. Đây là thiết kế đã duyệt, chưa dựng hội thoại.
+Giữ nguyên `SYSTEM_PROMPT`, `USER_PROMPT`, dấu xuống dòng và chat template chính thức của Qwen2.5 như [giao thức E0](14_e0_experimental_protocol.md). Dùng một thông điệp hệ thống, năm cặp user/assistant theo thứ tự danh mục, rồi một lượt user chứa phản hồi cần phân loại. Mỗi câu ví dụ dùng `sentence_model` đã kiểm tra mã băm và lượt assistant tương ứng chỉ chứa tên nhãn. Lượt cuối chờ mô hình sinh, không chứa nhãn tham chiếu của truy vấn. [Module dùng chung](../src/data/few_shot.py) đã triển khai cấu trúc này cho toàn bộ 1583 mẫu Validation.
 
-## 11. Kế hoạch khảo sát token
+Kiểm định trên CPU cho đúng 12 message, 13 token mở lượt và 12 token kết thúc theo chat template thực tế, có tiền tố assistant cuối. Input chỉ chứa `input_ids` và `attention_mask`. Không có giao giữa năm khóa `sentence_audit` và Validation. Mã hóa Zero-shot tái tạo khớp từng token với processed v1 ở cả 1583 mẫu. Manifest và checksum từng ví dụ giữ nguyên. Kiểm thử thay nhãn tham chiếu giả lập cho cùng prompt và input_ids.
 
-Bước 14.4.3 dự kiến đo độ dài không đệm và không cắt, phần tăng thêm so với Zero-shot, trung bình, trung vị, P90, P95, P99, cực đại, số mẫu vượt và tỷ lệ bao phủ ở 256, 384, 512 và 768 token. Nếu các ngưỡng này không đủ, báo cáo căn cứ trước khi bổ sung ngưỡng. Đo riêng token thực và PAD khi đệm trái động. Không tự cắt văn bản, bỏ mẫu hoặc giảm số ví dụ theo truy vấn. Giới hạn đầu vào Few-shot còn mở, không thay đổi `max_length=256` của huấn luyện QLoRA.
+## 11. Kết quả khảo sát token bước 14.4.3
+
+[Báo cáo khảo sát](14_e0_few_shot_token_analysis.md) lưu đầy đủ phương pháp, bảng số liệu và ba hình 15–17. Đo ngoại tuyến không đệm, không cắt trên CPU bằng tokenizer revision đã khóa. Few-shot có 635703 token thực, trung bình 401,581175, trung vị 399, P95 421, P99 439, nhỏ nhất 389 và lớn nhất 553. Độ lệch chuẩn tổng thể với ddof=0 là 10,622843. Overhead được tính từng mẫu và kiểm tra ranh giới token, bằng 321 ở mọi mẫu, tổng tăng 508143 token, hệ số tổng 4,983561 lần Zero-shot.
+
+Ngưỡng 256 và 384 không bao phủ mẫu nào. Ngưỡng 512 bao phủ 1582/1583 mẫu, thiếu index 1066 dài 553 token. Bổ sung khảo sát 576 và 640 để đánh giá khoảng dự phòng giữa 512 và 768. Cả 576, 640 và 768 bao phủ đủ. Độ dài tối thiểu bao phủ toàn Validation là 553. FS-11 đã phê duyệt là `max_input_length=576`, dự phòng 23 token trên cực đại, ngân sách sinh riêng 16 và tổng tối đa theo giới hạn đề xuất là 592. Quyết định này không thay đổi `max_length=256` của huấn luyện QLoRA.
+
+Đã mô phỏng đệm động cỡ lô 1, 2, 4 và 8 theo thứ tự nguồn, không bỏ lô cuối. Với cỡ lô 4, có 396 lô, lô cuối 3, 16718 PAD và 652421 vị trí sau đệm, tỷ lệ PAD 2,562456%. Đệm trái thật trên CPU và attention mask của toàn bộ 396 lô đều khớp mô phỏng. Lô dài nhất [1064,1065,1066,1067] có chiều rộng 553 và 2212 vị trí. FS-12 đã phê duyệt là cỡ lô khởi điểm 4, còn cần kiểm chứng GPU. Các con số padding không xác định VRAM hoặc throughput GPU.
+
+Hai tiến trình Python độc lập tại gốc và notebooks/ cho cùng thống kê và SHA-256 token `f06d220868bc1adb4a48620ca97f05af8bac3bf577993c2f53dda9b166b58830`. Chạy đủ 122 unittest cũ và 26 ca mới, đạt 148/148, không có ca bỏ qua. Chưa kiểm tra GPU hoặc chất lượng Few-shot.
 
 ## 12. Giới hạn và thiên lệch
 
@@ -101,10 +109,14 @@ Một bộ năm ví dụ không mô tả hết sự đa dạng trong từng lớ
 
 | Bước | Phạm vi dự kiến |
 | --- | --- |
-| 14.4.3 | Dựng hội thoại, khảo sát token, đề xuất giới hạn đầu vào FS-11 |
+| 14.4.3 | Đã hoàn thành trên CPU, FS-11 và FS-12 đã phê duyệt |
 | 14.4.4 | Xây dựng pipeline, kiểm thử CPU, xem xét cỡ lô 4 theo FS-12 và khóa cấu hình |
 | 14.4.5 | Theo kế hoạch FS-13, kiểm thử GPU trên bảy mẫu đầu và lô dài nhất, tránh chạy trùng lô |
 | 14.4.6 | Đánh giá chính thức Validation sau phê duyệt |
 | 14.4.7 | Phân tích và so sánh với Zero-shot. FS-14 chỉ thực hiện khi được phê duyệt riêng |
 
-Chưa thực hiện các bước trong bảng. Chưa có số liệu về chất lượng, thời gian hay bộ nhớ của E0 Few-shot.
+Đã hoàn thành 14.4.3. Bước tiếp theo dự kiến là 14.4.4 với thông số đã phê duyệt, chưa triển khai trong nhiệm vụ hiện tại. Chưa có số liệu về chất lượng, thời gian hay bộ nhớ GPU của E0 Few-shot.
+
+FS-11 đã duyệt: max_input_length=576, max_new_tokens=16, tổng giới hạn 592 token; không truncate, Dynamic Left Padding, bảo toàn toàn bộ năm ví dụ và nội dung truy vấn. 576 là ngưỡng nhỏ nhất trong các ngưỡng khảo sát đạt 100% coverage Validation; độ dài đầu vào tối thiểu bao phủ toàn bộ Validation quan sát được là 553 token, khoảng dự phòng 23 token. Dynamic Padding chỉ đệm theo câu dài nhất từng lô, không đệm mọi mẫu lên 576 token.
+
+FS-12 đã duyệt: batch size khởi điểm 4; dự phòng 2 nếu có bằng chứng thực nghiệm GPU không đáp ứng. Không tự động thay đổi batch size trong cùng một lần đánh giá chính thức. Chưa xác minh coverage trên Test hoặc VRAM, throughput, chất lượng Few-shot trên GPU. max_length huấn luyện QLoRA vẫn là 256. Chưa triển khai pipeline và chưa tạo tệp cấu hình đánh giá Few-shot chính thức.

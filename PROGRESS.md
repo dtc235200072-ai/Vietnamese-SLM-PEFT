@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 20/12/2026. Đã hoàn thành bước 14.4.1–14.4.2 và khóa năm ví dụ E0 Few-shot từ Train v1. Chờ rà soát trước bước 14.4.3. Chưa có kết quả suy luận Few-shot.**
+**Cập nhật ngày 20/12/2026. Đã chấp nhận bước 14.4.3 và phê duyệt FS-11, FS-12. Chưa có kết quả suy luận Few-shot.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -623,8 +623,26 @@ Bốn hình 300 DPI gồm [ma trận đếm](figures/11_e0_zero_shot_confusion_m
 
 [Manifest](configs/few_shot/uit_vsfc_v1_5shot_seed42.json) không chứa văn bản gốc. SHA-256 `96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6`. Hai tiến trình Python 3.12.10 độc lập kiểm tra từ gốc và từ `notebooks/` cho cùng danh mục và SHA-256. [Kiểm thử mới](tests/test_few_shot_selection.py) đạt 23/23 và nhóm hồi quy CPU đã chọn đạt 76/76. Chưa chạy toàn bộ 99 ca cũ để tránh các luồng đọc Validation, notebook có đầu ra và các kiểm thử dùng bộ giải mã giả. Không đọc bản ghi Validation hoặc Test, không khởi tạo tokenizer, CUDA hay mô hình.
 
-**Bước tiếp theo là 14.4.3.** Chưa dựng prompt hoặc khảo sát token. Dự kiến kiểm tra các ngưỡng 256, 384, 512 và 768. FS-11 (giới hạn suy luận) và FS-12 (cỡ lô) chưa chốt. FS-13 đã duyệt về kế hoạch smoke-test GPU. FS-14 là khảo sát bổ sung chưa thực hiện. Giữ nguyên giới hạn huấn luyện QLoRA và giao thức Zero-shot.
+**Trạng thái tại mốc 14.4.2:** Chưa dựng prompt hoặc khảo sát token. Dự kiến kiểm tra các ngưỡng 256, 384, 512 và 768. FS-11 (giới hạn suy luận) và FS-12 (cỡ lô) chưa chốt tại mốc 14.4.2; quyết định mới được ghi bên dưới. FS-13 đã duyệt về kế hoạch smoke-test GPU. FS-14 là khảo sát bổ sung chưa thực hiện. Giữ nguyên giới hạn huấn luyện QLoRA và giao thức Zero-shot.
+
+## Bước 14.4.3 — hội thoại Few-shot và khảo sát token CPU ngày 20/12/2026
+
+Tiếp tục từ commit thứ 21 `6674151d` trên master, tổng 21 commit. Ban đầu có hai tệp làm dở trong phạm vi nhiệm vụ, gồm `src/data/few_shot.py` và script khảo sát chưa được Git quản lý. Đã kiểm tra và hoàn thiện, không khôi phục hoặc ghi đè phần khác. Các thay đổi được chấp nhận để lưu trong commit thứ 22.
+
+[Module hội thoại](src/data/few_shot.py) dựng 12 message bằng prompt và chat template đã khóa. [Script CPU](scripts/profile_uit_vsfc_few_shot_tokens.py) đọc Train và Validation v1, chỉ chọn cột truy vấn không có sentiment khi khảo sát. Manifest vẫn có SHA-256 `96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6`, giữ nguyên năm index và thứ tự 0/2/1/0/2. Checksum từng ví dụ đều khớp. Không giao khóa sentence_audit của năm ví dụ với Validation.
+
+Tokenizer Qwen2Tokenizer nhanh dùng snapshot cục bộ revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, ngoại tuyến, không mã từ xa. Đã đối chiếu toàn bộ 1583 dãy Zero-shot với processed v1, khớp 127560 token, 396 lô cỡ 4, 16718 PAD, 144278 vị trí và cực đại 232. Few-shot đạt 635703 token, trung bình 401,581175, trung vị 399, P95 421, P99 439, cực đại 553. Overhead cố định 321 token/mẫu được xác minh từ ranh giới dãy token đầy đủ, tổng tăng 508143 token, hệ số 4,983561 lần.
+
+[Báo cáo khoa học](reports/14_e0_few_shot_token_analysis.md) có bảng phân bố, coverage và mô phỏng cỡ lô 1/2/4/8. Ngưỡng 512 thiếu một mẫu ở index 1066, dài 553. Bổ sung khảo sát 576 và 640 giữa 512 và 768. Cả ba ngưỡng 576/640/768 bao phủ đủ. Cỡ lô 4 có 396 lô, lô cuối 3, 16718 PAD, 652421 vị trí và 2,562456% PAD. Đã kiểm tra đệm trái thật và attention mask trên CPU cho cả Zero-shot và Few-shot. Lô rộng nhất [1064,1065,1066,1067] có 2212 vị trí Few-shot, cần kiểm tra GPU ở bước 14.4.5.
+
+Đã tạo mới và xem trực quan ba PNG 300 DPI gồm [phân bố Few-shot](figures/15_e0_few_shot_token_distribution.png), [so sánh độ dài](figures/16_e0_zero_vs_few_shot_token_length.png) và [độ bao phủ](figures/17_e0_few_shot_token_coverage.png). [Kiểm thử mới](tests/test_few_shot_prompt.py) có 26 ca. Chạy đủ 122 ca cũ cùng các ca mới, đạt 148/148 trong 50,608 giây, không thất bại hoặc bỏ qua, bao gồm 23 ca hoãn trước đó. Hai tiến trình độc lập từ gốc và notebooks/ cho cùng thống kê và SHA-256 token `f06d220868bc1adb4a48620ca97f05af8bac3bf577993c2f53dda9b166b58830`.
+
+**FS-11 và FS-12 đã được phê duyệt ngày 20/12/2026.** Chốt `max_input_length=576`, ngân sách sinh riêng 16, tổng giới hạn 592 và cỡ lô khởi điểm 4. Chưa kiểm chứng VRAM, throughput hoặc chất lượng Few-shot. Chưa đọc Test, khởi tạo CUDA, nạp trọng số hay sinh dự đoán. Giữ nguyên dữ liệu, notebook, cấu hình QLoRA và pipeline cùng kết quả Zero-shot. Đã đối chiếu checksum trước và sau, kiểm tra cú pháp, liên kết Markdown và `git diff --check`. Dừng ở 14.4.3. Bước tiếp theo dự kiến là 14.4.4, chưa triển khai.
 
 ## Phần chưa thực hiện
 
 Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+
+FS-11 đã duyệt: max_input_length=576, max_new_tokens=16, tổng giới hạn 592 token; không truncate, Dynamic Left Padding, bảo toàn toàn bộ năm ví dụ và nội dung truy vấn. 576 là ngưỡng nhỏ nhất trong các ngưỡng khảo sát đạt 100% coverage Validation; độ dài đầu vào tối thiểu bao phủ toàn bộ Validation quan sát được là 553 token, khoảng dự phòng 23 token. Dynamic Padding chỉ đệm theo câu dài nhất từng lô, không đệm mọi mẫu lên 576 token.
+
+FS-12 đã duyệt: batch size khởi điểm 4; dự phòng 2 nếu có bằng chứng thực nghiệm GPU không đáp ứng. Không tự động thay đổi batch size trong cùng một lần đánh giá chính thức. Chưa xác minh coverage trên Test hoặc VRAM, throughput, chất lượng Few-shot trên GPU. max_length huấn luyện QLoRA vẫn là 256. Chưa triển khai pipeline và chưa tạo tệp cấu hình đánh giá Few-shot chính thức.
