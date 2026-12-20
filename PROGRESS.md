@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 19/12/2026. Đã hoàn thành giai đoạn 13 trong phạm vi khảo sát tài nguyên và kiểm thử kỹ thuật. Đã phê duyệt cấu hình khởi điểm QLoRA 2 × 8. Mốc tiếp theo là giai đoạn 14, thực nghiệm Baseline E0 trên UIT-VSFC.**
+**Cập nhật ngày 19/12/2026. Đã hoàn thành bước 14.1–14.2 trên CPU. Chưa sinh dự đoán E0. Chờ rà soát trước bước 14.3.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -586,6 +586,18 @@ A–G hoàn thành 21 cập nhật. G còn 98 MiB trống theo CUDA nên bỏ qu
 **Giới hạn.** Chuỗi dài nhất trong 160 mẫu tích lũy là 178 token. Kịch bản F đạt với micro batch 2 và chiều rộng 246 token ở accumulation 1. Chưa thử chiều rộng này với accumulation 8 hoặc xác minh độ ổn định suốt một epoch. Thời gian 60,85 phút/epoch là ngoại suy từ bước 2–10, chưa phải thời gian đo trọn epoch.
 
 **Kết thúc giai đoạn 13.** Đã hoàn thành khảo sát và kiểm thử khả năng triển khai. Không lưu adapter hoặc trạng thái optimizer. Chưa thực hiện E0 hay E1 chính thức. Giai đoạn 14 sẽ bắt đầu với Baseline E0 trên UIT-VSFC từ trọng số nền gốc chưa gắn adapter.
+
+## Bước 14.1–14.2 — chuẩn bị Baseline E0 Zero-shot trên UIT-VSFC
+
+Giai đoạn 13 đã lưu tại commit thứ 18 `b3d65da5`. [Giao thức E0](reports/14_e0_experimental_protocol.md) quy định dùng nền Qwen2.5-3B-Instruct NF4 chưa gắn adapter, không cập nhật trọng số. Chỉ dùng Validation để phát triển. Few-shot với năm ví dụ Train mới là kế hoạch. Giữ Test cho đánh giá cuối sau khi khóa giao thức.
+
+[JSON E0](configs/experiments/e0_uit_vsfc_qwen3b_zero_shot_nf4.json) dùng [schema riêng](src/e0_config.py). Revision mô hình và tokenizer `aa8e72537993ba99e69dfaafa59ed015b17504d1`, seed và data seed 42. Lô suy luận 4, đệm trái, giới hạn 256 token đầu vào và 16 token sinh riêng, greedy, repetition penalty 1,05 như bước 13.6. Không áp dụng lô huấn luyện 2 × 8. SHA-256 nghiên cứu `a84d8f08b43187703b674e5fbf8d9baa5c72df143fb92f1e5d06629264081d7e`. Hash smoke CPU cũ giữ nguyên.
+
+[Script](scripts/evaluate_uit_vsfc_zero_shot.py) và [module generation](src/evaluation/generation.py) dùng GenerationCollator, parser và bộ đo giai đoạn 12. Dự đoán −1 vẫn thuộc mẫu số. Yêu cầu đủ 1.583 original_index duy nhất trước khi tính chỉ số chính thức. Macro-F1 trên ba lớp là chỉ số chính.
+
+Dry-run ngoại tuyến từ gốc và notebooks/ khớp cả ba SHA-256 đầu vào, 1.583 prompt, 396 lô, lô cuối 3 mẫu, 127.560 token thực, 144.278 vị trí sau đệm, 16.718 PAD và tối đa 232 token. Kiểm tra nguyên văn toàn bộ prompt, đối chiếu mã hóa lại ở index 0, 791, 1066 và 1582. Cả hai lần không khởi tạo CUDA hoặc tạo run. Unittest CPU đạt 99/99 trong 13,029 giây, gồm 79 ca cũ và 20 ca mới về [generation](tests/test_generation.py) và [E0](tests/test_e0_zero_shot.py).
+
+Chưa chạy smoke-test GPU, đánh giá chính thức, Few-shot hoặc bước 14.3. Chưa có kết quả chất lượng E0.
 
 ## Phần chưa thực hiện
 
