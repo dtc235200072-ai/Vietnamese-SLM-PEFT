@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Cập nhật ngày 19/12/2026. Đã hoàn thành bước 14.1–14.2 trên CPU. Chưa sinh dự đoán E0. Chờ rà soát trước bước 14.3.**
+**Cập nhật ngày 20/12/2026. Đã hoàn thành bước 14.3.4. Baseline E0 Zero-shot trên UIT-VSFC Validation đạt Macro-F1 70,7954% và Accuracy 82,6279%. Chờ rà soát trước commit thứ 20.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -597,7 +597,23 @@ Giai đoạn 13 đã lưu tại commit thứ 18 `b3d65da5`. [Giao thức E0](rep
 
 Dry-run ngoại tuyến từ gốc và notebooks/ khớp cả ba SHA-256 đầu vào, 1.583 prompt, 396 lô, lô cuối 3 mẫu, 127.560 token thực, 144.278 vị trí sau đệm, 16.718 PAD và tối đa 232 token. Kiểm tra nguyên văn toàn bộ prompt, đối chiếu mã hóa lại ở index 0, 791, 1066 và 1582. Cả hai lần không khởi tạo CUDA hoặc tạo run. Unittest CPU đạt 99/99 trong 13,029 giây, gồm 79 ca cũ và 20 ca mới về [generation](tests/test_generation.py) và [E0](tests/test_e0_zero_shot.py).
 
-Chưa chạy smoke-test GPU, đánh giá chính thức, Few-shot hoặc bước 14.3. Chưa có kết quả chất lượng E0.
+Tại thời điểm kết thúc bước 14.2, chưa sinh dự đoán. Giao thức và mã đánh giá đã được lưu tại commit thứ 19 `14b64a5f`.
+
+## Bước 14.3.1–14.3.4 — Baseline E0 Zero-shot trên Validation ngày 20/12/2026
+
+**14.3.1 — Điều kiện thực nghiệm.** Dùng Python 3.12.10 trong `.venv`, RTX 4050 Laptop, CUDA 12.8, BF16 và đủ bảy tệp snapshot cục bộ. Giữ ngưỡng trước khi nạp mô hình ở 6 GiB RAM và 4.608 MiB VRAM khả dụng. Trước smoke-test, RAM khả dụng 6,202 GiB và CUDA báo trống 5.080 MiB.
+
+**14.3.2 — Smoke-test.** Run `cffe8bacef0a45068f800dbab2e9cbbe` hoàn thành trên bảy mẫu đầu, hai lô 4 và 3, đạt 11/11 điều kiện kỹ thuật. Cả bảy đầu ra hợp lệ. Giữ `group=smoke`, `official=false`. Không dùng dự đoán hoặc điểm smoke-test để điều chỉnh giao thức hay tính điểm chính thức.
+
+**14.3.3 — Kiểm tra tài nguyên và đánh giá chính thức.** Run `86a7310c4f9e4b2f9924e1017831af0d` dừng sau kiểm định đầu vào vì RAM còn 5,9310 GiB, thiếu 70,61 MiB. Trạng thái `failed`, chưa nạp trọng số hoặc sinh dự đoán. Một lần kiểm tra tiếp theo thiếu RAM trước khi khởi chạy nên không tạo run. Giữ nguyên bằng chứng và ngưỡng tài nguyên.
+
+Sau khi được phép thử lại, RAM ngay trước nạp đạt 7,0756 GiB và CUDA báo trống 5.080 MiB. Run `58c711ad890d4058846fb3fe97392a0a` hoàn thành với `group=E0`, `official=true` tại commit `14b64a5f`, giữ research hash của bước 14.2. Bảy tệp kết quả trong `results/e0_uit_vsfc_qwen3b_zero_shot_nf4/58c711ad890d4058846fb3fe97392a0a/` và nhật ký tương ứng dưới `logs/` nằm ngoài Git.
+
+Đã suy luận mới 1.583 mẫu Validation trong 396 lô, đúng 1.308, sai 275, không có đầu ra không hợp lệ. Macro-F1 70,7954%, Accuracy 82,6279%, F1 Trung tính 44,0000%. Sinh 6.332 token trong 123,2463 giây (12,8442 mẫu/giây). Toàn vòng suy luận mất 128,1021 giây (12,3573 mẫu/giây). Đỉnh allocated và reserved của PyTorch trong pha này lần lượt là 2.112,99 và 2.160 MiB, không gặp CUDA OOM.
+
+**14.3.4 — Kiểm định và phân tích.** [Script CPU](scripts/analyze_e0_zero_shot.py) đối chiếu SHA-256, nhãn và thứ tự Validation, tính lại chỉ số từ dự đoán bằng công thức và scikit-learn. Kết quả khớp trong sai số tuyệt đối 10⁻¹². [Báo cáo khoa học](reports/14_e0_zero_shot_validation.md) trình bày sáu hướng lỗi và 18 ví dụ chọn bằng seed 42. Tiêu cực → Tích cực chiếm 171/275 lỗi (62,1818%). Trung tính có tỷ lệ lỗi cao nhất trong từng lớp (40/73). Các ví dụ chưa chứng minh nguyên nhân.
+
+Bốn hình 300 DPI gồm [ma trận đếm](figures/11_e0_zero_shot_confusion_matrix.png), [ma trận chuẩn hóa theo hàng](figures/12_e0_zero_shot_normalized_confusion_matrix.png), [chỉ số từng lớp](figures/13_e0_zero_shot_class_metrics.png) và [phân bố nhãn](figures/14_e0_zero_shot_label_distribution.png). Giữ nguyên prompt, parser, nhãn và toàn bộ kết quả cũ. Bước 14.3.4 chỉ dùng CPU và dữ liệu đã lưu. Chưa sử dụng Test, chưa triển khai Few-shot hoặc so sánh chất lượng với mô hình tinh chỉnh.
 
 ## Phần chưa thực hiện
 
