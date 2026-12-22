@@ -1,8 +1,8 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Đã hoàn thành bước 14.5, tổng kết Baseline E0 trên UIT-VSFC Validation.** Kết quả đến bước 14.4.7 đã được chấp nhận tại commit thứ 24 `8e664a88`. [Báo cáo tổng kết](reports/14_e0_baseline_summary.md) xác lập hai mốc đối chứng cho PEFT. Chưa triển khai giai đoạn 15.
+**Đã hoàn thành bước 15.2, khóa [giao thức E1 QLoRA](reports/15_e1_experimental_protocol.md) trên UIT-VSFC v1.** Người dùng đã nghiệm thu commit thứ 25 `4bbfb0c0` và thiết kế 15.1. [Tổng kết E0](reports/14_e0_baseline_summary.md) xác lập đối chứng trực tiếp Zero-shot và đối chứng bổ sung Five-shot.
 
-**Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
+**Đã tạo [cấu hình huấn luyện E1](configs/experiments/e1_uit_vsfc_qwen3b_qlora_nf4.json)** cho Qwen2.5-3B-Instruct NF4, lô 2 × 8, `max_length=256`, đệm động và Completion-only Loss. Chưa triển khai bộ nạp E1 hoặc huấn luyện chính thức.
 
 ## Công việc đã hoàn thành
 
@@ -680,6 +680,19 @@ Chênh lệch Macro-F1 là +0,1551 điểm phần trăm. Bootstrap ghép cặp 1
 
 **Giới hạn và kế hoạch.** Giao thức Few-shot ghi kế hoạch đến 14.4.7. Bước 14.5 chỉ tổng hợp các kết quả hiện có. Một bộ năm ví dụ với một seed và thứ tự cố định, một mô hình NF4, một môi trường GPU và một lần chạy chính thức mỗi phương pháp chưa cho phép đánh giá độ biến thiên giữa các lần chạy hoặc quy nguyên nhân cho cách chọn ví dụ. FS-14 vẫn cần phê duyệt riêng. Chưa đánh giá chính thức trên Test hay huấn luyện QLoRA chính thức.
 
+## Bước 15.1 — thiết kế E1 QLoRA
+
+Người dùng đã nghiệm thu báo cáo trong hội thoại và phê duyệt E1-01 đến E1-32 cùng E1-AC01 đến E1-AC20. Giữ cấu hình khởi điểm từ bước 13.9 và cả hai đối chứng E0. Thiết kế dùng vòng lặp PyTorch, cập nhật LoRA trên Train v1 theo phân bố tự nhiên, theo dõi Validation loss mỗi epoch rồi sinh nhãn cho ba adapter sau huấn luyện. Macro-F1 generation là tiêu chí chính. Không đặt trước kết luận về ưu thế của E1.
+
+## Bước 15.2 — khóa cấu hình và giao thức E1 ngày 22/12/2026
+
+Trên nền `master` tại `4bbfb0c0`, [schema E1](src/e1_config.py) kiểm định [JSON đã resolve](configs/experiments/e1_uit_vsfc_qwen3b_qlora_nf4.json) và tính lịch từ các trường gốc. [Giao thức E1](reports/15_e1_experimental_protocol.md) ghi 32 quyết định, 20 điều kiện nghiệm thu, quy ước đo và lộ trình. Research hash SHA-256 là `47e880d682b81b75986bc427db21110c99cfa0b023154be844ccdd19f201812d`.
+
+- 11.424 mẫu, 5.712 micro batch và 714 optimizer step mỗi epoch. Ba epoch có 2.142 bước, warmup 65 bước, cosine không restart. Ghi mỗi bước, tổng hợp mỗi 25 bước. Cứ 119 bước lưu một checkpoint, tổng 18 mốc. Giữ hai bản resume gần nhất và ba adapter ở bước 714, 1428, 2142 độc lập với retention.
+- Loss Validation lô 2 dùng hậu tố tham chiếu riêng trong bộ nhớ. Tại 15.12 nạp mới nền theo E0, gắn từng adapter và sinh trên đủ 1.583 prompt Validation theo lô 4. Chọn bằng Macro-F1, F1 Trung tính, invalid rate, Validation loss và step theo thứ tự đã khóa, dùng số liệu chưa làm tròn.
+- [29 kiểm thử E1](tests/test_e1_config.py) và 131 kiểm thử hồi quy CPU đều đạt. Loại 45 ca liên quan Parquet, dữ liệu, tokenizer hoặc notebook khỏi lượt chạy. Đã đối chiếu metadata và SHA-256 danh mục v1, không đọc lại Parquet, không truy cập bản ghi Test, không khởi tạo CUDA, không nạp tokenizer hoặc trọng số.
+- Các giá trị về cấu trúc adapter, token Validation loss và độ ổn định E1 còn chờ kiểm chứng. Ngưỡng trước nạp là 6 GiB RAM và 4.608 MiB VRAM khả dụng. Bắt buộc thử lô 2 rộng 246 token với tích lũy 8 và đủ trạng thái AdamW. Phương án 1 × 16 cần bằng chứng, phê duyệt riêng, cấu hình, mã băm và run mới.
+
 ## Phần chưa thực hiện
 
-Đề xuất rà soát và phê duyệt phạm vi E1 trước khi triển khai giai đoạn 15. Giai đoạn 13 mới xác nhận tính khả thi về tài nguyên trong các phép thử ngắn. Chưa thiết kế chi tiết cấu hình huấn luyện E1 hoặc đánh giá chất lượng PEFT. Các hướng ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank theo gradient và demo Gradio vẫn là kế hoạch.
+Mốc tiếp theo sau khi nghiệm thu 15.2 là 15.3, xây dựng bộ nạp mô hình và adapter LoRA. Chưa triển khai 15.3, chưa huấn luyện hoặc đánh giá E1. FS-14 vẫn chờ phê duyệt riêng. Các hướng ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank theo gradient và demo Gradio vẫn là kế hoạch.
