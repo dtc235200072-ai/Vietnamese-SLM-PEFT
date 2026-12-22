@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Đã hoàn thành bước 14.4.5–14.4.7 trên UIT-VSFC Validation. Kết quả GPU Few-shot đã được chấp nhận ở bước 14.4.5 và 14.4.6. Phân tích bước 14.4.7 đang chờ rà soát.**
+**Đã hoàn thành bước 14.5, tổng kết Baseline E0 trên UIT-VSFC Validation.** Kết quả đến bước 14.4.7 đã được chấp nhận tại commit thứ 24 `8e664a88`. [Báo cáo tổng kết](reports/14_e0_baseline_summary.md) xác lập hai mốc đối chứng cho PEFT. Chưa triển khai giai đoạn 15.
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -10,6 +10,7 @@
 - [Notebook 00](notebooks/00_environment_check.ipynb) có 23 ô mã, gồm một ô trống cuối cùng. Đã kiểm tra Python, PyTorch, CUDA, phép nhân ma trận trên GPU, các thư viện PEFT, NF4, ví dụ chỉ số phân loại và ma trận nhầm lẫn.
 - [Notebook 01](notebooks/01_uit_vsfc_analysis.ipynb) hiện có 137 ô gồm 70 ô mã và 67 ô Markdown, với chín biểu đồ nhúng. Các mô tả bảo toàn ô tại từng mốc dưới đây áp dụng cho phiên bản ở mốc đó. Bước 10.8 đã chỉnh sửa mã và Markdown, giữ nguyên đầu ra cũ.
 - Đã thu thập UIT-VSFC, kiểm tra dữ liệu thiếu, trùng lặp và mâu thuẫn nhãn, phân tích phân bố cảm xúc, độ dài, các phân vị và ngoại lệ theo IQR.
+- Đã kiểm định UIT-VSFC v1, xây dựng quy trình đánh giá, kiểm thử khả năng triển khai trên GPU và đánh giá chính thức Zero-shot cùng Five-shot trên 1.583 mẫu Validation.
 - Đã bổ sung [hướng dẫn tái lập](README.md), [quy tắc cho Codex](AGENTS.md), [quy tắc loại trừ Git](.gitignore) và nhật ký này. Kiểm tra trạng thái bản lưu cục bộ bằng `git status` và `git log -1` khi có commit.
 
 ## Môi trường đã kiểm tra
@@ -663,6 +664,22 @@ Chênh lệch Macro-F1 là +0,1551 điểm phần trăm. Bootstrap ghép cặp 1
 
 [12 kiểm thử mới](tests/test_few_shot_analysis.py) và 120 ca hồi quy CPU đã chọn đạt. Không chạy 44 ca cũ liên quan đến dữ liệu ngoài phạm vi, notebook, tokenizer thật hoặc luồng tích hợp dùng dữ liệu nguồn. Bước phân tích không khởi tạo CUDA, nạp tokenizer, chạy lại mô hình hoặc đọc bản ghi Test. Dừng sau 14.4.7, chưa stage hay commit các thay đổi phân tích.
 
+## Bước 14.5 — tổng kết E0 và xác lập đối chứng PEFT ngày 22/12/2026
+
+Đã chấp nhận phân tích bước 14.4.7 và commit thứ 24 `8e664a88`. [Tổng kết E0](reports/14_e0_baseline_summary.md) và [README](README.md) đồng bộ kết quả Validation. Các trạng thái chờ phê duyệt hoặc chưa chạy trong những mục trước phản ánh thời điểm ghi nhận từng bước.
+
+| Mốc | Kết quả đã xác minh |
+| --- | --- |
+| 14.1–14.3 · [Zero-shot](reports/14_e0_zero_shot_validation.md) | Run `58c711ad890d4058846fb3fe97392a0a`. Macro-F1 70,7954%, Accuracy 82,6279%, Weighted-F1 82,4737%, F1 Trung tính 44,0000%. |
+| 14.4 · [Five-shot](reports/14_e0_few_shot_results.md) | Run `9f1784f2462845a6867165897dad0422`. Macro-F1 70,9506%, Accuracy 83,7650%, Weighted-F1 85,8803%, F1 Trung tính 36,8056%. |
+| 14.5 · Đối chiếu | Ghép đủ 1.583 cặp cùng nhãn thật. Có 226 mẫu đổi dự đoán, tăng ròng 18 mẫu đúng. Không có đầu ra không hợp lệ ở cả hai run. Không chạy lại mô hình. |
+
+**Diễn giải.** Five-shot có Macro-F1 cao hơn 0,1551 điểm phần trăm, khoảng bootstrap ghép cặp 95% từ −2,8909 đến +3,3827 điểm (10.000 lần, seed 42). McNemar hai phía cho tỷ lệ đúng có p = 0,1705165486. Chưa đủ bằng chứng kết luận Five-shot vượt trội về Macro-F1 hoặc hai phương pháp tương đương. Mỗi truy vấn thêm 321 token, thông lượng riêng khi sinh giảm từ 12,8442 xuống 5,7948 mẫu/giây.
+
+**Quyết định đã thống nhất.** Giữ cả hai mốc E0. Zero-shot là đối chứng trực tiếp nếu E1 dùng cùng prompt không có ví dụ. Five-shot là đối chứng bổ sung về học trong ngữ cảnh. So sánh trên cùng Validation với cùng quy tắc chấm điểm. Macro-F1 là chỉ số chính, kèm Accuracy, Weighted-F1, Precision, Recall, F1 từng lớp và tỷ lệ không hợp lệ. Phân tích riêng lớp Trung tính. Tách chi phí huấn luyện và suy luận. Không đặt ngưỡng Macro-F1 bắt buộc hoặc giả định trước PEFT sẽ cải thiện chất lượng. Không dùng Test để chọn mô hình, checkpoint hay siêu tham số.
+
+**Giới hạn và kế hoạch.** Giao thức Few-shot ghi kế hoạch đến 14.4.7. Bước 14.5 chỉ tổng hợp các kết quả hiện có. Một bộ năm ví dụ với một seed và thứ tự cố định, một mô hình NF4, một môi trường GPU và một lần chạy chính thức mỗi phương pháp chưa cho phép đánh giá độ biến thiên giữa các lần chạy hoặc quy nguyên nhân cho cách chọn ví dụ. FS-14 vẫn cần phê duyệt riêng. Chưa đánh giá chính thức trên Test hay huấn luyện QLoRA chính thức.
+
 ## Phần chưa thực hiện
 
-Các bước còn lại của tiền xử lý, ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank dựa trên gradient, đo chất lượng, VRAM, thời gian huấn luyện và demo Gradio vẫn đang ở giai đoạn dự kiến.
+Đề xuất rà soát và phê duyệt phạm vi E1 trước khi triển khai giai đoạn 15. Giai đoạn 13 mới xác nhận tính khả thi về tài nguyên trong các phép thử ngắn. Chưa thiết kế chi tiết cấu hình huấn luyện E1 hoặc đánh giá chất lượng PEFT. Các hướng ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank theo gradient và demo Gradio vẫn là kế hoạch.

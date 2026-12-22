@@ -4,9 +4,24 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành giai đoạn 13.** Dự án đã kiểm thử suy luận tiếng Việt và huấn luyện thử QLoRA trên RTX 4050 Laptop GPU 6 GiB. [Nhật ký tiến độ](PROGRESS.md) ghi cấu hình khởi điểm đã phê duyệt và phương án dự phòng. Mốc tiếp theo là giai đoạn 14, thực nghiệm Baseline E0 trên UIT-VSFC.
+**Đã hoàn thành giai đoạn 14 trên UIT-VSFC Validation.** Dự án giữ Zero-shot và Five-shot làm hai mốc đối chứng E0 cho nghiên cứu PEFT. Chưa đánh giá chính thức trên Test hoặc huấn luyện QLoRA chính thức.
+
+[Tổng kết E0 và các quyết định đối chứng](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+
+## Kết quả Baseline E0 trên Validation
+
+Hai lần đánh giá dùng cùng 1.583 phản hồi, Qwen2.5-3B-Instruct NF4 và cùng quy tắc chấm điểm. Five-shot là cấu hình Few-shot có năm ví dụ Train cố định. Cả hai phương pháp dùng mô hình nền chưa gắn adapter.
+
+| Phương pháp | Macro-F1 | Accuracy | Weighted-F1 | F1 Trung tính | Mẫu/giây khi sinh |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Zero-shot](reports/14_e0_zero_shot_validation.md) | 70,7954% | 82,6279% | 82,4737% | 44,0000% | 12,8442 |
+| [Five-shot](reports/14_e0_few_shot_results.md) | 70,9506% | 83,7650% | 85,8803% | 36,8056% | 5,7948 |
+
+Chênh lệch Macro-F1 quan sát được là **+0,1551 điểm phần trăm** theo chiều Five-shot trừ Zero-shot. Khoảng bootstrap ghép cặp 95% từ −2,8909 đến +3,3827 điểm bao gồm 0. Chưa đủ bằng chứng khẳng định Five-shot vượt trội về Macro-F1. Five-shot nhận diện đúng thêm 20 mẫu Trung tính nhưng gán nhầm nhiều mẫu hơn vào lớp này, làm F1 của lớp giảm.
 
 ## Mục tiêu và phạm vi nghiên cứu
+
+Các hướng nghiên cứu sau E0 còn ở giai đoạn dự kiến.
 
 - So sánh LoRA, QLoRA, DoRA và AdaLoRA trên Qwen2.5-1.5B-Instruct và Qwen2.5-3B-Instruct.
 - Nghiên cứu cách phân bổ rank LoRA theo độ quan trọng của từng lớp dựa trên gradient.
@@ -15,7 +30,7 @@ Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh 
 
 | Bộ dữ liệu | Tác vụ | Trạng thái |
 | --- | --- | --- |
-| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã tạo và kiểm định dữ liệu v1 cho Train và Validation |
+| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã kiểm định Train và Validation v1, hoàn thành hai đối chứng E0 trên Validation |
 | ViNLI | Suy luận ngôn ngữ tự nhiên tiếng Việt | Dự kiến |
 | VietNews | Tóm tắt văn bản tiếng Việt | Dự kiến |
 
@@ -30,12 +45,14 @@ Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba l�
 | [notebooks/00_environment_check.ipynb](notebooks/00_environment_check.ipynb) | Kiểm tra môi trường, GPU, NF4 và ví dụ về chỉ số đánh giá |
 | [notebooks/01_uit_vsfc_analysis.ipynb](notebooks/01_uit_vsfc_analysis.ipynb) | EDA UIT-VSFC, 137 ô gồm 70 ô mã và 67 ô Markdown |
 | [notebooks/02_uit_vsfc_preprocessing.ipynb](notebooks/02_uit_vsfc_preprocessing.ipynb) | Tiền xử lý, mã hóa và kiểm định v1, 86 ô mã và 138 ô Markdown |
-| [figures/](figures/) | Chín PNG từ Notebook 01 và hai PNG từ Notebook 02 |
+| [figures/](figures/) | 11 hình từ Notebook 01–02 và 13 hình E0 về Zero-shot, token và so sánh hai phương pháp |
 | `data/raw/`, `data/processed/` | Dữ liệu gốc và sản phẩm tiền xử lý v1 cục bộ, được Git bỏ qua |
 | [src/](src/), [configs/](configs/) | Module Python dùng chung và cấu hình JSON cho dữ liệu, mô hình, thực nghiệm |
+| [scripts/](scripts/) | Kiểm thử kỹ thuật, đánh giá E0 và phân tích kết quả |
 | [tests/](tests/) | Kiểm thử đơn vị, hồi quy và tích hợp CPU bằng unittest |
-| `models/`, `adapters/`, `logs/` | Trọng số, adapter và nhật ký cục bộ |
-| `results/`, `reports/` | Kết quả tự sinh cục bộ được Git bỏ qua trong results. Báo cáo chọn lọc có thể lưu trong reports |
+| `models/`, `adapters/` | Trọng số và adapter cục bộ |
+| `results/`, `logs/` | Kết quả thô và nhật ký của từng lần chạy, không nằm trong Git |
+| [reports/](reports/) | Giao thức, báo cáo kỹ thuật, kết quả nghiên cứu và tổng kết E0 |
 | `demo/` | Ứng dụng Gradio dự kiến |
 | [requirements.txt](requirements.txt) | 118 gói đã ghi phiên bản |
 | [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) | Quy tắc làm việc với Codex và tiến độ dự án |
@@ -92,12 +109,12 @@ UIT-VSFC gồm 16.175 phản hồi sinh viên. Mỗi bản ghi có `sentence`, `
 | Test | 3.166 | Đánh giá cuối cùng, trong EDA chỉ kiểm tra tính toàn vẹn và giao nhau |
 
 - Không phát hiện giá trị thiếu, dòng trùng toàn bộ trong từng tập hay câu chung giữa các tập theo nguyên văn và khóa chuẩn hóa. TF-IDF ký tự 3–5 chỉ học trên Train. Có 138 cặp đạt cosine ≥ 0,90 và 9 cặp đạt ≥ 0,95. Đây là số cặp, chưa đủ để kết luận có hoặc không có rò rỉ dữ liệu.
-- Train có 5.325 mẫu tiêu cực, 458 trung tính và 5.643 tích cực. Lớp lớn nhất gấp 12,32 lần lớp nhỏ nhất. Bên cạnh Macro-F1, dự kiến báo cáo Accuracy, Precision, Recall, F1 từng lớp và ma trận nhầm lẫn.
+- Train gốc có 5.325 mẫu tiêu cực, 458 trung tính và 5.643 tích cực. Lớp lớn nhất gấp 12,32 lần lớp nhỏ nhất. Ngoài Macro-F1, báo cáo E0 trình bày Accuracy, Weighted-F1, Precision, Recall, F1 từng lớp, ma trận nhầm lẫn và tỷ lệ đầu ra không hợp lệ.
 - Phân tích độ dài phân biệt ký tự, đơn vị tách theo khoảng trắng và token. Có 627 mẫu vượt cả hai ngưỡng IQR và 760 mẫu vượt ít nhất một ngưỡng. Không loại mẫu chỉ vì vượt IQR hoặc gần trùng.
 - Đã tách riêng index 11293 và 11417 của Train do cùng nội dung chuẩn hóa nhưng khác sentiment. Giữ 11.424 mẫu, không sửa nhãn, không lấy mẫu lại. Dữ liệu gốc và cách chia tập chính thức được bảo toàn.
 - Với prompt ô 67 và tokenizer hiện tại, chuỗi huấn luyện dài nhất là 246 token trên Train ban đầu. Chọn `max_length = 256` và đệm động (Dynamic Padding) theo lô, dự phòng 192 nếu thực nghiệm cho thấy thiếu bộ nhớ. Nếu cần cắt, chỉ rút ngắn phản hồi, bảo toàn nhãn và token kết thúc. Đã tạo labels cho Completion-only Loss, giám sát tên lớp và EOS Assistant, bỏ qua prompt, xuống dòng sau EOS và PAD. Chưa xác minh cấu hình tối ưu về VRAM, thời gian hay chất lượng.
 
-### Mười một biểu đồ đã lưu
+### Mười một biểu đồ phân tích và tiền xử lý dữ liệu
 
 - [01_sentiment_distribution.png](figures/01_sentiment_distribution.png) — Phân bố cảm xúc trên Train.
 - [02_train_validation_distribution.png](figures/02_train_validation_distribution.png) — So sánh Train và Validation.
@@ -233,14 +250,14 @@ Số liệu khớp với mốc `9dbec50f`. Hình 01–04 và 10 trùng từng by
 
 ### Từ cấu hình đến đánh giá
 
-1. [src/config.py](src/config.py) đọc [cấu hình smoke](configs/experiments/uit_vsfc_smoke.json) rồi giải quyết tham chiếu tới [UIT-VSFC](configs/datasets/uit_vsfc.json) và [Qwen](configs/models/qwen2_5_3b.json). Pydantic kiểm tra kiểu và trường khai báo. `research_hash()` băm JSON UTF-8 sắp khóa, loại tên lần chạy và đường dẫn lưu trữ. Revision trọng số vẫn là null. Revision tokenizer không xác minh trọng số.
+1. [src/config.py](src/config.py) đọc [cấu hình smoke](configs/experiments/uit_vsfc_smoke.json) rồi giải quyết tham chiếu tới [UIT-VSFC](configs/datasets/uit_vsfc.json) và [Qwen](configs/models/qwen2_5_3b.json). Pydantic kiểm tra kiểu và trường khai báo. `research_hash()` băm JSON UTF-8 sắp khóa, loại tên lần chạy và đường dẫn lưu trữ. Revision trọng số trong cấu hình smoke CPU là null. Hai cấu hình E0 chính thức đều khóa revision mô hình và tokenizer.
 2. [reproducibility.py](src/utils/reproducibility.py) đặt seed Python, NumPy và PyTorch CPU, tạo bộ sinh riêng cho dữ liệu. Cấu hình smoke dùng seed và data_seed 42, chưa bật chế độ deterministic nghiêm ngặt.
 3. [processed.py](src/data/processed.py) kiểm tra sáu SHA-256, metadata, năm schema Parquet và từng mẫu. [collators.py](src/data/collators.py) đệm động theo chuỗi dài nhất trong lô, bên phải cho Train và bên trái cho Validation. Giới hạn 256 token, dự phòng 192. Completion-only Loss giữ tên lớp và EOS của assistant, che prompt, xuống dòng cuối và PAD bằng -100. Validation chỉ có prompt, tra nhãn riêng theo `original_index`.
 4. [classification.py](src/evaluation/classification.py) nhận riêng completion đã decode. Chuẩn hóa NFC, bỏ khoảng trắng hai đầu và dùng casefold trước khi so toàn chuỗi. Giữ dấu và dấu câu. Câu trả lời khác tên lớp nhận -1 và tính sai, kể cả khi chứa tên lớp trong lời giải thích. Macro-F1 lấy trung bình đúng ba lớp theo thứ tự Tiêu cực, Trung tính, Tích cực. Ma trận có ba hàng nhãn thật và bốn cột dự đoán, cột cuối dành cho -1.
 
 ### Chạy kiểm thử ngoại tuyến trên Windows
 
-Cần .venv đã cài các phiên bản trong requirements.txt và đủ bảy tệp processed v1 cục bộ. Chạy từ thư mục gốc trong PowerShell. Đặt PYTHONHASHSEED trước khi mở tiến trình Python. Hai lệnh cuối lần lượt chạy riêng kiểm thử tích hợp và toàn bộ bộ kiểm thử, trong đó đã bao gồm kiểm thử tích hợp.
+Cần .venv đã cài các phiên bản trong requirements.txt và đủ bảy tệp processed v1 cục bộ. Chạy từ thư mục gốc trong PowerShell. Đặt PYTHONHASHSEED trước khi mở tiến trình Python. Hai lệnh cuối lần lượt chạy riêng kiểm thử tích hợp và toàn bộ bộ kiểm thử. Một số ca E0 trong bộ đầy đủ cần tokenizer thật từ snapshot cục bộ và các tệp cấu hình đi kèm.
 
 ```powershell
 $env:PYTHONHASHSEED = "42"
@@ -251,7 +268,7 @@ $env:TRANSFORMERS_OFFLINE = "1"
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
-[Kiểm thử tích hợp](tests/test_pipeline_integration.py) đọc 11.424 mẫu Train và 1.583 mẫu Validation theo thứ tự, lô 4, num_workers=0, không bỏ lô cuối. Cỡ lô này chỉ phục vụ kiểm thử CPU. Bốn bộ dự đoán mô phỏng gồm đúng toàn bộ, luôn Tích cực, toàn bộ không hợp lệ và hỗn hợp theo seed. Mã kiểm thử đối chiếu chỉ số bằng số đếm độc lập, kiểm tra ghép nhãn sau xáo trộn, đọc lại hai run thành công và một run lỗi trong thư mục tạm. Không cần tokenizer, trọng số hoặc dữ liệu Test.
+[Kiểm thử tích hợp](tests/test_pipeline_integration.py) đọc 11.424 mẫu Train và 1.583 mẫu Validation theo thứ tự, lô 4, num_workers=0, không bỏ lô cuối. Cỡ lô kiểm thử CPU được cấu hình riêng với cỡ lô suy luận E0. Bốn bộ dự đoán mô phỏng gồm đúng toàn bộ, luôn Tích cực, toàn bộ không hợp lệ và hỗn hợp theo seed. Mã kiểm thử đối chiếu chỉ số bằng số đếm độc lập, kiểm tra ghép nhãn sau xáo trộn, đọc lại hai run thành công và một run lỗi trong thư mục tạm. Không cần tokenizer, trọng số hoặc dữ liệu Test.
 
 Khi chạy từ `notebooks/`, thêm thư mục cha vào đường dẫn import của tiến trình. Ví dụ sau cho phép in các mã băm để đối chiếu với một tiến trình mới từ gốc. Chạy cùng đoạn Python ở mỗi vị trí với các biến ngoại tuyến ở trên.
 
@@ -294,4 +311,27 @@ Trên Windows với .venv hiện tại, hai tiến trình cùng seed cho cùng m
 
 **Cấu hình khởi điểm đã phê duyệt về tài nguyên** dùng micro batch 2 × 8 lần tích lũy gradient, lô hiệu dụng 16 và `max_length=256`. Từ bước 2–10 của phép thử tích lũy, ước tính khoảng **60,85 phút huấn luyện thuần mỗi epoch** (714 bước), chưa tính đánh giá Validation và lưu checkpoint. Chưa kiểm chứng độ ổn định suốt một epoch.
 
-Giai đoạn 13 chỉ kiểm tra khả năng triển khai. Chưa đo chất lượng trên Validation, chưa xác định cấu hình tối ưu về chất lượng và chưa chạy E0 hay E1 chính thức. Baseline E0 sẽ dùng nền gốc chưa gắn adapter. Trước thực nghiệm E0–E4 cần đưa phương pháp PEFT, siêu tham số và cấu hình sinh vào nội dung tính SHA-256.
+Giai đoạn 13 kiểm tra khả năng triển khai. Cấu hình khởi điểm dựa trên tài nguyên đã đo, chưa được xác nhận là tối ưu về chất lượng.
+
+## Giai đoạn 14 — thực nghiệm E0 đã hoàn thành
+
+| Mốc | Tài liệu và kết quả |
+| --- | --- |
+| 14.1–14.3 | [Giao thức Zero-shot](reports/14_e0_experimental_protocol.md) và [kết quả Validation](reports/14_e0_zero_shot_validation.md) trên mô hình nền |
+| 14.4.1–14.4.4 | [Giao thức Few-shot](reports/14_e0_few_shot_protocol.md), [danh mục năm ví dụ](configs/few_shot/uit_vsfc_v1_5shot_seed42.json) và [khảo sát độ dài token](reports/14_e0_few_shot_token_analysis.md) |
+| 14.4.5–14.4.7 | Kiểm thử GPU, đánh giá chính thức và [phân tích ghép cặp](reports/14_e0_few_shot_results.md) |
+| 14.5 | [Tổng kết chất lượng, chi phí và mốc đối chứng PEFT](reports/14_e0_baseline_summary.md) |
+
+Hai cấu hình [Zero-shot](configs/experiments/e0_uit_vsfc_qwen3b_zero_shot_nf4.json) và [Five-shot](configs/experiments/e0_uit_vsfc_qwen3b_few_shot_5_nf4.json) dùng giới hạn đầu vào lần lượt 256 và 576 token. Cả hai giữ nguyên mọi truy vấn, đệm trái động theo lô 4 và dành riêng tối đa 16 token sinh. Giới hạn 576 chỉ áp dụng cho suy luận Five-shot.
+
+### Đối chiếu kết quả đã lưu trên CPU
+
+Bản sao Git có báo cáo và hình. Để tính lại các bảng từ dự đoán, cần thêm 17 tệp cục bộ của hai run chính thức được liệt kê ở mục 5 của [báo cáo tổng kết](reports/14_e0_baseline_summary.md). Từ thư mục gốc, lệnh sau chỉ đọc các tệp đã lưu, kiểm tra SHA-256 và in số liệu phân tích, không nạp Qwen.
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 scripts/analyze_uit_vsfc_few_shot.py
+```
+
+### Hướng tiếp theo
+
+Dự kiến rà soát phạm vi thực nghiệm PEFT đầu tiên (E1). Nếu E1 giữ cùng prompt không có ví dụ, dùng Zero-shot làm đối chứng trực tiếp và Five-shot làm đối chứng bổ sung về học trong ngữ cảnh. Tiếp tục dùng Macro-F1 làm chỉ số chính, phân tích riêng lớp Trung tính và báo cáo tách biệt chi phí huấn luyện với suy luận. Khi xây dựng cấu hình PEFT, cần đưa phương pháp, siêu tham số và cấu hình sinh vào nội dung tính SHA-256. Chưa triển khai giai đoạn 15.
