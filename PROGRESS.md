@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Đã triển khai bước 14.4.4 và kiểm định toàn bộ Validation trên CPU. Chưa chạy GPU Few-shot. Bước tiếp theo là 14.4.5.**
+**Đã hoàn thành bước 14.4.5–14.4.7 trên UIT-VSFC Validation. Kết quả GPU Few-shot đã được chấp nhận ở bước 14.4.5 và 14.4.6. Phân tích bước 14.4.7 đang chờ rà soát.**
 
 **Đã chọn cấu hình khởi điểm cho UIT-VSFC với Qwen2.5-3B-Instruct** gồm `max_length = 256` và đệm động theo từng lô. Chưa tạo tệp cấu hình huấn luyện.
 
@@ -648,6 +648,20 @@ Bắt đầu từ master sạch tại commit thứ 22 `d258bdbe`. [Cấu hình](
 Research hash Few-shot `90487333b4f5dd65e7556ed618020f0cb48db9944f3862d128f84dd43cf6db10` khớp phép tính độc lập. Manifest `96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6` và mã băm token bước 14.4.3 giữ nguyên. Đã đối chiếu từng hàng và mask trên 1.583 index duy nhất, 396 lô, lô cuối 3. Tổng 635.703 token thực, 16.718 PAD, 652.421 vị trí. Trung vị 399, P95 421, P99 439, lớn nhất 553. Tăng 321 token/mẫu, không mất, trùng hay cắt mẫu. Lô số 266 tính từ 0 gồm [1064,1065,1066,1067], rộng 553, có 1.746 token thực và 466 PAD trong 2.212 vị trí.
 
 Dry-run Zero-shot giữ nguyên research hash và toàn bộ thống kê. [16 ca mới](tests/test_e0_few_shot.py) và 148 ca cũ đạt 164/164 trong 74,189 giây, không lỗi hay bỏ qua. Chỉ mô phỏng sinh và lưu run trong thư mục tạm. Chưa đọc Test, chưa khởi tạo CUDA hoặc nạp trọng số. Chưa có kết quả chất lượng, VRAM hay thông lượng Few-shot. Dừng ở 14.4.4. Bước tiếp theo là 14.4.5, kiểm thử GPU bảy mẫu đầu và lô rộng nhất sau phê duyệt.
+
+## Bước 14.4.5–14.4.7 — Baseline E0 Few-shot trên Validation ngày 22/12/2026
+
+Pipeline bước 14.4.4 đã lưu tại commit thứ 23 `c32195ff`. Ba bước sau tiếp tục từ mốc này. Giữ nguyên [giao thức Few-shot](reports/14_e0_few_shot_protocol.md), cấu hình NF4 BF16, năm ví dụ, seed 42, lô 4, đệm trái động, đầu vào tối đa 576 và sinh tối đa 16 token.
+
+**14.4.5 — Smoke-test GPU đã nghiệm thu.** Run `7bc5216d465e4e2491ffbe4af6f3da9f`, group smoke, official=false. Một lần kiểm tra thiếu RAM dừng trước khi tạo run. Ngay trước nạp trọng số trong lần chạy thành công, RAM trống 6.636,65 MiB, CUDA trống 5.080 MiB. Cả ba lô [0,1,2,3], [4,5,6] và [1064,1065,1066,1067] hoàn thành, bao gồm mẫu 553 token. Cả 11 đầu ra hợp lệ và dừng bằng EOS. Đỉnh allocated/reserved khi suy luận 2.237,60/2.394 MiB, không CUDA OOM. Đã chấp nhận 15 nhóm điều kiện kỹ thuật. Loại kết quả smoke khỏi phân tích chất lượng.
+
+**14.4.6 — Đánh giá chính thức đã nghiệm thu.** Run duy nhất `9f1784f2462845a6867165897dad0422`, group E0, official=true, completed. RAM trống 7.248,21 MiB và CUDA trống 5.080 MiB ngay trước nạp. Đánh giá 1.583 index duy nhất, 396 lô, 635.703 token thực, 16.718 PAD, 6.332 token sinh. Đúng 1.326, sai 257, không có đầu ra không hợp lệ. Macro-F1 70,9506%, Accuracy 83,7650%, Weighted-F1 85,8803%, F1 Trung tính 36,8056%. Generation mất 273,1781 giây, toàn vòng 274,4543 giây (5,7678 mẫu/giây). Đỉnh allocated/reserved khi suy luận 2.237,00/2.476 MiB. Nhiệt độ tối đa quan sát 74°C, không CUDA OOM. Tám tệp kết quả và nhật ký thuộc results/ và logs/ nằm ngoài Git.
+
+**14.4.7 — Phân tích trên CPU.** [Script](scripts/analyze_uit_vsfc_few_shot.py) đối chiếu 17 tệp của hai run chính thức, ghép với Zero-shot `58c711ad890d4058846fb3fe97392a0a` theo original_index. Có 1.240 cặp cùng đúng, 189 cùng sai, 86 cải thiện và 68 suy giảm. Trong 226 mẫu đổi dự đoán, 72 mẫu cùng sai nhưng khác nhãn. Mức tăng ròng 18 mẫu đúng tương ứng +1,1371 điểm Accuracy. Recall Trung tính tăng 27,3973 điểm nhưng Precision giảm 18,2060 điểm và F1 giảm 7,1944 điểm phần trăm.
+
+Chênh lệch Macro-F1 là +0,1551 điểm phần trăm. Bootstrap ghép cặp 10.000 lần, seed 42, cho khoảng percentile 95% [−2,8909, +3,3827] điểm. McNemar chính xác hai phía cho tỷ lệ đúng có p = 0,170517. Phân tích thăm dò trên hai cấu hình cố định chưa cho thấy ưu thế rõ về Macro-F1. Thời gian toàn vòng tăng 114,2465%. [Báo cáo kết quả](reports/14_e0_few_shot_results.md) trình bày phương pháp, giới hạn và sáu hình 18–23.
+
+[12 kiểm thử mới](tests/test_few_shot_analysis.py) và 120 ca hồi quy CPU đã chọn đạt. Không chạy 44 ca cũ liên quan đến dữ liệu ngoài phạm vi, notebook, tokenizer thật hoặc luồng tích hợp dùng dữ liệu nguồn. Bước phân tích không khởi tạo CUDA, nạp tokenizer, chạy lại mô hình hoặc đọc bản ghi Test. Dừng sau 14.4.7, chưa stage hay commit các thay đổi phân tích.
 
 ## Phần chưa thực hiện
 
