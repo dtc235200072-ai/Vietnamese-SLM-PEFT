@@ -1,8 +1,8 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Đã hoàn thành bước 15.2, khóa [giao thức E1 QLoRA](reports/15_e1_experimental_protocol.md) trên UIT-VSFC v1.** Người dùng đã nghiệm thu commit thứ 25 `4bbfb0c0` và thiết kế 15.1. [Tổng kết E0](reports/14_e0_baseline_summary.md) xác lập đối chứng trực tiếp Zero-shot và đối chứng bổ sung Five-shot.
+**Bước 15.3 đã triển khai và kiểm thử trên CPU, chờ nghiệm thu.** Người dùng đã nghiệm thu bước 15.2 tại commit thứ 26 `c7dd4ab9`, khóa [giao thức E1 QLoRA](reports/15_e1_experimental_protocol.md) trên UIT-VSFC v1. [Tổng kết E0](reports/14_e0_baseline_summary.md) xác lập đối chứng trực tiếp Zero-shot và đối chứng bổ sung Five-shot.
 
-**Đã tạo [cấu hình huấn luyện E1](configs/experiments/e1_uit_vsfc_qwen3b_qlora_nf4.json)** cho Qwen2.5-3B-Instruct NF4, lô 2 × 8, `max_length=256`, đệm động và Completion-only Loss. Chưa triển khai bộ nạp E1 hoặc huấn luyện chính thức.
+**Giữ nguyên [cấu hình huấn luyện E1](configs/experiments/e1_uit_vsfc_qwen3b_qlora_nf4.json)** cho Qwen2.5-3B-Instruct NF4, lô 2 × 8, `max_length=256`, đệm động và Completion-only Loss. [Bộ nạp E1](src/models/qwen_qlora.py) chưa chạy trên Qwen thật. Chưa huấn luyện chính thức.
 
 ## Công việc đã hoàn thành
 
@@ -693,6 +693,36 @@ Trên nền `master` tại `4bbfb0c0`, [schema E1](src/e1_config.py) kiểm đ�
 - [29 kiểm thử E1](tests/test_e1_config.py) và 131 kiểm thử hồi quy CPU đều đạt. Loại 45 ca liên quan Parquet, dữ liệu, tokenizer hoặc notebook khỏi lượt chạy. Đã đối chiếu metadata và SHA-256 danh mục v1, không đọc lại Parquet, không truy cập bản ghi Test, không khởi tạo CUDA, không nạp tokenizer hoặc trọng số.
 - Các giá trị về cấu trúc adapter, token Validation loss và độ ổn định E1 còn chờ kiểm chứng. Ngưỡng trước nạp là 6 GiB RAM và 4.608 MiB VRAM khả dụng. Bắt buộc thử lô 2 rộng 246 token với tích lũy 8 và đủ trạng thái AdamW. Phương án 1 × 16 cần bằng chứng, phê duyệt riêng, cấu hình, mã băm và run mới.
 
+## Bước 15.3 — bộ nạp NF4 và adapter LoRA trên CPU ngày 23/12/2026
+
+Xuất phát từ `master` sạch tại `c7dd4ab9`. [Module mô hình](src/models/qwen_qlora.py) kiểm định lại [E1Config](src/e1_config.py). Research hash giữ nguyên `47e880d682b81b75986bc427db21110c99cfa0b023154be844ccdd19f201812d`. Không thay đổi thiết kế, dữ liệu hoặc E0.
+
+### API và trách nhiệm của pipeline
+
+Truyền kết quả `load_e1()` và chế độ vào `load_model(config, mode, ...)`. Kết quả `LoadedModel` gồm mô hình PEFT, thống kê `stats` và bảng `dtype_changes` theo tên tham số nền. Có thể kiểm tra riêng bằng `check_snapshot`, `build_quantization_config`, `build_lora_config`, `validate_base` và `validate_adapter`. Dùng `validate_adapter` ngay sau khởi tạo, vì chế độ training kiểm tra cả trạng thái ban đầu của A/B.
+
+| Chế độ | Khởi tạo | Trạng thái sau kiểm định |
+| --- | --- | --- |
+| `training` | Nền mới, `prepare_training`, adapter mới theo PEFT, A Kaiming uniform, B bằng 0 | `train()`, chỉ A/B FP32 được học, checkpointing không tái nhập, tắt cache |
+| `resume` | Nền mới, chuẩn bị k-bit, nạp A/B FP32 từ `adapter_dir`, cho phép B khác 0 | Như training về quyền học. Chỉ khôi phục phần mô hình và adapter |
+| `inference` | Nền BF16 mới theo E0, bỏ qua chuẩn bị k-bit, nạp adapter từ `adapter_dir`, không merge | `eval()`, đóng băng tất cả, bật cache theo generation |
+
+Pipeline đặt `HF_HUB_OFFLINE=1`, `USE_HUB_KERNELS=0` và `HF_DEACTIVATE_ASYNC_LOAD=1` trước khi import thư viện. Pipeline quản lý seed, kiểm tra tài nguyên ban đầu, đo CUDA/NVML, autocast, `inference_mode()` và giải phóng nền trước lần nạp tiếp theo. Bộ nạp kiểm tra lại RAM trống ≥ 6 GiB và VRAM trống ≥ 4.608 MiB ngay trước nạp. Khi lỗi, dừng và chuyển lỗi cho pipeline. Không tự thử lại hoặc chuyển thiết bị.
+
+Chỉ dùng safetensors cục bộ theo model ID và revision đã khóa, không mã từ xa, ánh xạ toàn bộ lên `cuda:0`. Kiểm tra NF4 đóng gói UINT8, double quantization, compute BF16, thiết bị của tham số, buffer và trạng thái lượng tử. Khi học, kiểm tra thay đổi BF16 sang FP32 do PEFT trên phần nền không lượng tử hóa và bảo toàn trọng số dùng chung của embedding và lm_head.
+
+Adapter cần `adapter_config.json` và `adapter_model.safetensors` chuẩn PEFT chỉ có A/B. Kiểm tra phương pháp, tập đích, từng khóa, shape, FP32 và giá trị hữu hạn trước khi gắn. PEFT lưu tập đích không bảo toàn thứ tự, còn E1Config kiểm tra đúng thứ tự đã khóa. Khi thiếu ID hoặc revision, tham số `metadata` nhận `model_id`, `model_revision` từ nguồn đã xác minh. Đối chiếu `research_hash` nếu có. Từ chối thiếu căn cứ hoặc mâu thuẫn. Bước 15.6 chịu trách nhiệm xác minh nguồn, checksum và khôi phục trạng thái ngoài mô hình.
+
+### Bằng chứng và giới hạn
+
+Kỳ vọng theo giao thức và đối chiếu trên cấu trúc giả lập gồm 36 block, mỗi loại projection có 36 vị trí, tổng 252 vị trí và 252 A + 252 B. Tổng `r × (in_features + out_features)` trên từng projection là 14.966.784 tham số LoRA. Nền có 3.085.938.688 tham số logic, tổng 3.100.905.472. Tỷ lệ được học dự kiến 0,482659% khi training hoặc resume và 0% khi inference. Đếm trọng số chung một lần, dùng kích thước ma trận trước đóng gói cho NF4. Số phần tử lưu trữ được báo riêng, chưa đo bộ nhớ thực tế E1.
+
+[42 kiểm thử mới](tests/test_e1_model.py) và 160 ca hồi quy CPU đạt 202/202, không lỗi hoặc bỏ qua trong nhóm đã chạy. Loại 45 ca cũ như bước 15.2 để tránh Parquet, dữ liệu, tokenizer thật và notebook. Đã dùng PEFT 0.22.0 trên mô hình PyTorch nhỏ tự tạo, đối chiếu chính xác tensor FP32 sau lưu và nạp lại trong thư mục tạm. Đã kiểm tra JSON kiến trúc, danh mục và sự hiện diện các shard của snapshot cục bộ. Không đọc trọng số Qwen, không khởi tạo CUDA, không huấn luyện, không tạo adapter, checkpoint, kết quả hay nhật ký chính thức.
+
+SHA-256 trước và sau khớp từng tệp trong 135 tệp bảo toàn, gồm cấu hình, báo cáo, mã nguồn và kiểm thử cũ, script, hình, 43 tệp kết quả, 5 nhật ký, README, AGENTS và requirements. SHA-256 của bảng ánh xạ đường dẫn tương đối dùng dấu `/` sang mã băm từng tệp, mã hóa bằng `json.dumps(hashes, sort_keys=True).encode()`, là `285e392c207bab1b56f4dfc1dc08bc2258a1225080f749322f57de9e33be7bc6` ở cả hai lần. Phạm vi này không gồm dữ liệu, notebook hoặc trọng số nền.
+
+Tại 15.8 cần kiểm chứng revision thực của nền và tokenizer, 252 Linear4bit, dtype trước và sau chuẩn bị, adapter hoạt động, cache, tham số được học, gradient hữu hạn, generation và dư địa RAM/VRAM. Thử lô 2 rộng 246 token với tích lũy 8, đủ trạng thái AdamW và lô dài cuối cửa sổ. Kiểm chứng resume liên tục và sau gián đoạn ở 15.9. Các tiêu chí cần GPU vẫn mở.
+
 ## Phần chưa thực hiện
 
-Mốc tiếp theo sau khi nghiệm thu 15.2 là 15.3, xây dựng bộ nạp mô hình và adapter LoRA. Chưa triển khai 15.3, chưa huấn luyện hoặc đánh giá E1. FS-14 vẫn chờ phê duyệt riêng. Các hướng ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank theo gradient và demo Gradio vẫn là kế hoạch.
+Mốc tiếp theo sau khi nghiệm thu 15.3 là 15.4, xây dựng vòng lặp, sampler và giao diện trạng thái checkpoint. Chưa triển khai 15.4, chưa huấn luyện hoặc đánh giá E1. FS-14 vẫn chờ phê duyệt riêng. Các hướng ViNLI, VietNews, so sánh LoRA, QLoRA, DoRA và AdaLoRA trên hai kích thước Qwen2.5, phân bổ rank theo gradient và demo Gradio vẫn là kế hoạch.
