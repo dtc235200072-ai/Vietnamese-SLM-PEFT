@@ -4,9 +4,9 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA trên UIT-VSFC Validation, đánh giá cuối cùng duy nhất một lần trên UIT-VSFC Test (3.166 mẫu) và ứng dụng Demo trực quan.**
+**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed) trên UIT-VSFC Validation & Test (3.166 mẫu) và ứng dụng Demo trực quan.**
 
-[Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Kết quả chi tiết E1 vs E0](reports/15_e1_qlora_results.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+[Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
 
 ## Kết quả chính thức trên UIT-VSFC (Validation & Test)
 
@@ -28,9 +28,11 @@ Toàn bộ thực nghiệm dùng chung nền `Qwen/Qwen2.5-3B-Instruct` lượng
 | Phương pháp | Macro-F1 | Accuracy | Weighted-F1 | F1 Trung tính | Không hợp lệ | Mẫu/giây khi sinh |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Base Zero-shot (Qwen2.5-3B NF4) | 69,3203% | 81,9015% | 81,7366% | 40,1180% | 0 | 13,5557 |
-| **[E1 QLoRA (Best Adapter)](reports/16_final_test_evaluation.md)** | **84,0559%** | **94,1251%** | **93,9193%** | **60,6061%** | **0** | **7,9696** |
+| [B1 PhoBERT-base (Seed 42 · 135M FT)](reports/17_b1_phobert_results.md) | 84,5317% | 94,3462% | 94,0986% | 61,8056% | 0 | 1.482,59 |
+| **[E1 QLoRA (Best Adapter · 0,48% params)](reports/16_final_test_evaluation.md)** | **84,0559%** | **94,1251%** | **93,9193%** | **60,6061%** | **0** | **7,9696** |
 
-- Trên 3.166 mẫu Test độc lập (0 mẫu bị cắt ngắn, 0 đầu ra không hợp lệ), E1 QLoRA tăng **+14,7355 điểm Macro-F1** (CI 95%: `[+12,1440; +17,3495]`; McNemar `p = 1,56e-79`, cải thiện 434 mẫu, tăng ròng +387 mẫu đúng). F1 lớp Trung tính tăng **+20,4881 điểm** (`40,12% → 60,61%`), Tiêu cực đạt `95,89%`, Tích cực đạt `95,67%`.
+- So với **Base Zero-shot** trên 3.166 mẫu Test độc lập (0 mẫu bị cắt, 0 đầu ra không hợp lệ), E1 QLoRA tăng **+14,7355 điểm Macro-F1** (CI 95%: `[+12,1440; +17,3495]`; McNemar `p = 1,56e-79`, tăng ròng +387 mẫu đúng).
+- So với đối chứng encoder **B1 PhoBERT-base (seed 42)**, hiệu E1 − B1 là **−0,4758 điểm Macro-F1** (CI 95%: `[−2,3507; +1,3866]`, McNemar `p = 0,51041` — tương đương về thống kê; B1 3 seed trên Test đạt `83,11% ± 1,39%`). B1 nhanh hơn rõ rệt khi huấn luyện (`6,53` vs `165,28` phút) và suy luận, trong khi E1 chỉ lưu **~57,1 MiB adapter** (so với `516,95 MiB` full checkpoint của B1), không cần tách từ tiếng Việt và giữ nguyên năng lực đa tác vụ của SLM.
 
 ## Khởi chạy ứng dụng Demo trực quan
 

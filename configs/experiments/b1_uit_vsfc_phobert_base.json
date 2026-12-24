@@ -1,0 +1,90 @@
+{
+  "experiment": {
+    "experiment_id": "b1_uit_vsfc_phobert_base",
+    "protocol_version": "b1_v1",
+    "method": "full_finetune_encoder",
+    "task": "sentiment_classification",
+    "word_segmenter": "underthesea",
+    "word_segmenter_version": "9.6.0",
+    "seeds": [42, 43, 44],
+    "primary_test_seed": 42,
+    "seed": 42,
+    "data_seed": 42,
+    "deterministic": false,
+    "train_class_counts": [5324, 458, 5642],
+    "expected_validation_samples": 1583,
+    "expected_test_samples": 3166,
+    "max_length": 256,
+    "padding_strategy": "dynamic",
+    "truncation": true,
+    "batch_size": 16,
+    "eval_batch_size": 32,
+    "gradient_accumulation_steps": 1,
+    "max_epochs": 5,
+    "early_stopping": false,
+    "oversampling": false,
+    "undersampling": false,
+    "class_weight": null,
+    "autocast_dtype": "bfloat16",
+    "num_workers": 0,
+    "drop_last": false,
+    "pin_memory": false,
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 2e-5,
+      "weight_decay": 0.01,
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "epsilon": 1e-8,
+      "max_grad_norm": 1.0
+    },
+    "scheduler": {
+      "name": "linear",
+      "warmup_ratio": 0.06,
+      "warmup_rounding": "ceil",
+      "min_lr": 0.0
+    },
+    "selection": [
+      "macro_f1_desc",
+      "neutral_f1_desc",
+      "validation_loss_asc",
+      "epoch_asc"
+    ],
+    "round_before_selection": false,
+    "max_allowed_truncation_rate": 0.001,
+    "comparison_bootstrap_repetitions": 10000,
+    "comparison_bootstrap_seed": 42,
+    "checkpoint_dir": "models/b1_uit_vsfc_phobert_base"
+  },
+  "dataset": {
+    "dataset_id": "UIT-VSFC",
+    "dataset_revision": "2d76906157232f87e9883fa37ebfc91ffdee1f83",
+    "processed_version": "v1",
+    "schema_version": 1,
+    "processed_dir": "data/processed/uit_vsfc/v1",
+    "raw_test_path": "data/raw/uit_vsfc/default/test/0000.parquet",
+    "raw_test_sha256": "74a223204066690a2d6b6c3dac85178e8acc43b0a7f2b11e25e52d5837911e78",
+    "dataset_fingerprint": "dcb0ab218b0778dd2f5e6f80329ebd74f384da0c1711e42f799f861d3c34ac25",
+    "label_id_to_text": {
+      "0": "Tiêu cực",
+      "1": "Trung tính",
+      "2": "Tích cực"
+    },
+    "num_classes": 3,
+    "primary_metric": "macro_f1",
+    "text_field": "sentence",
+    "model_text_field": "sentence_model",
+    "label_field": "sentiment"
+  },
+  "model": {
+    "model_id": "vinai/phobert-base",
+    "model_revision": "ce23bbd954438fd5299906435183a8f9c93d009a",
+    "tokenizer_id": "vinai/phobert-base",
+    "tokenizer_revision": "ce23bbd954438fd5299906435183a8f9c93d009a",
+    "model_type": "encoder_sequence_classification",
+    "num_labels": 3,
+    "local_files_only": true,
+    "trust_remote_code": false,
+    "cache_dir": ".cache/huggingface/hub"
+  }
+}

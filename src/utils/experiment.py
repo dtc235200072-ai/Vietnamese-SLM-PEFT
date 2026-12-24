@@ -157,7 +157,7 @@ def start_run(config: ResolvedConfig, *, root: Path, group: str = "smoke",
               run_id: str | None = None, method: str | None = None,
               training_parameters: Record | None = None) -> Iterator[ExperimentRun]:
     """Tạo run mới trong thư mục lưu trữ chỉ định. Git luôn lấy từ kho mã nguồn."""
-    if group not in ("smoke", "E0", "E1", "E2", "E3", "E4"):
+    if group not in ("smoke", "B1", "E0", "E1", "E2", "E3", "E4"):
         raise ValueError("Nhóm thực nghiệm không hợp lệ.")
     exp, ds, model = config.experiment, config.dataset, config.model
     experiment_id = _identifier(exp.experiment_id)
