@@ -4,20 +4,43 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành giai đoạn 14 trên UIT-VSFC Validation.** Dự án giữ Zero-shot và Five-shot làm hai mốc đối chứng E0 cho nghiên cứu PEFT. Chưa đánh giá chính thức trên Test hoặc huấn luyện QLoRA chính thức.
+**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA trên UIT-VSFC Validation, đánh giá cuối cùng duy nhất một lần trên UIT-VSFC Test (3.166 mẫu) và ứng dụng Demo trực quan.**
 
-[Tổng kết E0 và các quyết định đối chứng](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+[Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Kết quả chi tiết E1 vs E0](reports/15_e1_qlora_results.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
 
-## Kết quả Baseline E0 trên Validation
+## Kết quả chính thức trên UIT-VSFC (Validation & Test)
 
-Hai lần đánh giá dùng cùng 1.583 phản hồi, Qwen2.5-3B-Instruct NF4 và cùng quy tắc chấm điểm. Five-shot là cấu hình Few-shot có năm ví dụ Train cố định. Cả hai phương pháp dùng mô hình nền chưa gắn adapter.
+Toàn bộ thực nghiệm dùng chung nền `Qwen/Qwen2.5-3B-Instruct` lượng tử hóa NF4 4-bit (compute BF16), cùng prompt tiếng Việt và cùng bộ giải mã/chấm điểm. **E1 QLoRA** chỉ cập nhật **14.966.784 tham số LoRA FP32 (0,482659% tổng tham số logic 3,10 tỷ)** trên 3 epoch (`2.142` bước, lô hiệu dụng `2 × 8`, `max_length=256`, Completion-only Loss) và được chọn ứng viên tốt nhất (**Epoch 3, step 2142**) trên Validation trước khi đánh giá duy nhất một lần trên tập Test.
 
-| Phương pháp | Macro-F1 | Accuracy | Weighted-F1 | F1 Trung tính | Mẫu/giây khi sinh |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Zero-shot](reports/14_e0_zero_shot_validation.md) | 70,7954% | 82,6279% | 82,4737% | 44,0000% | 12,8442 |
-| [Five-shot](reports/14_e0_few_shot_results.md) | 70,9506% | 83,7650% | 85,8803% | 36,8056% | 5,7948 |
+### Trên UIT-VSFC Validation (N = 1.583)
 
-Chênh lệch Macro-F1 quan sát được là **+0,1551 điểm phần trăm** theo chiều Five-shot trừ Zero-shot. Khoảng bootstrap ghép cặp 95% từ −2,8909 đến +3,3827 điểm bao gồm 0. Chưa đủ bằng chứng khẳng định Five-shot vượt trội về Macro-F1. Five-shot nhận diện đúng thêm 20 mẫu Trung tính nhưng gán nhầm nhiều mẫu hơn vào lớp này, làm F1 của lớp giảm.
+| Phương pháp | Macro-F1 | Accuracy | Weighted-F1 | F1 Trung tính | Không hợp lệ | Mẫu/giây khi sinh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [E0 Zero-shot](reports/14_e0_zero_shot_validation.md) | 70,7954% | 82,6279% | 82,4737% | 44,0000% | 0 | 12,8442 |
+| [E0 Five-shot](reports/14_e0_few_shot_results.md) | 70,9506% | 83,7650% | 85,8803% | 36,8056% | 0 | 5,7948 |
+| **[E1 QLoRA (Best · Epoch 3)](reports/15_e1_qlora_results.md)** | **86,2613%** | **95,2622%** | **95,1457%** | **65,6716%** | **0** | **8,1614** |
+
+- So với **Zero-shot**: E1 tăng **+15,4659 điểm Macro-F1** (CI 95% bootstrap ghép cặp 10.000 lần: `[+12,0926; +18,9660]`; McNemar `p = 6,20e-46`; sửa đúng 216 mẫu, tăng ròng +200 mẫu đúng). Lớp thiểu số **Trung tính** tăng **+21,6716 điểm F1**.
+- So với **Five-shot**: E1 tăng **+15,3107 điểm Macro-F1** (CI 95%: `[+11,9972; +18,5666]`; McNemar `p = 1,09e-37`), đồng thời sinh nhanh hơn **+40,8%** và tốn ít VRAM hơn (`2.286 MiB` vs `2.476 MiB` peak reserved).
+
+### Đánh giá cuối cùng trên UIT-VSFC Test (N = 3.166)
+
+| Phương pháp | Macro-F1 | Accuracy | Weighted-F1 | F1 Trung tính | Không hợp lệ | Mẫu/giây khi sinh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base Zero-shot (Qwen2.5-3B NF4) | 69,3203% | 81,9015% | 81,7366% | 40,1180% | 0 | 13,5557 |
+| **[E1 QLoRA (Best Adapter)](reports/16_final_test_evaluation.md)** | **84,0559%** | **94,1251%** | **93,9193%** | **60,6061%** | **0** | **7,9696** |
+
+- Trên 3.166 mẫu Test độc lập (0 mẫu bị cắt ngắn, 0 đầu ra không hợp lệ), E1 QLoRA tăng **+14,7355 điểm Macro-F1** (CI 95%: `[+12,1440; +17,3495]`; McNemar `p = 1,56e-79`, cải thiện 434 mẫu, tăng ròng +387 mẫu đúng). F1 lớp Trung tính tăng **+20,4881 điểm** (`40,12% → 60,61%`), Tiêu cực đạt `95,89%`, Tích cực đạt `95,67%`.
+
+## Khởi chạy ứng dụng Demo trực quan
+
+Ứng dụng [demo/app.py](demo/app.py) chạy trực tiếp trong `.venv` hiện có bằng `tornado` (không cần cài thêm gói ngoài `requirements.txt`), nạp duy nhất một nền `Qwen2.5-3B-Instruct` NF4 cùng `best_adapter` trên RTX 4050 6 GiB và so sánh trực tiếp **Base Zero-shot** (qua `disable_adapter()`) với **E1 QLoRA**:
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 demo/app.py --port 7860
+```
+
+Sau đó mở trình duyệt tại `http://127.0.0.1:7860` (hỗ trợ so sánh phản hồi đơn, phân loại theo lô + xuất CSV và bảng kết quả thực nghiệm thực đọc từ `results/`). Để kiểm thử giao diện trên CPU không dùng GPU, thêm cờ `--mock`.
 
 ## Mục tiêu và phạm vi nghiên cứu
 
@@ -30,7 +53,7 @@ Các hướng nghiên cứu sau E0 còn ở giai đoạn dự kiến.
 
 | Bộ dữ liệu | Tác vụ | Trạng thái |
 | --- | --- | --- |
-| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã kiểm định Train và Validation v1, hoàn thành hai đối chứng E0 trên Validation |
+| UIT-VSFC | Phân loại cảm xúc phản hồi sinh viên | Đã hoàn thành E0 (Zero/Five-shot), E1 QLoRA (3 epoch + đánh giá 3 ứng viên), đánh giá Test cuối (3.166 mẫu) và Demo trực quan |
 | ViNLI | Suy luận ngôn ngữ tự nhiên tiếng Việt | Dự kiến |
 | VietNews | Tóm tắt văn bản tiếng Việt | Dự kiến |
 
@@ -45,7 +68,7 @@ Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba l�
 | [notebooks/00_environment_check.ipynb](notebooks/00_environment_check.ipynb) | Kiểm tra môi trường, GPU, NF4 và ví dụ về chỉ số đánh giá |
 | [notebooks/01_uit_vsfc_analysis.ipynb](notebooks/01_uit_vsfc_analysis.ipynb) | EDA UIT-VSFC, 137 ô gồm 70 ô mã và 67 ô Markdown |
 | [notebooks/02_uit_vsfc_preprocessing.ipynb](notebooks/02_uit_vsfc_preprocessing.ipynb) | Tiền xử lý, mã hóa và kiểm định v1, 86 ô mã và 138 ô Markdown |
-| [figures/](figures/) | 11 hình từ Notebook 01–02 và 13 hình E0 về Zero-shot, token và so sánh hai phương pháp |
+| [figures/](figures/) | 11 hình EDA/tiền xử lý, 13 hình E0, 6 hình E1 (`24_`–`29_`) và 2 hình Test cuối (`30_`–`31_`) |
 | `data/raw/`, `data/processed/` | Dữ liệu gốc và sản phẩm tiền xử lý v1 cục bộ, được Git bỏ qua |
 | [src/](src/), [configs/](configs/) | Module Python dùng chung và cấu hình JSON cho dữ liệu, mô hình, thực nghiệm |
 | [scripts/](scripts/) | Kiểm thử kỹ thuật, đánh giá E0 và phân tích kết quả |
@@ -53,7 +76,7 @@ Với UIT-VSFC, đầu vào là `sentence`, nhãn đích là `sentiment`. Ba l�
 | `models/`, `adapters/` | Trọng số và adapter cục bộ |
 | `results/`, `logs/` | Kết quả thô và nhật ký của từng lần chạy, không nằm trong Git |
 | [reports/](reports/) | Giao thức, báo cáo kỹ thuật, kết quả nghiên cứu và tổng kết E0 |
-| `demo/` | Ứng dụng Gradio dự kiến |
+| [demo/app.py](demo/app.py) | Ứng dụng Web Demo tiếng Việt so sánh Base Zero-shot và E1 QLoRA theo thời gian thực |
 | [requirements.txt](requirements.txt) | 118 gói đã ghi phiên bản |
 | [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) | Quy tắc làm việc với Codex và tiến độ dự án |
 | [.gitignore](.gitignore) | Quy định các tệp cục bộ không đưa vào Git |
@@ -332,6 +355,9 @@ Bản sao Git có báo cáo và hình. Để tính lại các bảng từ dự �
 .\.venv\Scripts\python.exe -B -X utf8 scripts/analyze_uit_vsfc_few_shot.py
 ```
 
-### Hướng tiếp theo
+### Giai đoạn 15–16 — E1 QLoRA, Test cuối cùng và Demo đã hoàn thành
 
-Dự kiến rà soát phạm vi thực nghiệm PEFT đầu tiên (E1). Nếu E1 giữ cùng prompt không có ví dụ, dùng Zero-shot làm đối chứng trực tiếp và Five-shot làm đối chứng bổ sung về học trong ngữ cảnh. Tiếp tục dùng Macro-F1 làm chỉ số chính, phân tích riêng lớp Trung tính và báo cáo tách biệt chi phí huấn luyện với suy luận. Khi xây dựng cấu hình PEFT, cần đưa phương pháp, siêu tham số và cấu hình sinh vào nội dung tính SHA-256. Chưa triển khai giai đoạn 15.
+- **15.1–15.10:** Khóa [giao thức E1](reports/15_e1_experimental_protocol.md), xây dựng bộ nạp NF4/LoRA, vòng lặp huấn luyện, hai luồng Validation, checkpoint nguyên tử có SHA-256 và vượt [kiểm chứng GPU 15.8–15.9](reports/15_e1_gpu_verification.md) (lô `2 × 8` rộng 246 token không OOM; đối chiếu liên tục vs khôi phục từ đĩa trên GPU khớp tuyệt đối `0,0`).
+- **15.11–15.15:** Hoàn thành huấn luyện 3 epoch (run `aac47f9d8ec44b618158145f3c1d59f4`, 2 giờ 45 phút 43 giây, 2.142 bước), chấm 3 ứng viên (run `60cab487921447239cce6aff4b09d48b`), chọn **Epoch 3 (step 2142)** đạt **86,2613% Macro-F1 / 95,2622% Accuracy** và xuất [báo cáo chi tiết](reports/15_e1_qlora_results.md) cùng [tổng kết E1](reports/15_e1_summary.md).
+- **Đánh giá Test cuối cùng (N = 3.166):** Đạt **84,0559% Macro-F1 / 94,1251% Accuracy** (+14,7355 điểm so với Base Zero-shot `69,3203%`), chi tiết tại [16_final_test_evaluation.md](reports/16_final_test_evaluation.md).
+- **Demo trực quan:** Đã kiểm thử thực tế [demo/app.py](demo/app.py) trên RTX 4050 cùng `best_adapter` thật. Các hướng mở rộng tiếp theo (QDoRA, AdaLoRA, Qwen2.5-1.5B, phân bổ rank theo gradient, ViNLI/VietNews) sẵn sàng kế thừa hạ tầng này.
