@@ -1,0 +1,26 @@
+{
+  "steps": 20,
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "word_segmenter": "underthesea==9.6.0",
+  "parameters": {
+    "total_parameters": 135000579,
+    "trainable_parameters": 135000579,
+    "frozen_parameters": 0,
+    "trainable_percent": 100.0
+  },
+  "loss_20_steps": 1.114111328125,
+  "elapsed_seconds": 2.5662,
+  "seconds_per_step": 0.1283,
+  "estimated_1_epoch_seconds": 91.62,
+  "estimated_5_epochs_seconds": 458.08,
+  "estimated_3_seeds_minutes": 22.9,
+  "peak_allocated_mib": 2603.91,
+  "peak_reserved_mib": 2916.0,
+  "nvml": {
+    "nvml_total_mib": 6141.0,
+    "nvml_used_mib": 3025.0,
+    "nvml_free_mib": 2896.0,
+    "gpu_util_percent": 94.0,
+    "gpu_temp_c": 44.26
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "audit": {
+    "samples": 1583,
+    "unique": 1583,
+    "missing": 0,
+    "duplicates": 0,
+    "batch_size": 4,
+    "batches": 396,
+    "last": 3,
+    "real": 635703,
+    "padded": 652421,
+    "padding": 16718,
+    "widest": {
+      "batch_index": 266,
+      "indices": [
+        1064,
+        1065,
+        1066,
+        1067
+      ],
+      "width": 553,
+      "slots": 2212,
+      "real": 1746,
+      "padding": 466
+    },
+    "summary": {
+      "n": 1583,
+      "total": 635703,
+      "mean": 401.5811749842072,
+      "std": 10.622843328798817,
+      "minimum": 389,
+      "maximum": 553,
+      "p25": 395.0,
+      "p50": 399.0,
+      "p75": 405.0,
+      "p90": 414.0,
+      "p95": 421.0,
+      "p99": 439.0
+    },
+    "over_limit": 0,
+    "truncated": 0,
+    "research_sha256": "90487333b4f5dd65e7556ed618020f0cb48db9944f3862d128f84dd43cf6db10",
+    "manifest_sha256": "96d51705bfb4cf094b5cce147926ce5e64bfffe88d3328715315588e36e624f6",
+    "token_sha256": "f06d220868bc1adb4a48620ca97f05af8bac3bf577993c2f53dda9b166b58830",
+    "overhead_per_sample": 321,
+    "overlap_validation": 0,
+    "max_input_length": 576,
+    "max_new_tokens": 16,
+    "smoke_plan": {
+      "first_seven": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "widest": [
+        1064,
+        1065,
+        1066,
+        1067
+      ],
+      "overlap": [],
+      "groups": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          1064,
+          1065,
+          1066,
+          1067
+        ]
+      ]
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "selected": 1583,
+  "cuda": "12.8",
+  "capability": [
+    8,
+    9
+  ],
+  "loading": {
+    "phase": "model_loading",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 7659847680,
+      "process_rss_bytes": 892014592
+    },
+    "torch_allocated_bytes": 2064990208,
+    "torch_reserved_bytes": 2128609280,
+    "torch_peak_allocated_bytes": 2107546624,
+    "torch_peak_reserved_bytes": 2128609280,
+    "elapsed_seconds": 8.424521600000048,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 7433740288,
+      "process_rss_bytes": 1083387904
+    },
+    "rss_delta_bytes": 191373312
+  },
+  "evaluation": {
+    "phase": "evaluation",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 7433740288,
+      "process_rss_bytes": 1083396096
+    },
+    "torch_allocated_bytes": 2074558464,
+    "torch_reserved_bytes": 2596274176,
+    "torch_peak_allocated_bytes": 2345665024,
+    "torch_peak_reserved_bytes": 2596274176,
+    "elapsed_seconds": 274.4542501000001,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 6289092608,
+      "process_rss_bytes": 1758490624
+    },
+    "rss_delta_bytes": 675094528
+  },
+  "generate_seconds": 273.1780672000016,
+  "rates": {
+    "samples_per_second": 5.794755106898973,
+    "non_padding_tokens_per_second": 2327.0645645742247,
+    "generated_tokens_per_second": 23.17902042759589,
+    "supervised_tokens_per_second": null
+  },
+  "loop_rates": {
+    "samples_per_second": 5.767810115613872,
+    "non_padding_tokens_per_second": 2316.2439633140148,
+    "generated_tokens_per_second": 23.07124046245549,
+    "supervised_tokens_per_second": null
+  }
+}

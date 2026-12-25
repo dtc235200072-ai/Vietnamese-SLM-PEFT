@@ -1,0 +1,18 @@
+{
+  "scale": "1_5b",
+  "experiment_id": "s1_uit_vsfc_qwen1_5b_qlora_nf4",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "research_hash": "c3749b286afeae3d871ca185cf62268b68a5d772b51235236f803a887a76b3f8",
+  "eval_run_id": "ff7b8d97ad484497a3510e2a7cd80bea",
+  "results_dir": "results/s1_uit_vsfc_qwen1_5b_qlora_nf4/ff7b8d97ad484497a3510e2a7cd80bea",
+  "best_adapter_dir": "adapters/s1_uit_vsfc_qwen1_5b_qlora_nf4/best_adapter",
+  "best_epoch": 3,
+  "best_global_step": 2142,
+  "deciding_criterion": "macro_f1_desc",
+  "macro_f1": 0.8607271365339978,
+  "accuracy": 0.9500947567909034,
+  "weighted_f1": 0.9486421331315605,
+  "neutral_f1": 0.6564885496183206,
+  "invalid_rate": 0.0
+}

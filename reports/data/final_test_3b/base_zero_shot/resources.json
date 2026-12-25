@@ -1,0 +1,29 @@
+{
+  "generate_seconds": 233.55476200002886,
+  "generate_rates": {
+    "samples_per_second": 13.555707333424479,
+    "non_padding_tokens_per_second": 1101.5617827564065,
+    "generated_tokens_per_second": 54.222829333697916,
+    "supervised_tokens_per_second": null
+  },
+  "resources": {
+    "phase": "inference",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 6345740288,
+      "process_rss_bytes": 1118175232
+    },
+    "torch_allocated_bytes": 2074558464,
+    "torch_reserved_bytes": 2256535552,
+    "torch_peak_allocated_bytes": 2194016256,
+    "torch_peak_reserved_bytes": 2256535552,
+    "elapsed_seconds": 233.90971300000092,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 5981245440,
+      "process_rss_bytes": 1766547456
+    },
+    "rss_delta_bytes": 648372224
+  }
+}

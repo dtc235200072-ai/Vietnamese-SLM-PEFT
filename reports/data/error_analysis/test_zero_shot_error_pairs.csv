@@ -1,0 +1,7 @@
+true_id,true_name,predicted_id,predicted_name,pair_label,count,share_of_errors_pct,share_of_true_class_pct,share_of_total_pct
+0,Tiêu cực,2,Tích cực,Tiêu cực → Tích cực,327,57.06806282722513,23.20794889992903,10.32849020846494
+1,Trung tính,2,Tích cực,Trung tính → Tích cực,56,9.773123909249563,33.532934131736525,1.7687934301958308
+2,Tích cực,1,Trung tính,Tích cực → Trung tính,55,9.598603839441536,3.459119496855346,1.737207833228048
+0,Tiêu cực,1,Trung tính,Tiêu cực → Trung tính,49,8.55148342059337,3.47764371894961,1.5476942514213519
+1,Trung tính,0,Tiêu cực,Trung tính → Tiêu cực,43,7.504363001745201,25.748502994011975,1.3581806696146557
+2,Tích cực,0,Tiêu cực,Tích cực → Tiêu cực,43,7.504363001745201,2.7044025157232707,1.3581806696146557

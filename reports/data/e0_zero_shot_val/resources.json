@@ -1,0 +1,71 @@
+{
+  "audit": {
+    "samples": 1583,
+    "batches": 396,
+    "last": 3,
+    "real": 127560,
+    "padded": 144278,
+    "padding": 16718,
+    "longest": 232,
+    "input_sha256": {
+      "metadata.json": "0f4f5c962e5b27c1a19fbc0c9ca9fc9368f54f5bbcb662a3bff5ba83588c5024",
+      "qwen2_5_3b_instruct/validation.parquet": "90eaaa3676848f79d1673d904539c39c228a08eaf556649da8606449dbc1ddfd",
+      "text/validation.parquet": "1a87d0cd7bb277683b475019dc1885ff7e4addbaff819c964c567ee313edc80b"
+    },
+    "representative_indices": [
+      0,
+      791,
+      1066,
+      1582
+    ],
+    "research_sha256": "a84d8f08b43187703b674e5fbf8d9baa5c72df143fb92f1e5d06629264081d7e"
+  },
+  "loading": {
+    "phase": "model_loading",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 7597359104,
+      "process_rss_bytes": 848175104
+    },
+    "torch_allocated_bytes": 2064990208,
+    "torch_reserved_bytes": 2128609280,
+    "torch_peak_allocated_bytes": 2107546624,
+    "torch_peak_reserved_bytes": 2128609280,
+    "elapsed_seconds": 10.851964699977543,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 7377997824,
+      "process_rss_bytes": 1042083840
+    },
+    "rss_delta_bytes": 193908736
+  },
+  "evaluation": {
+    "phase": "evaluation",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 7378051072,
+      "process_rss_bytes": 1042083840
+    },
+    "torch_allocated_bytes": 2074558464,
+    "torch_reserved_bytes": 2264924160,
+    "torch_peak_allocated_bytes": 2215627776,
+    "torch_peak_reserved_bytes": 2264924160,
+    "elapsed_seconds": 128.10207019999507,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 6741184512,
+      "process_rss_bytes": 1713537024
+    },
+    "rss_delta_bytes": 671453184
+  },
+  "generate_seconds": 123.24628540020785,
+  "rates": {
+    "samples_per_second": 12.844200495452258,
+    "non_padding_tokens_per_second": 1035.000767656279,
+    "generated_tokens_per_second": 51.37680198180903,
+    "supervised_tokens_per_second": null
+  },
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+}

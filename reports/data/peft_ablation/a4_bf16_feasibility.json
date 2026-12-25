@@ -1,0 +1,113 @@
+{
+  "variant": "A4",
+  "description": "Phép thử khả thi phần cứng: Qwen2.5-3B-Instruct BF16 + LoRA (r=8, alpha=16, 7 module) không lượng tử hóa NF4",
+  "evidence_type": "hardware_feasibility_only_not_quality",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "base_bf16_theoretical_mib": 5885.96,
+  "micro_batch_shape": [
+    2,
+    84
+  ],
+  "started_at": "2026-12-25T09:50:47.239618+00:00",
+  "before": {
+    "ram_total_gib": 15.726,
+    "ram_available_gib": 6.41,
+    "ram_used_gib": 9.317,
+    "process_rss_mib": 848.11,
+    "nvml": {
+      "nvml_total_mib": 6141.0,
+      "nvml_used_mib": 73.0,
+      "nvml_free_mib": 5848.0,
+      "gpu_util_percent": 3.0,
+      "gpu_temp_c": 39.81
+    },
+    "cuda": {
+      "allocated_mib": 0.0,
+      "reserved_mib": 0.0,
+      "peak_allocated_mib": 0.0,
+      "peak_reserved_mib": 0.0,
+      "free_mib": 5080.0,
+      "total_mib": 6140.5
+    }
+  },
+  "stages": {
+    "after_base_load": {
+      "ram_total_gib": 15.726,
+      "ram_available_gib": 6.317,
+      "ram_used_gib": 9.41,
+      "process_rss_mib": 960.71,
+      "nvml": {
+        "nvml_total_mib": 6141.0,
+        "nvml_used_mib": 5907.0,
+        "nvml_free_mib": 14.0,
+        "gpu_util_percent": 11.0,
+        "gpu_temp_c": 41.74
+      },
+      "cuda": {
+        "allocated_mib": 5904.96,
+        "reserved_mib": 5942.0,
+        "peak_allocated_mib": 5904.96,
+        "peak_reserved_mib": 5942.0,
+        "free_mib": 0.0,
+        "total_mib": 6140.5
+      }
+    },
+    "after_lora_attach": {
+      "ram_total_gib": 15.726,
+      "ram_available_gib": 6.194,
+      "ram_used_gib": 9.533,
+      "process_rss_mib": 1107.18,
+      "nvml": {
+        "nvml_total_mib": 6141.0,
+        "nvml_used_mib": 5903.0,
+        "nvml_free_mib": 18.0,
+        "gpu_util_percent": 1.0,
+        "gpu_temp_c": 41.91
+      },
+      "cuda": {
+        "allocated_mib": 5962.06,
+        "reserved_mib": 6000.0,
+        "peak_allocated_mib": 5962.19,
+        "peak_reserved_mib": 6000.0,
+        "free_mib": 0.0,
+        "total_mib": 6140.5
+      }
+    },
+    "after_1_step": {
+      "ram_total_gib": 15.726,
+      "ram_available_gib": 5.175,
+      "ram_used_gib": 10.551,
+      "process_rss_mib": 2148.77,
+      "nvml": {
+        "nvml_total_mib": 6141.0,
+        "nvml_used_mib": 5913.0,
+        "nvml_free_mib": 8.0,
+        "gpu_util_percent": 100.0,
+        "gpu_temp_c": 44.26
+      },
+      "cuda": {
+        "allocated_mib": 6038.72,
+        "reserved_mib": 6438.0,
+        "peak_allocated_mib": 6290.18,
+        "peak_reserved_mib": 6438.0,
+        "free_mib": 0.0,
+        "total_mib": 6140.5
+      }
+    }
+  },
+  "oom_occurred": false,
+  "oom_stage": null,
+  "oom_error": null,
+  "completed_step": true,
+  "step_seconds": 4.42,
+  "load_base_seconds": 5.369,
+  "step_loss": 0.427227,
+  "classification": "SYSMEM_FALLBACK",
+  "verdict": "Chạy được tối đa 1 bước nhưng tràn sang RAM hệ thống (CUDA Sysmem Fallback): CUDA peak_reserved (6438.0 MiB) vượt 96% tổng VRAM vật lý (6141.0 MiB); NVML used (5913.0 MiB) chạm trần VRAM vật lý (6141.0 MiB).",
+  "ram_drop_gib": 1.235,
+  "rss_increase_mib": 1300.66,
+  "ended_at": "2026-12-25T09:50:59.002498+00:00",
+  "parent_wall_seconds": 20.988,
+  "worker_returncode": 0
+}

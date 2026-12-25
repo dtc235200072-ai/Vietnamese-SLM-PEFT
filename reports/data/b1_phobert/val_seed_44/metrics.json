@@ -1,0 +1,130 @@
+{
+  "primary_metric": "macro_f1",
+  "total": 1583,
+  "correct": 1509,
+  "invalid_count": 0,
+  "invalid_rate": 0.0,
+  "accuracy": 0.9532533164876816,
+  "macro_precision": 0.8975091608970632,
+  "macro_recall": 0.8353152829145377,
+  "macro_f1": 0.8607775392131876,
+  "weighted_f1": 0.951263386500424,
+  "per_class": [
+    {
+      "id": 0,
+      "name": "Tiêu cực",
+      "precision": 0.9593837535014006,
+      "recall": 0.9716312056737588,
+      "f1": 0.9654686398872445,
+      "support": 705
+    },
+    {
+      "id": 1,
+      "name": "Trung tính",
+      "precision": 0.7735849056603774,
+      "recall": 0.5616438356164384,
+      "f1": 0.6507936507936508,
+      "support": 73
+    },
+    {
+      "id": 2,
+      "name": "Tích cực",
+      "precision": 0.9595588235294118,
+      "recall": 0.9726708074534162,
+      "f1": 0.9660703269586675,
+      "support": 805
+    }
+  ],
+  "confusion_matrix": [
+    [
+      685,
+      4,
+      16,
+      0
+    ],
+    [
+      15,
+      41,
+      17,
+      0
+    ],
+    [
+      14,
+      8,
+      783,
+      0
+    ]
+  ],
+  "row_labels": [
+    "Tiêu cực",
+    "Trung tính",
+    "Tích cực"
+  ],
+  "column_labels": [
+    "Tiêu cực",
+    "Trung tính",
+    "Tích cực",
+    "Không hợp lệ"
+  ],
+  "official": true,
+  "seed": 44,
+  "best_epoch": 5,
+  "best_validation_loss": 0.2457884173094285,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3467534596846551,
+      "train_seconds": 78.66096189999371,
+      "validation_loss": 0.23727240010069958,
+      "validation_seconds": 0.8940046000061557,
+      "macro_f1": 0.8408050623066727,
+      "accuracy": 0.9475679090334808,
+      "weighted_f1": 0.9438262279220546,
+      "neutral_f1": 0.6017699115044248
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1781343278430757,
+      "train_seconds": 77.81808310000633,
+      "validation_loss": 0.19911353053808664,
+      "validation_seconds": 0.911940499994671,
+      "macro_f1": 0.8513763388822225,
+      "accuracy": 0.9475679090334808,
+      "weighted_f1": 0.9461949408785997,
+      "neutral_f1": 0.631578947368421
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.12886860123535498,
+      "train_seconds": 80.23799670000153,
+      "validation_loss": 0.23311895710037844,
+      "validation_seconds": 0.902541100003873,
+      "macro_f1": 0.8466136807640559,
+      "accuracy": 0.948831332912192,
+      "weighted_f1": 0.9467406302677007,
+      "neutral_f1": 0.6141732283464567
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.09396610006230886,
+      "train_seconds": 78.51492260000668,
+      "validation_loss": 0.25059294443170405,
+      "validation_seconds": 0.9296223999990616,
+      "macro_f1": 0.8467117040928551,
+      "accuracy": 0.950726468730259,
+      "weighted_f1": 0.9479452645462223,
+      "neutral_f1": 0.6115702479338843
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.07579635638816684,
+      "train_seconds": 78.62081920000492,
+      "validation_loss": 0.2457884173094285,
+      "validation_seconds": 0.9311760999989929,
+      "macro_f1": 0.8607775392131876,
+      "accuracy": 0.9532533164876816,
+      "weighted_f1": 0.951263386500424,
+      "neutral_f1": 0.6507936507936508
+    }
+  ]
+}

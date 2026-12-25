@@ -1,0 +1,118 @@
+{
+  "candidates": {
+    "714": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "setup_seconds": 0.03557089999958407,
+      "generate_seconds": 107.94226779999735,
+      "loop_seconds": 108.18624110000383,
+      "generate_rates": {
+        "samples_per_second": 14.665246823728848,
+        "non_padding_tokens_per_second": 1181.7428204894832,
+        "generated_tokens_per_second": 58.660987294915394,
+        "supervised_tokens_per_second": null
+      },
+      "loop_rates": {
+        "samples_per_second": 14.632174885683721,
+        "non_padding_tokens_per_second": 1179.0778448628018,
+        "generated_tokens_per_second": 58.528699542734884,
+        "supervised_tokens_per_second": null
+      },
+      "resources": {
+        "phase": "inference",
+        "device": "cuda:0",
+        "ram_start": {
+          "system_total_bytes": 16886128640,
+          "system_available_bytes": 5838020608,
+          "process_rss_bytes": 1190227968
+        },
+        "torch_allocated_bytes": 484642816,
+        "torch_reserved_bytes": 610271232,
+        "torch_peak_allocated_bytes": 561724416,
+        "torch_peak_reserved_bytes": 610271232,
+        "elapsed_seconds": 108.18624110000383,
+        "ram_end": {
+          "system_total_bytes": 16886128640,
+          "system_available_bytes": 5251158016,
+          "process_rss_bytes": 1892032512
+        },
+        "rss_delta_bytes": 701804544
+      }
+    },
+    "1428": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "setup_seconds": 0.04071719999774359,
+      "generate_seconds": 114.71526449985686,
+      "loop_seconds": 114.96375989999797,
+      "generate_rates": {
+        "samples_per_second": 13.799384126442696,
+        "non_padding_tokens_per_second": 1111.97058696717,
+        "generated_tokens_per_second": 55.197536505770785,
+        "supervised_tokens_per_second": null
+      },
+      "loop_rates": {
+        "samples_per_second": 13.769556609639277,
+        "non_padding_tokens_per_second": 1109.5670506162894,
+        "generated_tokens_per_second": 55.07822643855711,
+        "supervised_tokens_per_second": null
+      },
+      "resources": {
+        "phase": "inference",
+        "device": "cuda:0",
+        "ram_start": {
+          "system_total_bytes": 16886128640,
+          "system_available_bytes": 5942480896,
+          "process_rss_bytes": 1189179392
+        },
+        "torch_allocated_bytes": 484642816,
+        "torch_reserved_bytes": 610271232,
+        "torch_peak_allocated_bytes": 561724416,
+        "torch_peak_reserved_bytes": 610271232,
+        "elapsed_seconds": 114.96375989999797,
+        "ram_end": {
+          "system_total_bytes": 16886128640,
+          "system_available_bytes": 5236498432,
+          "process_rss_bytes": 1889914880
+        },
+        "rss_delta_bytes": 700735488
+      }
+    },
+    "2142": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "setup_seconds": 0.034708300001511816,
+      "generate_seconds": 110.60720690008748,
+      "loop_seconds": 110.85042980000435,
+      "generate_rates": {
+        "samples_per_second": 14.311906469439544,
+        "non_padding_tokens_per_second": 1153.2702395715148,
+        "generated_tokens_per_second": 57.247625877758175,
+        "supervised_tokens_per_second": null
+      },
+      "loop_rates": {
+        "samples_per_second": 14.280503944423478,
+        "non_padding_tokens_per_second": 1150.7397872082495,
+        "generated_tokens_per_second": 57.12201577769391,
+        "supervised_tokens_per_second": null
+      },
+      "resources": {
+        "phase": "inference",
+        "device": "cuda:0",
+        "ram_start": {
+          "system_total_bytes": 16886128640,
+          "system_available_bytes": 5911105536,
+          "process_rss_bytes": 1185017856
+        },
+        "torch_allocated_bytes": 484642816,
+        "torch_reserved_bytes": 610271232,
+        "torch_peak_allocated_bytes": 561724416,
+        "torch_peak_reserved_bytes": 610271232,
+        "elapsed_seconds": 110.85042980000435,
+        "ram_end": {
+          "system_total_bytes": 16886128640,
+          "system_available_bytes": 5230125056,
+          "process_rss_bytes": 1886523392
+        },
+        "rss_delta_bytes": 701505536
+      }
+    }
+  }
+}

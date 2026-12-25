@@ -1,0 +1,51 @@
+{
+  "variant": "a3",
+  "experiment_id": "a3_uit_vsfc_qwen3b_qlora_nf4_attn_only",
+  "research_hash": "c1cfe26bca49590aeb681d848aeeb16a5c2e5116dca0adda2fff116197a91393",
+  "epoch1_permutation_sha256": "e64265a365911bbede2cc87989a9cf1550de359137a1300e1c7957bd57b3c1f4",
+  "permutation_matches_e1": true,
+  "expected_trainable_parameters": 3686400,
+  "max_sequence_length_tested": 246,
+  "precheck": {
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "ram_avail_gib": 6.779,
+    "cuda_free_mib": 5080.0,
+    "cuda_total_mib": 6140.5,
+    "nvml": {
+      "nvml_total_mib": 6141.0,
+      "nvml_used_mib": 73.0,
+      "nvml_free_mib": 5848.0,
+      "gpu_util_percent": 3.0,
+      "gpu_temp_c": 44.23
+    }
+  },
+  "status": "ok",
+  "oom_occurred": false,
+  "recorded_at": "2026-12-25T09:49:17.611825+00:00",
+  "actual_trainable_parameters": 3686400,
+  "trainable_percent": 0.119315,
+  "projections": {
+    "q_proj": 36,
+    "k_proj": 36,
+    "v_proj": 36,
+    "o_proj": 36
+  },
+  "step1_loss": 0.507849,
+  "step1_seconds": 4.759,
+  "step2_loss": 0.142708,
+  "step2_seconds": 4.436,
+  "step2_max_width": 246,
+  "peak_allocated_mib": 4232.6,
+  "peak_reserved_mib": 4456.0,
+  "cuda_free_after_mib": 586.0,
+  "cuda_total_mib": 6140.5,
+  "nvml_after": {
+    "nvml_total_mib": 6141.0,
+    "nvml_used_mib": 4567.0,
+    "nvml_free_mib": 1354.0,
+    "gpu_util_percent": 91.0,
+    "gpu_temp_c": 51.62
+  },
+  "estimated_epoch1_train_minutes": 54.71,
+  "total_smoke_seconds": 22.53
+}

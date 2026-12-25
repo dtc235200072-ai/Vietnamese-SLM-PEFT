@@ -1,0 +1,86 @@
+{
+  "model_id": "vinai/phobert-base",
+  "model_revision": "ce23bbd954438fd5299906435183a8f9c93d009a",
+  "word_segmenter": "underthesea",
+  "word_segmenter_version": "9.6.0",
+  "max_length": 256,
+  "vocab_size": 64001,
+  "pad_token_id": 1,
+  "unk_token_id": 3,
+  "train": {
+    "samples": 11424,
+    "min_tokens": 4,
+    "median_tokens": 11.0,
+    "mean_tokens": 13.55610994397759,
+    "p95_tokens": 30.0,
+    "p99_tokens": 46.0,
+    "p99_5_tokens": 56.0,
+    "max_tokens": 129,
+    "coverage_64": 0.9976365546218487,
+    "coverage_128": 0.9999124649859944,
+    "coverage_192": 1.0,
+    "coverage_256": 1.0,
+    "truncated_count": 0,
+    "truncated_rate": 0.0,
+    "total_tokens": 154865,
+    "unk_tokens": 32,
+    "unk_rate": 0.00020663158234591417
+  },
+  "validation": {
+    "samples": 1583,
+    "min_tokens": 4,
+    "median_tokens": 10.0,
+    "mean_tokens": 12.94061907770057,
+    "p95_tokens": 28.0,
+    "p99_tokens": 42.0,
+    "p99_5_tokens": 45.35999999999967,
+    "max_tokens": 138,
+    "coverage_64": 0.998104864181933,
+    "coverage_128": 0.9993682880606444,
+    "coverage_192": 1.0,
+    "coverage_256": 1.0,
+    "truncated_count": 0,
+    "truncated_rate": 0.0,
+    "total_tokens": 20485,
+    "unk_tokens": 7,
+    "unk_rate": 0.00034171344886502317
+  },
+  "examples_seed42": [
+    {
+      "original_index": 10476,
+      "sentiment": "Tiêu cực",
+      "before": "giảng viên cần quan tâm đến sinh viên nhiều hơn nữa , lớp học đông giảng viên chưa quan tâm nhiệt tình .",
+      "after": "giảng_viên cần quan_tâm đến sinh_viên nhiều hơn_nữa , lớp_học đông giảng_viên chưa quan_tâm nhiệt_tình .",
+      "subword_tokens": 17
+    },
+    {
+      "original_index": 1824,
+      "sentiment": "Tích cực",
+      "before": "giảng viên rất có tâm huyết .",
+      "after": "giảng_viên rất có tâm_huyết .",
+      "subword_tokens": 7
+    },
+    {
+      "original_index": 409,
+      "sentiment": "Tích cực",
+      "before": "giảng viên rất hòa đồng vui vẻ , nhiệt tình trong giảng dạy .",
+      "after": "giảng_viên rất hòa đồng vui_vẻ , nhiệt_tình trong giảng_dạy .",
+      "subword_tokens": 13
+    },
+    {
+      "original_index": 4506,
+      "sentiment": "Tiêu cực",
+      "before": "kiến thức truyền đạt còn ít , thời gian lên lớp thường trễ .",
+      "after": "kiến_thức truyền_đạt còn ít , thời_gian lên lớp thường trễ .",
+      "subword_tokens": 13
+    },
+    {
+      "original_index": 4012,
+      "sentiment": "Tiêu cực",
+      "before": "nên tăng thời gian học .",
+      "after": "nên tăng thời_gian học .",
+      "subword_tokens": 7
+    }
+  ],
+  "truncation_gate_passed": true
+}

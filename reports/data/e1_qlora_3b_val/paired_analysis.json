@@ -1,0 +1,238 @@
+{
+  "comp_zero": {
+    "n": 1583,
+    "macro_f1_a": 0.7079543570936772,
+    "macro_f1_b": 0.8626128783614866,
+    "delta_macro_f1": 0.15465852126780943,
+    "delta_macro_f1_pp": 15.465852126780943,
+    "bootstrap_ci_95_pp": [
+      12.092598107472538,
+      18.96601185343053
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 42,
+    "accuracy_a": 0.8262792166771952,
+    "accuracy_b": 0.952621604548326,
+    "delta_accuracy_pp": 12.634238787113084,
+    "both_correct": 1292,
+    "both_wrong": 59,
+    "improved": 216,
+    "degraded": 16,
+    "net_correct_gain": 200,
+    "prediction_changed": 242,
+    "mcnemar_exact_two_sided_p": 6.201968889708279e-46,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Tiêu cực",
+        "support": 705,
+        "a": {
+          "tp": 515,
+          "fp": 35,
+          "fn": 190,
+          "predicted": 550,
+          "precision": 0.9363636363636364,
+          "recall": 0.7304964539007093,
+          "f1": 0.8207171314741036
+        },
+        "b": {
+          "tp": 684,
+          "fp": 31,
+          "fn": 21,
+          "predicted": 715,
+          "precision": 0.9566433566433566,
+          "recall": 0.9702127659574468,
+          "f1": 0.9633802816901409
+        },
+        "delta_f1": 0.14266315021603726,
+        "delta_precision": 0.020279720279720248,
+        "delta_recall": 0.2397163120567375
+      },
+      {
+        "id": 1,
+        "name": "Trung tính",
+        "support": 73,
+        "a": {
+          "tp": 33,
+          "fp": 44,
+          "fn": 40,
+          "predicted": 77,
+          "precision": 0.42857142857142855,
+          "recall": 0.4520547945205479,
+          "f1": 0.44
+        },
+        "b": {
+          "tp": 44,
+          "fp": 17,
+          "fn": 29,
+          "predicted": 61,
+          "precision": 0.7213114754098361,
+          "recall": 0.6027397260273972,
+          "f1": 0.6567164179104478
+        },
+        "delta_f1": 0.21671641791044777,
+        "delta_precision": 0.29274004683840754,
+        "delta_recall": 0.1506849315068493
+      },
+      {
+        "id": 2,
+        "name": "Tích cực",
+        "support": 805,
+        "a": {
+          "tp": 760,
+          "fp": 196,
+          "fn": 45,
+          "predicted": 956,
+          "precision": 0.7949790794979079,
+          "recall": 0.9440993788819876,
+          "f1": 0.8631459398069279
+        },
+        "b": {
+          "tp": 780,
+          "fp": 27,
+          "fn": 25,
+          "predicted": 807,
+          "precision": 0.966542750929368,
+          "recall": 0.968944099378882,
+          "f1": 0.967741935483871
+        },
+        "delta_f1": 0.10459599567694311,
+        "delta_precision": 0.17156367143146012,
+        "delta_recall": 0.024844720496894457
+      }
+    ]
+  },
+  "comp_few": {
+    "n": 1583,
+    "macro_f1_a": 0.7095056029546555,
+    "macro_f1_b": 0.8626128783614866,
+    "delta_macro_f1": 0.1531072754068311,
+    "delta_macro_f1_pp": 15.31072754068311,
+    "bootstrap_ci_95_pp": [
+      11.997221494585803,
+      18.56658048519609
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 42,
+    "accuracy_a": 0.8376500315855969,
+    "accuracy_b": 0.952621604548326,
+    "delta_accuracy_pp": 11.497157296272908,
+    "both_correct": 1303,
+    "both_wrong": 52,
+    "improved": 205,
+    "degraded": 23,
+    "net_correct_gain": 182,
+    "prediction_changed": 233,
+    "mcnemar_exact_two_sided_p": 1.0931777662310398e-37,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Tiêu cực",
+        "support": 705,
+        "a": {
+          "tp": 531,
+          "fp": 20,
+          "fn": 174,
+          "predicted": 551,
+          "precision": 0.9637023593466425,
+          "recall": 0.7531914893617021,
+          "f1": 0.8455414012738853
+        },
+        "b": {
+          "tp": 684,
+          "fp": 31,
+          "fn": 21,
+          "predicted": 715,
+          "precision": 0.9566433566433566,
+          "recall": 0.9702127659574468,
+          "f1": 0.9633802816901409
+        },
+        "delta_f1": 0.11783888041625556,
+        "delta_precision": -0.007059002703285855,
+        "delta_recall": 0.21702127659574466
+      },
+      {
+        "id": 1,
+        "name": "Trung tính",
+        "support": 73,
+        "a": {
+          "tp": 53,
+          "fp": 162,
+          "fn": 20,
+          "predicted": 215,
+          "precision": 0.24651162790697675,
+          "recall": 0.726027397260274,
+          "f1": 0.3680555555555556
+        },
+        "b": {
+          "tp": 44,
+          "fp": 17,
+          "fn": 29,
+          "predicted": 61,
+          "precision": 0.7213114754098361,
+          "recall": 0.6027397260273972,
+          "f1": 0.6567164179104478
+        },
+        "delta_f1": 0.2886608623548922,
+        "delta_precision": 0.4747998475028593,
+        "delta_recall": -0.12328767123287676
+      },
+      {
+        "id": 2,
+        "name": "Tích cực",
+        "support": 805,
+        "a": {
+          "tp": 742,
+          "fp": 75,
+          "fn": 63,
+          "predicted": 817,
+          "precision": 0.9082007343941249,
+          "recall": 0.9217391304347826,
+          "f1": 0.9149198520345253
+        },
+        "b": {
+          "tp": 780,
+          "fp": 27,
+          "fn": 25,
+          "predicted": 807,
+          "precision": 0.966542750929368,
+          "recall": 0.968944099378882,
+          "f1": 0.967741935483871
+        },
+        "delta_f1": 0.05282208344934569,
+        "delta_precision": 0.05834201653524318,
+        "delta_recall": 0.047204968944099424
+      }
+    ]
+  },
+  "efficiency": {
+    "Zero-shot": {
+      "samples_per_second": 12.844200495452258,
+      "peak_reserved_mib": 2160.0
+    },
+    "Five-shot": {
+      "samples_per_second": 5.794755106898973,
+      "peak_reserved_mib": 2476.0
+    },
+    "E1 QLoRA": {
+      "samples_per_second": 8.16143693465465,
+      "peak_reserved_mib": 2286.0
+    }
+  },
+  "train_summary": {
+    "total_train_wall_minutes": 165.28095,
+    "sum_step_minutes": 157.29047885499986,
+    "first_step_loss": 0.14826649536917103,
+    "last_step_loss": 0.03171688685688423,
+    "mean_grad_norm_before": 0.42003056650609993,
+    "max_grad_norm_before": 10.768839836120605
+  },
+  "figures": [
+    "24_e1_training_loss_and_lr.png",
+    "25_e1_epoch_candidates_progression.png",
+    "26_e1_vs_e0_overall_metrics.png",
+    "27_e1_confusion_matrix.png",
+    "28_e1_vs_e0_class_f1.png",
+    "29_e1_vs_e0_error_transition_and_efficiency.png"
+  ]
+}

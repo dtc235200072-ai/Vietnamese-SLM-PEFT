@@ -1,0 +1,45 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "parameters": {
+    "total_parameters": 135000579,
+    "trainable_parameters": 135000579,
+    "frozen_parameters": 0,
+    "trainable_percent": 100.0
+  },
+  "word_segmenter": "underthesea==9.6.0",
+  "preprocessing_seconds": 6.3355,
+  "loading": {
+    "phase": "model_loading",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 2897825792,
+      "process_rss_bytes": 1822425088
+    },
+    "torch_allocated_bytes": 559927808,
+    "torch_reserved_bytes": 599785472,
+    "torch_peak_allocated_bytes": 559927808,
+    "torch_peak_reserved_bytes": 599785472,
+    "elapsed_seconds": 0.761655599999358,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 2850041856,
+      "process_rss_bytes": 1886294016
+    },
+    "rss_delta_bytes": 63868928
+  },
+  "total_training_seconds": 391.5687,
+  "total_validation_seconds": 4.555,
+  "torch_peak_allocated_bytes": 2756558848,
+  "torch_peak_reserved_bytes": 3256877056,
+  "max_gpu_temp_c": 59.64,
+  "validation_rates_best_epoch": {
+    "samples_per_second": 1753.2669410475576,
+    "non_padding_tokens_per_second": 22688.359625621742,
+    "generated_tokens_per_second": null,
+    "supervised_tokens_per_second": null
+  },
+  "checkpoint_bytes": 542060425,
+  "checkpoint_mib": 516.95,
+  "checkpoint_checksums_sha256": "a37c895e31d73673ef456e8ce166441a308a23504e49ce88efad86681103e7db"
+}

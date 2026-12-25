@@ -36,6 +36,7 @@ datasets--*/
 /data/processed/
 /models/
 /adapters/
+/dist/
 /logs/
 /results/
 *.log

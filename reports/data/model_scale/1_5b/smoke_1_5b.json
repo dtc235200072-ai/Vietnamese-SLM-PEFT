@@ -1,0 +1,63 @@
+{
+  "scale": "1_5b",
+  "experiment_id": "s1_uit_vsfc_qwen1_5b_qlora_nf4",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "research_hash": "c3749b286afeae3d871ca185cf62268b68a5d772b51235236f803a887a76b3f8",
+  "epoch1_permutation_sha256": "e64265a365911bbede2cc87989a9cf1550de359137a1300e1c7957bd57b3c1f4",
+  "tokenizer_parity_with_3b": {
+    "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config_sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+  },
+  "expected_trainable_parameters": 9232384,
+  "max_sequence_length_tested": 246,
+  "precheck": {
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "ram_avail_gib": 5.852,
+    "cuda_free_mib": 5080.0,
+    "cuda_total_mib": 6140.5,
+    "nvml": {
+      "nvml_total_mib": 6141.0,
+      "nvml_used_mib": 73.0,
+      "nvml_free_mib": 5848.0,
+      "gpu_util_percent": 0.0,
+      "gpu_temp_c": 28.96
+    }
+  },
+  "status": "ok",
+  "oom_occurred": false,
+  "recorded_at": "2026-12-25T16:48:49.369189+00:00",
+  "base_logical_parameters": 1543714304,
+  "actual_trainable_parameters": 9232384,
+  "total_logical_parameters": 1552946688,
+  "trainable_percent": 0.594507,
+  "projections": {
+    "q_proj": 28,
+    "k_proj": 28,
+    "v_proj": 28,
+    "o_proj": 28,
+    "gate_proj": 28,
+    "up_proj": 28,
+    "down_proj": 28
+  },
+  "step1_loss": 0.183,
+  "step1_seconds": 4.229,
+  "step2_loss": 0.188309,
+  "step2_seconds": 4.04,
+  "step2_max_width": 246,
+  "peak_allocated_mib": 3093.33,
+  "peak_reserved_mib": 5008.0,
+  "cuda_free_after_mib": 34.0,
+  "cuda_total_mib": 6140.5,
+  "nvml_after": {
+    "nvml_total_mib": 6141.0,
+    "nvml_used_mib": 5119.0,
+    "nvml_free_mib": 802.0,
+    "gpu_util_percent": 98.0,
+    "gpu_temp_c": 42.79
+  },
+  "estimated_epoch1_train_minutes": 49.2,
+  "estimated_3epoch_train_minutes": 147.6,
+  "total_smoke_seconds": 16.2
+}

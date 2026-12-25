@@ -1,0 +1,258 @@
+{
+  "test_stats": {
+    "test_sha256": "74a223204066690a2d6b6c3dac85178e8acc43b0a7f2b11e25e52d5837911e78",
+    "samples": 3166,
+    "total_prompt_tokens": 257275,
+    "min_tokens": 68,
+    "max_tokens": 179,
+    "over_256_count": 0,
+    "class_counts": [
+      1409,
+      167,
+      1590
+    ]
+  },
+  "best_adapter": "adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter",
+  "research_hash": "47e880d682b81b75986bc427db21110c99cfa0b023154be844ccdd19f201812d",
+  "base_zero_shot_metrics": {
+    "primary_metric": "macro_f1",
+    "total": 3166,
+    "correct": 2593,
+    "invalid_count": 0,
+    "invalid_rate": 0.0,
+    "accuracy": 0.8190145293746052,
+    "macro_precision": 0.7047426121052157,
+    "macro_recall": 0.6928981608093142,
+    "macro_f1": 0.6932033458764164,
+    "weighted_f1": 0.81736551691981,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Tiêu cực",
+        "precision": 0.9231456657730116,
+        "recall": 0.7331440738112136,
+        "f1": 0.817246835443038,
+        "support": 1409
+      },
+      {
+        "id": 1,
+        "name": "Trung tính",
+        "precision": 0.3953488372093023,
+        "recall": 0.40718562874251496,
+        "f1": 0.40117994100294985,
+        "support": 167
+      },
+      {
+        "id": 2,
+        "name": "Tích cực",
+        "precision": 0.7957333333333333,
+        "recall": 0.9383647798742139,
+        "f1": 0.8611832611832612,
+        "support": 1590
+      }
+    ],
+    "confusion_matrix": [
+      [
+        1033,
+        49,
+        327,
+        0
+      ],
+      [
+        43,
+        68,
+        56,
+        0
+      ],
+      [
+        43,
+        55,
+        1492,
+        0
+      ]
+    ],
+    "row_labels": [
+      "Tiêu cực",
+      "Trung tính",
+      "Tích cực"
+    ],
+    "column_labels": [
+      "Tiêu cực",
+      "Trung tính",
+      "Tích cực",
+      "Không hợp lệ"
+    ]
+  },
+  "e1_qlora_best_metrics": {
+    "primary_metric": "macro_f1",
+    "total": 3166,
+    "correct": 2980,
+    "invalid_count": 0,
+    "invalid_rate": 0.0,
+    "accuracy": 0.9412507896399241,
+    "macro_precision": 0.8653061388472252,
+    "macro_recall": 0.8222443463346262,
+    "macro_f1": 0.8405585458854957,
+    "weighted_f1": 0.9391925479111911,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Tiêu cực",
+        "precision": 0.9498607242339833,
+        "recall": 0.9680624556422995,
+        "f1": 0.9588752196836555,
+        "support": 1409
+      },
+      {
+        "id": 1,
+        "name": "Trung tính",
+        "precision": 0.6923076923076923,
+        "recall": 0.5389221556886228,
+        "f1": 0.6060606060606061,
+        "support": 167
+      },
+      {
+        "id": 2,
+        "name": "Tích cực",
+        "precision": 0.95375,
+        "recall": 0.959748427672956,
+        "f1": 0.9567398119122257,
+        "support": 1590
+      }
+    ],
+    "confusion_matrix": [
+      [
+        1364,
+        17,
+        28,
+        0
+      ],
+      [
+        31,
+        90,
+        46,
+        0
+      ],
+      [
+        41,
+        23,
+        1526,
+        0
+      ]
+    ],
+    "row_labels": [
+      "Tiêu cực",
+      "Trung tính",
+      "Tích cực"
+    ],
+    "column_labels": [
+      "Tiêu cực",
+      "Trung tính",
+      "Tích cực",
+      "Không hợp lệ"
+    ]
+  },
+  "paired_comparison": {
+    "n": 3166,
+    "macro_f1_a": 0.6932033458764163,
+    "macro_f1_b": 0.8405585458854957,
+    "delta_macro_f1": 0.14735520000907942,
+    "delta_macro_f1_pp": 14.735520000907943,
+    "bootstrap_ci_95_pp": [
+      12.144010337706439,
+      17.349465853092767
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 42,
+    "accuracy_a": 0.8190145293746052,
+    "accuracy_b": 0.9412507896399241,
+    "delta_accuracy_pp": 12.223626026531898,
+    "both_correct": 2546,
+    "both_wrong": 139,
+    "improved": 434,
+    "degraded": 47,
+    "net_correct_gain": 387,
+    "prediction_changed": 501,
+    "mcnemar_exact_two_sided_p": 1.563728044333928e-79,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Tiêu cực",
+        "support": 1409,
+        "a": {
+          "tp": 1033,
+          "fp": 86,
+          "fn": 376,
+          "predicted": 1119,
+          "precision": 0.9231456657730116,
+          "recall": 0.7331440738112136,
+          "f1": 0.817246835443038
+        },
+        "b": {
+          "tp": 1364,
+          "fp": 72,
+          "fn": 45,
+          "predicted": 1436,
+          "precision": 0.9498607242339833,
+          "recall": 0.9680624556422995,
+          "f1": 0.9588752196836555
+        },
+        "delta_f1": 0.14162838424061752,
+        "delta_precision": 0.026715058460971663,
+        "delta_recall": 0.23491838183108593
+      },
+      {
+        "id": 1,
+        "name": "Trung tính",
+        "support": 167,
+        "a": {
+          "tp": 68,
+          "fp": 104,
+          "fn": 99,
+          "predicted": 172,
+          "precision": 0.3953488372093023,
+          "recall": 0.40718562874251496,
+          "f1": 0.40117994100294985
+        },
+        "b": {
+          "tp": 90,
+          "fp": 40,
+          "fn": 77,
+          "predicted": 130,
+          "precision": 0.6923076923076923,
+          "recall": 0.5389221556886228,
+          "f1": 0.6060606060606061
+        },
+        "delta_f1": 0.20488066505765623,
+        "delta_precision": 0.29695885509839,
+        "delta_recall": 0.13173652694610782
+      },
+      {
+        "id": 2,
+        "name": "Tích cực",
+        "support": 1590,
+        "a": {
+          "tp": 1492,
+          "fp": 383,
+          "fn": 98,
+          "predicted": 1875,
+          "precision": 0.7957333333333333,
+          "recall": 0.9383647798742139,
+          "f1": 0.8611832611832612
+        },
+        "b": {
+          "tp": 1526,
+          "fp": 74,
+          "fn": 64,
+          "predicted": 1600,
+          "precision": 0.95375,
+          "recall": 0.959748427672956,
+          "f1": 0.9567398119122257
+        },
+        "delta_f1": 0.09555655072896452,
+        "delta_precision": 0.1580166666666667,
+        "delta_recall": 0.021383647798742134
+      }
+    ]
+  }
+}

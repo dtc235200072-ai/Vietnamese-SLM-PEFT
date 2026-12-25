@@ -1,0 +1,31 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "elapsed_seconds": 1.9117702999938047,
+  "rates": {
+    "samples_per_second": 1656.0566925902447,
+    "non_padding_tokens_per_second": 22367.749933210373,
+    "generated_tokens_per_second": null,
+    "supervised_tokens_per_second": null
+  },
+  "resources": {
+    "phase": "evaluation",
+    "device": "cuda:0",
+    "ram_start": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 3467186176,
+      "process_rss_bytes": 1500295168
+    },
+    "torch_allocated_bytes": 550752768,
+    "torch_reserved_bytes": 843055104,
+    "torch_peak_allocated_bytes": 805987840,
+    "torch_peak_reserved_bytes": 843055104,
+    "elapsed_seconds": 1.9117702999938047,
+    "ram_end": {
+      "system_total_bytes": 16886128640,
+      "system_available_bytes": 3453710336,
+      "process_rss_bytes": 1500336128
+    },
+    "rss_delta_bytes": 40960
+  },
+  "word_segmenter": "underthesea==9.6.0"
+}

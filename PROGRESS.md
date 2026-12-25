@@ -1,6 +1,6 @@
 # Tiến độ Vietnamese-SLM-PEFT
 
-**Đã hoàn thành bước 20 (khảo sát quy mô mô hình Qwen2.5-0.5B / 1.5B / 3B), bước 19 (nghiên cứu cắt bỏ QLoRA A0–A4 trên Validation), bước 18 (phân tích lỗi định lượng và định tính), bước 17 (B1 PhoBERT-base 3 seed), giai đoạn 15 (E1 QLoRA), đánh giá Test cuối cùng (3.166 mẫu) và ứng dụng Demo trực quan.**
+**Đã hoàn thành bước 21 (xuất dữ liệu tổng hợp `reports/data/`, đóng gói adapter kèm SHA-256 và nâng cấp Demo GPU), bước 20 (khảo sát quy mô mô hình Qwen2.5-0.5B / 1.5B / 3B), bước 19 (nghiên cứu cắt bỏ QLoRA A0–A4 trên Validation), bước 18 (phân tích lỗi định lượng và định tính), bước 17 (B1 PhoBERT-base 3 seed), giai đoạn 15 (E1 QLoRA) và đánh giá Test cuối cùng (3.166 mẫu).**
 
 **Kết quả chính thức đã xác minh:** Trên Test (`N = 3.166`, neo tại seed `42`), **B1 PhoBERT-base** đạt **Macro-F1 84,5317% / Accuracy 94,3462% / F1 Trung tính 61,8056%** (`1.482,6` mẫu/giây, `6,53` phút huấn luyện, checkpoint `516,95 MiB`), còn **E1 QLoRA** (chỉ `0,4827%` tham số trainable, adapter `~57,1 MiB`) đạt **Macro-F1 84,0559% / Accuracy 94,1251% / F1 Trung tính 60,6061%** — hiệu E1 − B1 là **−0,4758 điểm** (CI 95% `[−2,3507; +1,3866]` chứa 0, McNemar `p = 0,51041`), cho thấy chất lượng tương đương nhau về mặt thống kê. Xem [kết quả B1 PhoBERT](reports/17_b1_phobert_results.md), [tổng kết E1](reports/15_e1_summary.md) và [đánh giá Test cuối cùng](reports/16_final_test_evaluation.md).
 
@@ -240,8 +240,8 @@ Số ô bên dưới tính từ 1, gồm cả Markdown.
 | Notebook 00, các ô cài đặt và ô 22 | Chạy toàn bộ có thể cài lại gói và ghi đè `requirements.txt`. Các cảnh báo kết nối, NumPy và IProgress thuộc lần thiết lập ban đầu. Các ô sau đã nhập được NumPy và ipywidgets. |
 | Notebook 00 | Đường dẫn gốc vẫn cố định trên máy ban đầu. Chưa chỉnh sửa Notebook 00. |
 | Tiền xử lý | Khi áp dụng quyết định sau bước 10.6, đối chiếu số mẫu thực tế với mô phỏng và ghi lại nơi lưu Train đã xử lý cùng các bản ghi tách riêng. |
-| Kết quả tổng hợp và Demo | `results/` bị ignore nên số liệu báo cáo và tab 3 demo không tái hiện được từ repo; dự kiến sao chép các tệp tổng hợp nhỏ (`metrics.json`, `test_summary.json`, `paired_analysis.json`, `selection_summary.json`) vào `reports/data/` ở bước 21–22. |
-| Phân phối Best adapter | Best adapter (~57 MiB) không có trong Git; cần phương án phân phối kèm SHA-256 để người chấm chạy được demo. |
+| Kết quả tổng hợp và Demo | **Đã giải quyết ở bước 21:** [scripts/export_summary_data.py](scripts/export_summary_data.py) đã xuất 145 tệp tổng hợp nhỏ (`416,58 KiB < 5 MB`, lọc sạch đường dẫn cá nhân và tên máy, không chứa `predictions.jsonl` hay trọng số) vào [reports/data/](reports/data/) kèm [manifest.json](reports/data/manifest.json); [demo/app.py](demo/app.py) ưu tiên đọc từ `reports/data/` rồi mới tới `results/`. |
+| Phân phối Best adapter | **Đã giải quyết ở bước 21:** [scripts/package_adapter.py](scripts/package_adapter.py) đã đóng gói best adapter E1 (3B) thành `dist/e1_qwen3b_qlora_best_adapter.zip` (`52,94 MiB`, thư mục `dist/` nằm trong `.gitignore`), ghi mã băm SHA-256 của tệp zip và từng tệp bên trong vào [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json) kèm hướng dẫn giải nén & kiểm tra trong [README.md](README.md). |
 
 ## Bước 11.1 đã hoàn thành — khởi tạo cấu hình tiền xử lý UIT-VSFC
 
@@ -799,7 +799,20 @@ Xuất phát từ `master` sạch tại `ba42c46`. Đã khóa và commit [giao t
 - **Đánh giá Test duy nhất một lần (`N = 3.166`) & kiểm định ghép cặp (bootstrap 10.000 seed 42, McNemar 2 phía):**
   - **Qwen2.5-0.5B:** Base Zero-shot `24,9239%` (`502` invalid) → **E1 QLoRA `83,6587%`** (Acc `93,65%`, F1 TT `60,40%`, `14,94 mẫu/s`, **Δ = `+58,7348` điểm**, CI `[+56,0918; +61,2548]`, `p ≈ 0`). So với E1-3B (`84,0559%`): Δ = `−0,3971` điểm (CI `[−2,2389; +1,4663]` chứa `0`, `p = 0,151`).
   - **Qwen2.5-1.5B:** Base Zero-shot `61,5108%` (`1` invalid) → **E1 QLoRA `83,5248%`** (Acc `93,87%`, F1 TT `59,46%`, `11,48 mẫu/s`, **Δ = `+22,0140` điểm**, CI `[+19,2895; +24,6240]`, `p = 4,11e-131`). So với E1-3B: Δ = `−0,5311` điểm (CI `[−2,0864; +1,0392]` chứa `0`, `p = 0,396`).
-- **Sản phẩm:** [reports/20_model_scale_results.md](reports/20_model_scale_results.md), hai biểu đồ 300 DPI [37_model_scale_macro_f1.png](figures/37_model_scale_macro_f1.png) và [38_model_scale_cost.png](figures/38_model_scale_cost.png).
+- **Sản phẩm:** [reports/20_model_scale_results.md](reports/20_model_scale_results.md), hai biểu đồ 300 DPI [37_model_scale_macro_f1.png](figures/37_model_scale_macro_f1.png) và [38_model_scale_cost.png](figures/38_model_scale_cost.png). Đã lưu tại commit `957aff0`.
+
+## Bước 21 — Dữ liệu tổng hợp (`reports/data/`), đóng gói adapter và nâng cấp Demo ngày 26/12/2026
+
+Xuất phát từ `master` sạch tại `957aff0`. Đã đóng hoàn toàn hai mục mở trong bảng "Vấn đề còn mở":
+
+- **Xuất dữ liệu tổng hợp [reports/data/](reports/data/):** [scripts/export_summary_data.py](scripts/export_summary_data.py) đã xuất **145 tệp tổng hợp nhỏ** (tổng dung lượng **`416,58 KiB`**, `< 5 MB`, 0 tệp `predictions.jsonl`, 0 tệp trọng số, đã lọc sạch đường dẫn tuyệt đối và tên máy) cho E0 (Zero/Five-shot), E1 (3B), B1 (PhoBERT 3 seed + Test), phân tích lỗi bước 18, cắt bỏ A0–A4 bước 19, quy mô 1.5B/0.5B bước 20 và Test cuối, kèm [reports/data/manifest.json](reports/data/manifest.json) (ghi nguồn, `run_id`, SHA-256 từng tệp) và [reports/data/e1_model_card.json](reports/data/e1_model_card.json).
+- **Đóng gói phân phối Best Adapter E1 (3B):** Thêm `/dist/` vào [.gitignore](.gitignore). [scripts/package_adapter.py](scripts/package_adapter.py) đóng gói `adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter` thành `dist/e1_qwen3b_qlora_best_adapter.zip` (`55.515.446` byte ≈ `52,94 MiB`, SHA-256 `5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273`, không tải lên mạng và không đưa vào Git), đồng thời ghi SHA-256 của tệp zip và từng tệp bên trong vào [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json). Đã bổ sung mục "Cách chạy demo với adapter" vào [README.md](README.md).
+- **Nâng cấp [demo/app.py](demo/app.py) & [demo/examples.json](demo/examples.json):**
+  - Ưu tiên đọc số liệu từ `reports/data/` rồi mới fallback sang `results/`; tự động ẩn mục nếu thiếu tệp, không hiển thị số giả.
+  - Tạo [demo/examples.json](demo/examples.json) gồm 9 câu mẫu **chỉ lấy từ Validation** theo kết quả bước 18 (5 câu Base sai/E1 đúng: `#33, #55, #69, #124, #1474`; 2 câu Trung tính E1 đúng: `#18, #616`; 2 ví dụ khó E1 vẫn sai: `#856, #179`), lưu `original_index`, nhãn thật và dự đoán đã ghi nhận.
+  - Tính độ tin cậy 3 nhãn bằng `softmax` trên tổng log-likelihood chuỗi token nhãn đầy đủ (nhiều token) và ghi rõ công thức trên giao diện; dự đoán chính thức vẫn dùng sinh greedy (`max_new_tokens=16`) + chuẩn hóa khớp toàn chuỗi như E1.
+  - Hiển thị thời gian suy luận (`ms`) của mỗi mô hình cho từng câu ở cả Tab 1 và Tab 2; Tab 3 tách riêng bảng Validation và bảng Test (làm tròn 2 chữ số, tên phương pháp thống nhất, cột `Δ vs Base Zero-shot`), hộp thông tin cấu hình E1 đọc từ tệp và nhúng 4 hình `27_`, `31_`, `35_`, `37_`.
+- **Kiểm thử GPU & CPU:** Chạy thực [demo/app.py](demo/app.py) trên RTX 4050 với `Qwen2.5-3B-Instruct` NF4 + `best_adapter`, xác nhận 200 OK trên mọi API (`/api/status`, `/api/benchmarks`, `/api/predict`, `/api/batch`, `/figures/*`) và chụp 3 ảnh màn hình [demo_tab1.png](figures/demo_tab1.png), [demo_tab2.png](figures/demo_tab2.png), [demo_tab3.png](figures/demo_tab3.png) (đã kiểm tra trực quan và lọc sạch metadata PNG). Cập nhật [tests/test_e1_analysis_and_demo.py](tests/test_e1_analysis_and_demo.py) kiểm thử CPU cho `reports/data/`, `examples.json`, `softmax` chuỗi nhiều token và `/figures/`.
 
 ## Phần mở rộng dự kiến sau khi hoàn thiện trục chính
 

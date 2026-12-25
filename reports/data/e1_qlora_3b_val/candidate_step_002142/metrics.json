@@ -1,0 +1,69 @@
+{
+  "primary_metric": "macro_f1",
+  "total": 1583,
+  "correct": 1508,
+  "invalid_count": 0,
+  "invalid_rate": 0.0,
+  "accuracy": 0.952621604548326,
+  "macro_precision": 0.8814991943275202,
+  "macro_recall": 0.8472988637879086,
+  "macro_f1": 0.8626128783614866,
+  "weighted_f1": 0.9514565098948377,
+  "per_class": [
+    {
+      "id": 0,
+      "name": "Tiêu cực",
+      "precision": 0.9566433566433566,
+      "recall": 0.9702127659574468,
+      "f1": 0.9633802816901409,
+      "support": 705
+    },
+    {
+      "id": 1,
+      "name": "Trung tính",
+      "precision": 0.7213114754098361,
+      "recall": 0.6027397260273972,
+      "f1": 0.6567164179104478,
+      "support": 73
+    },
+    {
+      "id": 2,
+      "name": "Tích cực",
+      "precision": 0.966542750929368,
+      "recall": 0.968944099378882,
+      "f1": 0.967741935483871,
+      "support": 805
+    }
+  ],
+  "confusion_matrix": [
+    [
+      684,
+      10,
+      11,
+      0
+    ],
+    [
+      13,
+      44,
+      16,
+      0
+    ],
+    [
+      18,
+      7,
+      780,
+      0
+    ]
+  ],
+  "row_labels": [
+    "Tiêu cực",
+    "Trung tính",
+    "Tích cực"
+  ],
+  "column_labels": [
+    "Tiêu cực",
+    "Trung tính",
+    "Tích cực",
+    "Không hợp lệ"
+  ]
+}

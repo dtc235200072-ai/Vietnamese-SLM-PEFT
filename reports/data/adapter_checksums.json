@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-25T22:08:36.954425+00:00",
+  "package_name": "e1_qwen3b_qlora_best_adapter.zip",
+  "local_archive_path": "dist/e1_qwen3b_qlora_best_adapter.zip",
+  "extract_target_dir": "adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter",
+  "base_model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "base_model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "research_hash": "47e880d682b81b75986bc427db21110c99cfa0b023154be844ccdd19f201812d",
+  "directory_checksums_sha256": "20843b868e129a288fc33f5d524556e1055d16461c6b06bcfbd5ba61c4dc7508",
+  "archive_size_bytes": 55515446,
+  "archive_size_mib": 52.94,
+  "archive_sha256": "5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273",
+  "files": [
+    {
+      "name": "adapter_config.json",
+      "size_bytes": 1292,
+      "sha256": "243168d7a52b514316a7f38f703d9ad98838df72501a621193d57488c57285de"
+    },
+    {
+      "name": "adapter_model.safetensors",
+      "size_bytes": 59933632,
+      "sha256": "8a7baf506b8117437d8e4a9e723ee2b75b665d174a5708d5ae973eaba863de43"
+    },
+    {
+      "name": "candidate_metadata.json",
+      "size_bytes": 616,
+      "sha256": "4b263f3bbcaf1234dbeb70b93f5f3f5a006d30140e25d52eff4e456c2c6e7cf9"
+    },
+    {
+      "name": "checksums.sha256",
+      "size_bytes": 344,
+      "sha256": "20843b868e129a288fc33f5d524556e1055d16461c6b06bcfbd5ba61c4dc7508"
+    },
+    {
+      "name": "COMPLETE",
+      "size_bytes": 21,
+      "sha256": "b0563aa8b2cb4140b35037bd48e84a2e80476f4510b9eedf5b4caa3bc7b7647f"
+    },
+    {
+      "name": "README.md",
+      "size_bytes": 5202,
+      "sha256": "5c00115e2cbdde755d8d594780f29bdad34f16fafdd912478b06cf73c8813a16"
+    }
+  ]
+}

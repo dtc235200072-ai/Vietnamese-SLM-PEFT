@@ -1,0 +1,390 @@
+{
+  "scale": "1_5b",
+  "research_hash": "c3749b286afeae3d871ca185cf62268b68a5d772b51235236f803a887a76b3f8",
+  "selection_criteria": [
+    "macro_f1_desc",
+    "neutral_f1_desc",
+    "invalid_rate_asc",
+    "validation_loss_asc",
+    "global_step_asc"
+  ],
+  "round_before_selection": false,
+  "deciding_criterion": "macro_f1_desc",
+  "best": {
+    "epoch": 3,
+    "global_step": 2142,
+    "adapter_dir": "epoch_03_step_002142",
+    "validation_loss": 0.04743973254659672,
+    "metrics": {
+      "primary_metric": "macro_f1",
+      "total": 1583,
+      "correct": 1504,
+      "invalid_count": 0,
+      "invalid_rate": 0.0,
+      "accuracy": 0.9500947567909034,
+      "macro_precision": 0.8858129841502483,
+      "macro_recall": 0.8414904177174019,
+      "macro_f1": 0.8607271365339978,
+      "weighted_f1": 0.9486421331315605,
+      "per_class": [
+        {
+          "id": 0,
+          "name": "Tiêu cực",
+          "precision": 0.957983193277311,
+          "recall": 0.9702127659574468,
+          "f1": 0.9640591966173362,
+          "support": 705
+        },
+        {
+          "id": 1,
+          "name": "Trung tính",
+          "precision": 0.7413793103448276,
+          "recall": 0.589041095890411,
+          "f1": 0.6564885496183206,
+          "support": 73
+        },
+        {
+          "id": 2,
+          "name": "Tích cực",
+          "precision": 0.9580764488286067,
+          "recall": 0.9652173913043478,
+          "f1": 0.9616336633663366,
+          "support": 805
+        }
+      ],
+      "confusion_matrix": [
+        [
+          684,
+          7,
+          14,
+          0
+        ],
+        [
+          10,
+          43,
+          20,
+          0
+        ],
+        [
+          20,
+          8,
+          777,
+          0
+        ]
+      ],
+      "row_labels": [
+        "Tiêu cực",
+        "Trung tính",
+        "Tích cực"
+      ],
+      "column_labels": [
+        "Tiêu cực",
+        "Trung tính",
+        "Tích cực",
+        "Không hợp lệ"
+      ]
+    }
+  },
+  "final": {
+    "epoch": 3,
+    "global_step": 2142,
+    "adapter_dir": "epoch_03_step_002142",
+    "validation_loss": 0.04743973254659672,
+    "metrics": {
+      "primary_metric": "macro_f1",
+      "total": 1583,
+      "correct": 1504,
+      "invalid_count": 0,
+      "invalid_rate": 0.0,
+      "accuracy": 0.9500947567909034,
+      "macro_precision": 0.8858129841502483,
+      "macro_recall": 0.8414904177174019,
+      "macro_f1": 0.8607271365339978,
+      "weighted_f1": 0.9486421331315605,
+      "per_class": [
+        {
+          "id": 0,
+          "name": "Tiêu cực",
+          "precision": 0.957983193277311,
+          "recall": 0.9702127659574468,
+          "f1": 0.9640591966173362,
+          "support": 705
+        },
+        {
+          "id": 1,
+          "name": "Trung tính",
+          "precision": 0.7413793103448276,
+          "recall": 0.589041095890411,
+          "f1": 0.6564885496183206,
+          "support": 73
+        },
+        {
+          "id": 2,
+          "name": "Tích cực",
+          "precision": 0.9580764488286067,
+          "recall": 0.9652173913043478,
+          "f1": 0.9616336633663366,
+          "support": 805
+        }
+      ],
+      "confusion_matrix": [
+        [
+          684,
+          7,
+          14,
+          0
+        ],
+        [
+          10,
+          43,
+          20,
+          0
+        ],
+        [
+          20,
+          8,
+          777,
+          0
+        ]
+      ],
+      "row_labels": [
+        "Tiêu cực",
+        "Trung tính",
+        "Tích cực"
+      ],
+      "column_labels": [
+        "Tiêu cực",
+        "Trung tính",
+        "Tích cực",
+        "Không hợp lệ"
+      ]
+    }
+  },
+  "ranking": [
+    {
+      "epoch": 3,
+      "global_step": 2142,
+      "adapter_dir": "epoch_03_step_002142",
+      "validation_loss": 0.04743973254659672,
+      "metrics": {
+        "primary_metric": "macro_f1",
+        "total": 1583,
+        "correct": 1504,
+        "invalid_count": 0,
+        "invalid_rate": 0.0,
+        "accuracy": 0.9500947567909034,
+        "macro_precision": 0.8858129841502483,
+        "macro_recall": 0.8414904177174019,
+        "macro_f1": 0.8607271365339978,
+        "weighted_f1": 0.9486421331315605,
+        "per_class": [
+          {
+            "id": 0,
+            "name": "Tiêu cực",
+            "precision": 0.957983193277311,
+            "recall": 0.9702127659574468,
+            "f1": 0.9640591966173362,
+            "support": 705
+          },
+          {
+            "id": 1,
+            "name": "Trung tính",
+            "precision": 0.7413793103448276,
+            "recall": 0.589041095890411,
+            "f1": 0.6564885496183206,
+            "support": 73
+          },
+          {
+            "id": 2,
+            "name": "Tích cực",
+            "precision": 0.9580764488286067,
+            "recall": 0.9652173913043478,
+            "f1": 0.9616336633663366,
+            "support": 805
+          }
+        ],
+        "confusion_matrix": [
+          [
+            684,
+            7,
+            14,
+            0
+          ],
+          [
+            10,
+            43,
+            20,
+            0
+          ],
+          [
+            20,
+            8,
+            777,
+            0
+          ]
+        ],
+        "row_labels": [
+          "Tiêu cực",
+          "Trung tính",
+          "Tích cực"
+        ],
+        "column_labels": [
+          "Tiêu cực",
+          "Trung tính",
+          "Tích cực",
+          "Không hợp lệ"
+        ]
+      }
+    },
+    {
+      "epoch": 2,
+      "global_step": 1428,
+      "adapter_dir": "epoch_02_step_001428",
+      "validation_loss": 0.04406608750344891,
+      "metrics": {
+        "primary_metric": "macro_f1",
+        "total": 1583,
+        "correct": 1503,
+        "invalid_count": 0,
+        "invalid_rate": 0.0,
+        "accuracy": 0.9494630448515476,
+        "macro_precision": 0.8890649491735187,
+        "macro_recall": 0.8286786794941344,
+        "macro_f1": 0.8533725025203983,
+        "weighted_f1": 0.9473921103224764,
+        "per_class": [
+          {
+            "id": 0,
+            "name": "Tiêu cực",
+            "precision": 0.9567039106145251,
+            "recall": 0.9716312056737588,
+            "f1": 0.9641097818437719,
+            "support": 705
+          },
+          {
+            "id": 1,
+            "name": "Trung tính",
+            "precision": 0.7547169811320755,
+            "recall": 0.547945205479452,
+            "f1": 0.6349206349206349,
+            "support": 73
+          },
+          {
+            "id": 2,
+            "name": "Tích cực",
+            "precision": 0.9557739557739557,
+            "recall": 0.9664596273291925,
+            "f1": 0.9610870907967881,
+            "support": 805
+          }
+        ],
+        "confusion_matrix": [
+          [
+            685,
+            6,
+            14,
+            0
+          ],
+          [
+            11,
+            40,
+            22,
+            0
+          ],
+          [
+            20,
+            7,
+            778,
+            0
+          ]
+        ],
+        "row_labels": [
+          "Tiêu cực",
+          "Trung tính",
+          "Tích cực"
+        ],
+        "column_labels": [
+          "Tiêu cực",
+          "Trung tính",
+          "Tích cực",
+          "Không hợp lệ"
+        ]
+      }
+    },
+    {
+      "epoch": 1,
+      "global_step": 714,
+      "adapter_dir": "epoch_01_step_000714",
+      "validation_loss": 0.04804246833521328,
+      "metrics": {
+        "primary_metric": "macro_f1",
+        "total": 1583,
+        "correct": 1498,
+        "invalid_count": 0,
+        "invalid_rate": 0.0,
+        "accuracy": 0.9463044851547694,
+        "macro_precision": 0.8766766880091911,
+        "macro_recall": 0.8226323584401468,
+        "macro_f1": 0.8448979303836278,
+        "weighted_f1": 0.9442180447469816,
+        "per_class": [
+          {
+            "id": 0,
+            "name": "Tiêu cực",
+            "precision": 0.9476584022038568,
+            "recall": 0.975886524822695,
+            "f1": 0.9615653389238294,
+            "support": 705
+          },
+          {
+            "id": 1,
+            "name": "Trung tính",
+            "precision": 0.7222222222222222,
+            "recall": 0.5342465753424658,
+            "f1": 0.6141732283464567,
+            "support": 73
+          },
+          {
+            "id": 2,
+            "name": "Tích cực",
+            "precision": 0.9601494396014943,
+            "recall": 0.9577639751552796,
+            "f1": 0.9589552238805971,
+            "support": 805
+          }
+        ],
+        "confusion_matrix": [
+          [
+            688,
+            5,
+            12,
+            0
+          ],
+          [
+            14,
+            39,
+            20,
+            0
+          ],
+          [
+            24,
+            10,
+            771,
+            0
+          ]
+        ],
+        "row_labels": [
+          "Tiêu cực",
+          "Trung tính",
+          "Tích cực"
+        ],
+        "column_labels": [
+          "Tiêu cực",
+          "Trung tính",
+          "Tích cực",
+          "Không hợp lệ"
+        ]
+      }
+    }
+  ]
+}

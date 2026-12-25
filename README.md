@@ -58,13 +58,45 @@ Xem chi tiết tại [reports/20_model_scale_results.md](reports/20_model_scale_
 
 ## Khởi chạy ứng dụng Demo trực quan
 
-Ứng dụng [demo/app.py](demo/app.py) chạy trực tiếp trong `.venv` hiện có bằng `tornado` (không cần cài thêm gói ngoài `requirements.txt`), nạp duy nhất một nền `Qwen2.5-3B-Instruct` NF4 cùng `best_adapter` trên RTX 4050 6 GiB và so sánh trực tiếp **Base Zero-shot** (qua `disable_adapter()`) với **E1 QLoRA**:
+Ứng dụng [demo/app.py](demo/app.py) chạy trực tiếp trong `.venv` hiện có bằng `tornado` (không cần cài thêm gói ngoài `requirements.txt`), nạp duy nhất một nền `Qwen2.5-3B-Instruct` NF4 cùng `best_adapter` trên RTX 4050 6 GiB và so sánh trực tiếp **Base Zero-shot** (qua `disable_adapter()`) với **E1 QLoRA**. Các tính năng đã kiểm thử thực tế trên GPU ở bước 21:
+
+- **Tab 1 — Phân tích & So sánh đơn ([demo_tab1.png](figures/demo_tab1.png)):** Nạp 9 câu mẫu từ tập Validation ([demo/examples.json](demo/examples.json), tuyệt đối không dùng tập Test; gồm 5 câu Base sai → E1 đúng, 2 câu Trung tính E1 đúng, 2 ví dụ khó E1 vẫn sai), hiển thị nhãn thật cùng dự đoán ghi nhận ở bước 18, độ tin cậy 3 lớp tính bằng `softmax` trên tổng log-likelihood chuỗi token nhãn đầy đủ (nhiều token), dự đoán chính thức bằng sinh tham lam (`greedy`, `max_new_tokens=16`) + chuẩn hóa khớp toàn chuỗi như giao thức E1, và thời gian suy luận (`ms`) cho từng mô hình.
+- **Tab 2 — Phân loại theo lô & Xuất CSV ([demo_tab2.png](figures/demo_tab2.png)):** Xử lý nhiều câu nối tiếp, thống kê phân bố nhãn, hiển thị thời gian (`ms`) mỗi câu mỗi mô hình và xuất CSV UTF-8 BOM.
+- **Tab 3 — Kết quả Thực nghiệm & Biểu đồ ([demo_tab3.png](figures/demo_tab3.png)):** Ưu tiên đọc dữ liệu tổng hợp nhẹ từ [reports/data/](reports/data/) (chạy được ngay sau khi clone repo không cần thư mục `results/`, tự ẩn mục thiếu dữ liệu thay vì hiển thị số giả), gồm hộp thông tin cấu hình E1, hai bảng tách biệt **Validation (`N = 1.583`)** và **Test (`N = 3.166`)** làm tròn 2 chữ số kèm cột `Δ vs Base Zero-shot`, và 4 biểu đồ 300 DPI ([27](figures/27_e1_confusion_matrix.png), [31](figures/31_test_confusion_matrices.png), [35](figures/35_ablation_macro_f1_vs_params.png), [37](figures/37_model_scale_macro_f1.png)).
+
+### Cách chạy demo với adapter
+
+Vì trọng số adapter (~57,16 MiB) không lưu trực tiếp trong Git, dự án cung cấp công cụ đóng gói [scripts/package_adapter.py](scripts/package_adapter.py) (tạo `dist/e1_qwen3b_qlora_best_adapter.zip`, thư mục `dist/` được `.gitignore` bỏ qua) kèm bảng mã băm đối chiếu [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json). Khi triển khai trên máy có gói zip adapter (và đã tải nền `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1` vào `.cache/huggingface/hub`):
+
+1. **Kiểm tra SHA-256 của tệp zip** so với trường `zip_sha256` trong [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json) (`5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273`):
 
 ```powershell
-.\.venv\Scripts\python.exe -B -X utf8 demo/app.py --port 7860
+Get-FileHash .\dist\e1_qwen3b_qlora_best_adapter.zip -Algorithm SHA256
 ```
 
-Sau đó mở trình duyệt tại `http://127.0.0.1:7860` (hỗ trợ so sánh phản hồi đơn, phân loại theo lô + xuất CSV và bảng kết quả thực nghiệm thực đọc từ `results/`). Để kiểm thử giao diện trên CPU không dùng GPU, thêm cờ `--mock`.
+2. **Giải nén đúng thư mục đích** `adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter`:
+
+```powershell
+Expand-Archive -Path .\dist\e1_qwen3b_qlora_best_adapter.zip -DestinationPath .\adapters\e1_uit_vsfc_qwen3b_qlora_nf4\best_adapter -Force
+```
+
+3. **Xác minh SHA-256 từng tệp bên trong adapter** khớp `files` trong `reports/data/adapter_checksums.json`:
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 -c "import hashlib, json; from pathlib import Path; c=json.loads(Path('reports/data/adapter_checksums.json').read_text('utf-8')); d=Path('adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter'); assert all(hashlib.sha256((d/k).read_bytes()).hexdigest()==v['sha256'] for k,v in c['files'].items()); print('OK: Adapter SHA-256 khớp 100%!')"
+```
+
+4. **Khởi chạy ứng dụng Demo:**
+
+```powershell
+# Chạy thực trên GPU (RTX 4050 / GPU hỗ trợ BF16 >= 6 GiB VRAM)
+.\.venv\Scripts\python.exe -B -X utf8 demo/app.py --port 7860
+
+# Chạy chế độ kiểm thử giao diện trên CPU (không cần GPU hoặc trọng số; vẫn đọc bảng thực từ reports/data/)
+.\.venv\Scripts\python.exe -B -X utf8 demo/app.py --mock --port 7860
+```
+
+Sau đó mở trình duyệt tại `http://127.0.0.1:7860`. Để tái tạo gói dữ liệu tổng hợp `reports/data/` từ `results/` cục bộ, chạy `.\.venv\Scripts\python.exe -B -X utf8 scripts/export_summary_data.py`.
 
 ## Mục tiêu và phạm vi nghiên cứu
 

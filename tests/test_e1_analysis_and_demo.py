@@ -1,13 +1,23 @@
-"""Kiểm thử CPU cho phân tích thống kê 15.13–15.15, chuẩn hóa Test và ứng dụng Demo Tornado."""
+"""Kiểm thử CPU cho phân tích thống kê 15.13–15.15, chuẩn hóa Test, reports/data/, examples.json và Demo Tornado."""
 
 import json
+import math
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
+import torch
 import tornado.testing
 
-from demo.app import SentimentEngine, build_tornado_app, load_real_benchmarks
+from demo.app import (
+    DEFAULT_EXAMPLES,
+    SentimentEngine,
+    build_tornado_app,
+    compute_label_probabilities_from_logits,
+    load_examples,
+    load_real_benchmarks,
+)
 from scripts.analyze_e1_results import (
     E0_FEW_RUN,
     E0_ZERO_RUN,
@@ -18,10 +28,28 @@ from scripts.analyze_e1_results import (
 )
 from scripts.evaluate_uit_vsfc_test import normalize_for_model
 
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class _TinyScoreModel:
+    """Mô hình giả lập trên CPU trả logits cố định cho kiểm thử xác suất chuỗi nhiều token."""
+
+    def __init__(self, vocab_size: int = 20, preferred_token: int = 7) -> None:
+        self.vocab_size = vocab_size
+        self.preferred_token = preferred_token
+
+    def __call__(self, input_ids, attention_mask=None, use_cache=False):
+        bsz, seqlen = input_ids.shape
+        logits = torch.zeros((bsz, seqlen, self.vocab_size), dtype=torch.float32)
+        logits[:, :, self.preferred_token] = 2.0
+        return type("Out", (), {"logits": logits})()
+
 
 class AnalysisAndTestEvalTests(unittest.TestCase):
     def test_paired_comparison_reproduces_exact_locked_e0_numbers(self):
         """Đối chiếu trực tiếp hàm paired_comparison với số liệu đã khóa của báo cáo 14.5."""
+        if not (E0_ZERO_RUN / "predictions.jsonl").is_file():
+            self.skipTest("Bản clone sạch không chứa results/.../predictions.jsonl")
         zero_preds = _read_jsonl(E0_ZERO_RUN / "predictions.jsonl")
         few_preds = _read_jsonl(E0_FEW_RUN / "predictions.jsonl")
         comp = paired_comparison(zero_preds, few_preds, repetitions=10_000, seed=42)
@@ -39,6 +67,8 @@ class AnalysisAndTestEvalTests(unittest.TestCase):
         self.assertAlmostEqual(comp["mcnemar_exact_two_sided_p"], 0.1705165486, places=7)
 
     def test_plot_figures_and_render_reports_synthetic(self):
+        if not (E0_ZERO_RUN / "predictions.jsonl").is_file():
+            self.skipTest("Bản clone sạch không chứa results/.../predictions.jsonl")
         zero_m = json.loads((E0_ZERO_RUN / "metrics.json").read_text(encoding="utf-8"))
         few_m = json.loads((E0_FEW_RUN / "metrics.json").read_text(encoding="utf-8"))
         zero_preds = _read_jsonl(E0_ZERO_RUN / "predictions.jsonl")
@@ -119,6 +149,61 @@ class AnalysisAndTestEvalTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             normalize_for_model(123)  # type: ignore[arg-type]
 
+    def test_examples_json_validation_only_and_required_categories(self):
+        examples = load_examples(DEFAULT_EXAMPLES)
+        self.assertGreaterEqual(len(examples), 8)
+        cats = [e["category"] for e in examples]
+        self.assertGreaterEqual(cats.count("base_wrong_e1_right"), 4)
+        self.assertGreaterEqual(cats.count("neutral_e1_right"), 2)
+        self.assertGreaterEqual(cats.count("hard_e1_wrong"), 1)
+        for ex in examples:
+            self.assertEqual(ex["split"], "validation")
+            self.assertIsInstance(ex["original_index"], int)
+            self.assertIn(ex["true_id"], (0, 1, 2))
+            self.assertTrue(ex["sentence"].strip())
+            self.assertIn("recorded_base_zero_shot_name", ex)
+            self.assertIn("recorded_e1_qlora_name", ex)
+
+    def test_load_real_benchmarks_prefers_reports_data_without_results_dir(self):
+        """Chứng minh demo đọc được đầy đủ số liệu chỉ từ reports/data/ khi clone sạch không có results/."""
+        with TemporaryDirectory() as tmp:
+            clone_root = Path(tmp)
+            shutil.copytree(ROOT / "reports/data", clone_root / "reports/data")
+            (clone_root / "figures").mkdir()
+            bench = load_real_benchmarks(clone_root)
+            self.assertEqual(bench["data_source"], "reports/data")
+            self.assertGreaterEqual(len(bench["validation_rows"]), 9)
+            self.assertGreaterEqual(len(bench["test_rows"]), 5)
+            self.assertAlmostEqual(bench["validation"]["e0_zero_shot"]["macro_f1"], 70.7954, places=3)
+            self.assertAlmostEqual(bench["validation"]["e1_qlora"]["macro_f1"], 86.2613, places=3)
+            self.assertAlmostEqual(bench["test"]["e1_qlora"]["macro_f1"], 84.0559, places=3)
+            self.assertIsNotNone(bench["model_info"])
+            self.assertEqual(bench["model_info"]["lora_r"], 8)
+
+    def test_load_real_benchmarks_hides_missing_files_no_fake_numbers(self):
+        with TemporaryDirectory() as tmp:
+            empty_root = Path(tmp)
+            bench = load_real_benchmarks(empty_root)
+            self.assertEqual(bench["validation_rows"], [])
+            self.assertEqual(bench["test_rows"], [])
+            self.assertIsNone(bench["model_info"])
+            self.assertEqual(bench["figures"], [])
+
+    def test_sequence_log_likelihood_softmax_multi_token(self):
+        model = _TinyScoreModel(vocab_size=20, preferred_token=7)
+        seqs = {0: [1, 2, 3], 1: [4, 5, 6], 2: [7, 7, 7]}
+        res = compute_label_probabilities_from_logits(model, [10, 11, 12], seqs, device="cpu")
+        probs = res["probabilities"]
+        self.assertAlmostEqual(sum(probs.values()), 1.0, places=5)
+        self.assertGreater(probs["Tích cực"], probs["Tiêu cực"])
+        self.assertAlmostEqual(probs["Tiêu cực"], probs["Trung tính"], places=5)
+        # Chênh lệch log-likelihood giữa nhãn 2 ([7,7,7]) và nhãn 0 ([1,2,3]) đúng bằng 3 * 2.0 = 6.0.
+        self.assertAlmostEqual(
+            res["log_likelihoods"]["Tích cực"] - res["log_likelihoods"]["Tiêu cực"],
+            6.0,
+            places=3,
+        )
+
 
 class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
     def get_app(self):
@@ -127,19 +212,23 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
     def test_demo_endpoints(self):
         res_home = self.fetch("/")
         self.assertEqual(res_home.code, 200)
-        self.assertIn("Vietnamese-SLM-PEFT", res_home.body.decode("utf-8"))
+        html = res_home.body.decode("utf-8")
+        self.assertIn("Vietnamese-SLM-PEFT", html)
+        self.assertIn("log-likelihood", html)
 
         res_status = self.fetch("/api/status")
         self.assertEqual(res_status.code, 200)
         status = json.loads(res_status.body.decode("utf-8"))
         self.assertTrue(status["mock"])
-        self.assertEqual(len(status["samples"]), 5)
+        self.assertGreaterEqual(len(status["examples"]), 8)
 
         res_bench = self.fetch("/api/benchmarks")
         self.assertEqual(res_bench.code, 200)
         bench = json.loads(res_bench.body.decode("utf-8"))
+        self.assertEqual(bench["data_source"], "reports/data")
         self.assertAlmostEqual(bench["validation"]["e0_zero_shot"]["macro_f1"], 70.7954, places=3)
         self.assertAlmostEqual(bench["validation"]["e0_five_shot"]["macro_f1"], 70.9506, places=3)
+        self.assertGreaterEqual(len(bench["figures"]), 4)
 
         res_pred = self.fetch(
             "/api/predict",
@@ -150,6 +239,9 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
         pred = json.loads(res_pred.body.decode("utf-8"))
         self.assertEqual(pred["base_zero_shot"]["label_name"], "Tích cực")
         self.assertEqual(pred["e1_qlora"]["label_name"], "Tích cực")
+        self.assertIn("latency_ms", pred["base_zero_shot"])
+        self.assertIn("confidence", pred["e1_qlora"])
+        self.assertAlmostEqual(sum(pred["e1_qlora"]["confidence"]["probabilities"].values()), 1.0, places=4)
 
         res_batch = self.fetch(
             "/api/batch",
@@ -161,6 +253,10 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
         self.assertEqual(batch["count"], 2)
         self.assertEqual(batch["distribution"]["Tiêu cực"], 1)
         self.assertEqual(batch["distribution"]["Trung tính"], 1)
+
+        res_fig = self.fetch("/figures/27_e1_confusion_matrix.png")
+        self.assertEqual(res_fig.code, 200)
+        self.assertTrue(res_fig.body.startswith(b"\x89PNG"))
 
 
 if __name__ == "__main__":
