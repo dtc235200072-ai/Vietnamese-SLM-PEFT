@@ -4,9 +4,9 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed) trên UIT-VSFC Validation & Test (3.166 mẫu) và ứng dụng Demo trực quan.**
+**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19) trên UIT-VSFC và ứng dụng Demo trực quan.**
 
-[Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+[Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
 
 ## Kết quả chính thức trên UIT-VSFC (Validation & Test)
 
@@ -33,6 +33,18 @@ Toàn bộ thực nghiệm dùng chung nền `Qwen/Qwen2.5-3B-Instruct` lượng
 
 - So với **Base Zero-shot** trên 3.166 mẫu Test độc lập (0 mẫu bị cắt, 0 đầu ra không hợp lệ), E1 QLoRA tăng **+14,7355 điểm Macro-F1** (CI 95%: `[+12,1440; +17,3495]`; McNemar `p = 1,56e-79`, tăng ròng +387 mẫu đúng).
 - So với đối chứng encoder **B1 PhoBERT-base (seed 42)**, hiệu E1 − B1 là **−0,4758 điểm Macro-F1** (CI 95%: `[−2,3507; +1,3866]`, McNemar `p = 0,51041` — tương đương về thống kê; B1 3 seed trên Test đạt `83,11% ± 1,39%`). B1 nhanh hơn rõ rệt khi huấn luyện (`6,53` vs `165,28` phút) và suy luận, trong khi E1 chỉ lưu **~57,1 MiB adapter** (so với `516,95 MiB` full checkpoint của B1), không cần tách từ tiếng Việt và giữ nguyên năng lực đa tác vụ của SLM.
+
+### Nghiên cứu cắt bỏ QLoRA A0–A4 trên Validation (1 epoch = 714 bước, Phương án ii)
+
+| Biến thể | `r / α` | Target modules | Tham số trainable | Macro-F1 Val | Δ vs E1 Ep1 (CI 95%) | Adapter | Thời gian / VRAM res |
+| --- | :---: | --- | ---: | ---: | :---: | ---: | ---: |
+| **E1 Epoch 1** / **A0** *(repro)* | 8 / 16 | 7 (Attn + MLP) | 14,97M (0,48%) | **84,3052%** | `0,00` (`ε_repro = 0,00`) | 57,16 MiB | 55,0 phút / 5.176 MiB |
+| **A1** *(giảm rank)* | 4 / 8 | 7 (Attn + MLP) | 7,48M (0,24%) | 83,7908% | `−0,51` `[−2,27; +0,99]` | 28,61 MiB | 60,7 phút / 5.206 MiB |
+| **A2** *(tăng rank)* | 16 / 32 | 7 (Attn + MLP) | 29,93M (0,96%) | 85,4485% | `+1,14` `[−0,71; +3,02]` | 114,25 MiB | 60,5 phút / 5.598 MiB |
+| **A3** *(chỉ Attention)* | 8 / 16 | 4 (`q, k, v, o`) | 3,69M (0,12%) | 83,1239% | `−1,18` `[−3,44; +0,84]` | 14,10 MiB | 47,8 phút / 5.144 MiB |
+| **A4** *(BF16 không NF4)* | 8 / 16 | 7 (Attn + MLP) | 14,97M | *(chỉ probe phần cứng)* | **`SYSMEM_FALLBACK`** (`peak_res 6.438 MiB > 6.141 MiB`, `4,42s`/micro-batch) | — | — |
+
+Xem chi tiết tại [reports/19_peft_ablation_results.md](reports/19_peft_ablation_results.md) (không đánh giá Test cho các biến thể ablation; cả A1–A3 đều có CI 95% chứa 0 nên chưa khẳng định cấu hình "tối ưu tuyệt đối" về điểm số, E1 là điểm cân bằng hợp lý trên GPU 6 GiB).
 
 ## Khởi chạy ứng dụng Demo trực quan
 

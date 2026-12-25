@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from ..data.collators import GenerationCollator, TrainingCollator
 from ..data.processed import LABEL_IDS, NEWLINE
+from ..ablation_config import AblationConfig
 from ..e1_config import E1Config, SELECTION
 from ..evaluation.generation import decode_batch, generation_options, join_predictions
 from ..utils.reproducibility import make_generator
@@ -24,6 +25,17 @@ from ..utils.resources import measure_phase, throughput
 from .loop import supervised_tokens
 
 FORBIDDEN_INFERENCE_KEYS = frozenset({"labels", "sentiment", "completion_length", "supervised_token_count"})
+
+# Chỉ các hợp đồng cấu hình đã khóa mới được kiểm định lại ở chế độ strict_v1.
+STRICT_CONFIG_TYPES: tuple[type, ...] = (E1Config, AblationConfig)
+
+
+def revalidate_strict_config(config: Any) -> Any:
+    """Kiểm định lại cấu hình theo đúng lớp gốc, từ chối mọi kiểu ngoài danh sách đã khóa."""
+    if not isinstance(config, STRICT_CONFIG_TYPES):
+        allowed = ", ".join(t.__name__ for t in STRICT_CONFIG_TYPES)
+        raise TypeError(f"strict_v1 chỉ chấp nhận {allowed}; nhận {type(config).__name__}.")
+    return type(config).model_validate(config.to_dict())
 
 
 class _MemoryDataset(Dataset):
@@ -199,13 +211,13 @@ def evaluate_validation_loss(
     model: nn.Module,
     dataset: Sequence[Mapping[str, Any]],
     references: Mapping[int, int],
-    config: E1Config,
+    config: E1Config | AblationConfig,
     *,
     strict_v1: bool = True,
 ) -> ValidationLossResult:
     """Tính Validation loss cuối epoch theo lô 2, bảo toàn mode, cache và RNG."""
     if strict_v1:
-        config = E1Config.model_validate(config.to_dict())
+        config = revalidate_strict_config(config)
     exp = config.experiment
     val_spec = exp.validation_loss
     records = build_validation_loss_records(dataset, references, config, strict_v1=strict_v1)
@@ -360,14 +372,14 @@ def evaluate_generation(
     tokenizer: Any,
     dataset: Sequence[Mapping[str, Any]],
     references: Mapping[int, int],
-    config: E1Config,
+    config: E1Config | AblationConfig,
     *,
     official: bool = True,
     strict_v1: bool = True,
 ) -> GenerationEvalResult:
     """Sinh nhãn trên prompt Validation không kèm đáp án rồi ghép nhãn sau khi sinh."""
     if strict_v1:
-        config = E1Config.model_validate(config.to_dict())
+        config = revalidate_strict_config(config)
     if model.training or any(p.requires_grad for p in model.parameters()):
         raise ValueError("Mô hình generation phải ở chế độ eval() và đóng băng toàn bộ tham số.")
 
