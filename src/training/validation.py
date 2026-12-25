@@ -19,6 +19,7 @@ from ..data.collators import GenerationCollator, TrainingCollator
 from ..data.processed import LABEL_IDS, NEWLINE
 from ..ablation_config import AblationConfig
 from ..e1_config import E1Config, SELECTION
+from ..scale_config import ScaleConfig
 from ..evaluation.generation import decode_batch, generation_options, join_predictions
 from ..utils.reproducibility import make_generator
 from ..utils.resources import measure_phase, throughput
@@ -27,7 +28,7 @@ from .loop import supervised_tokens
 FORBIDDEN_INFERENCE_KEYS = frozenset({"labels", "sentiment", "completion_length", "supervised_token_count"})
 
 # Chỉ các hợp đồng cấu hình đã khóa mới được kiểm định lại ở chế độ strict_v1.
-STRICT_CONFIG_TYPES: tuple[type, ...] = (E1Config, AblationConfig)
+STRICT_CONFIG_TYPES: tuple[type, ...] = (E1Config, AblationConfig, ScaleConfig)
 
 
 def revalidate_strict_config(config: Any) -> Any:
@@ -211,7 +212,7 @@ def evaluate_validation_loss(
     model: nn.Module,
     dataset: Sequence[Mapping[str, Any]],
     references: Mapping[int, int],
-    config: E1Config | AblationConfig,
+    config: E1Config | AblationConfig | ScaleConfig,
     *,
     strict_v1: bool = True,
 ) -> ValidationLossResult:
@@ -372,7 +373,7 @@ def evaluate_generation(
     tokenizer: Any,
     dataset: Sequence[Mapping[str, Any]],
     references: Mapping[int, int],
-    config: E1Config | AblationConfig,
+    config: E1Config | AblationConfig | ScaleConfig,
     *,
     official: bool = True,
     strict_v1: bool = True,
