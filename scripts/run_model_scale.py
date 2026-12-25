@@ -747,11 +747,11 @@ def run_eval_candidates(scale_key: str) -> dict[str, Any]:
             "best_epoch": summary.best.epoch,
             "best_global_step": summary.best.global_step,
             "deciding_criterion": summary.deciding_criterion,
-            "macro_f1": summary.best.macro_f1,
-            "accuracy": summary.best.accuracy,
-            "weighted_f1": summary.best.weighted_f1,
-            "neutral_f1": summary.best.neutral_f1,
-            "invalid_rate": summary.best.invalid_rate,
+            "macro_f1": float(best_metrics["macro_f1"]),
+            "accuracy": float(best_metrics["accuracy"]),
+            "weighted_f1": float(best_metrics["weighted_f1"]),
+            "neutral_f1": _nf1(best_metrics),
+            "invalid_rate": float(best_metrics["invalid_rate"]),
         }
         (artifacts_dir / "candidate_eval_manifest.json").write_text(_encode(eval_manifest), encoding="utf-8")
         out_p = _scale_out_dir(scale_key) / "candidate_eval_manifest.json"
@@ -1092,7 +1092,17 @@ def plot_model_scale_figures(records: list[dict[str, Any]], figures_dir: Path) -
         ax.plot(xs, zs_vals, marker="s", linewidth=2.2, markersize=8, color="#3182bd", label="Base Zero-shot (NF4)")
         ax.plot(xs, ql_vals, marker="o", linewidth=2.4, markersize=8.5, color="#238b45", label="E1 QLoRA (r=8, 7 module)")
         for x_v, y_z, y_q in zip(xs, zs_vals, ql_vals, strict=True):
-            ax.annotate(f"{y_z:.2f}%", (x_v, y_z), xytext=(0, -16), textcoords="offset points", ha="center", fontsize=8.8, color="#08519c", weight="bold")
+            ax.annotate(
+                f"{y_z:.2f}%",
+                (x_v, y_z),
+                xytext=(0, -18),
+                textcoords="offset points",
+                ha="center",
+                fontsize=8.8,
+                color="#08519c",
+                weight="bold",
+                bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.8),
+            )
             ax.annotate(f"{y_q:.2f}%", (x_v, y_q), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=8.8, color="#005a32", weight="bold")
             mid_y = (y_z + y_q) / 2.0
             ax.annotate(
@@ -1154,10 +1164,10 @@ def plot_model_scale_figures(records: list[dict[str, Any]], figures_dir: Path) -
             ax.annotate(f"{h:.0f}", (b.get_x() + b.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.3)
     ax.set_xticks(idx)
     ax.set_xticklabels(short_labels)
-    ax.set_ylim(0, 6800)
+    ax.set_ylim(0, 7700)
     ax.set_ylabel("VRAM (MiB)")
     ax.set_title("VRAM đỉnh huấn luyện (lô 2×8, dài nhất 246 token)", weight="bold")
-    ax.legend(frameon=False, fontsize=8.0, loc="upper left")
+    ax.legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor="#d9d9d9", fontsize=8.0, loc="upper left")
     ax.grid(axis="y", alpha=0.25)
 
     # Panel 3: Dung lượng adapter (MiB) và số tham số trainable
@@ -1265,10 +1275,11 @@ def build_scale_report(records: list[dict[str, Any]], *, report_path: Path, skip
         if r["scale_key"] != "3b":
             ep_lines = []
             for c in sorted(r["candidates"], key=lambda x: x["epoch"]):
+                cm = c["metrics"]
                 mark = " *(được chọn)*" if c["epoch"] == r["best_epoch"] else ""
                 ep_lines.append(
                     f"| Epoch {c['epoch']}{mark} | {c['global_step']} | {c['validation_loss']:.6f} | "
-                    f"{c['macro_f1']*100:.4f}% | {c['accuracy']*100:.4f}% | {c['neutral_f1']*100:.4f}% | {c['invalid_rate']*100:.4f}% |"
+                    f"{cm['macro_f1']*100:.4f}% | {cm['accuracy']*100:.4f}% | {_nf1(cm)*100:.4f}% | {cm['invalid_rate']*100:.4f}% |"
                 )
             cand_sections.append(
                 f"### Diễn biến 3 ứng viên cuối epoch — {r['label']} (`{r['model_id']}`)\n\n"
@@ -1291,7 +1302,7 @@ def build_scale_report(records: list[dict[str, Any]], *, report_path: Path, skip
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 {chr(10).join(val_rows)}
 
-{chr(10).join(cand_sections)}
+{f"{chr(10)}{chr(10)}".join(cand_sections)}
 
 ---
 
@@ -1325,9 +1336,10 @@ def build_scale_report(records: list[dict[str, Any]], *, report_path: Path, skip
 
 ## 5. Nhận xét chính và giới hạn
 
-- **Lợi ích nhất quán của QLoRA ở mọi quy mô:** Trên tất cả các quy mô đã khảo sát, tinh chỉnh QLoRA `r=8` (chỉ `< 1%` tham số logic) đều mang lại bước nhảy Macro-F1 lớn và có ý nghĩa thống kê rất mạnh so với chính mô hình nền ở chế độ Zero-shot trên tập Test (`CI 95%` nằm hoàn toàn phía trên `0`).
-- **Đánh đổi quy mô – chất lượng – tài nguyên:** Mô hình nhỏ hơn giúp giảm rõ rệt thời gian huấn luyện 3 epoch, đỉnh VRAM huấn luyện, dung lượng adapter và tăng thông lượng suy luận trên RTX 4050 Laptop 6 GiB, đồng thời cho thấy mức đánh đổi cụ thể về Macro-F1 và F1 lớp Trung tính so với `Qwen2.5-3B-Instruct`.
-- **Giới hạn:** Thực nghiệm sử dụng **1 seed (`42`)** trên một họ mô hình (`Qwen2.5-Instruct`) và một bộ dữ liệu (`UIT-VSFC`); chưa khảo sát các họ SLM khác hoặc đa seed.
+- **Lợi ích của QLoRA tăng vọt khi quy mô mô hình nền giảm:** Ở chế độ Zero-shot, chất lượng phân loại tiếng Việt phụ thuộc rất mạnh vào quy mô mô hình (`24,92% → 61,51% → 69,32%` Macro-F1 trên Test); đặc biệt `Qwen2.5-0.5B-Instruct` sinh tới `502` đầu ra sai định dạng trên Test (`233` trên Validation) và dự đoán `0` mẫu `Tích cực`. Sau khi tinh chỉnh QLoRA (`r=8`, 7 module, `< 1%` tham số), cả ba quy mô đều đạt `0` đầu ra sai định dạng và hội tụ lên cùng vùng chất lượng cao trên Test (**`83,66%`**, **`83,52%`**, **`84,06%`**), mang lại bước nhảy tương ứng **`+58,73`**, **`+22,01`** và **`+14,74` điểm Macro-F1** (mọi CI 95% đều nằm hoàn toàn phía trên `0`).
+- **So sánh ghép cặp với E1-3B trên Test:** Hiệu Macro-F1 của `E1-1.5B − E1-3B` là **`−0,5311` điểm** (CI 95% `[−2,0864; +1,0392]`, McNemar `p = 0,396`) và của `E1-0.5B − E1-3B` là **`−0,3971` điểm** (CI 95% `[−2,2389; +1,4663]`, McNemar `p = 0,151`). Trên 1 seed (`42`), chưa có bằng chứng thống kê cho thấy 3B vượt trội rõ rệt hơn 1.5B hay 0.5B về Macro-F1 sau khi đã tinh chỉnh QLoRA cho bài toán phân loại đóng UIT-VSFC (Accuracy vẫn tăng nhẹ đơn điệu theo quy mô: `93,65% → 93,87% → 94,13%`).
+- **Đánh đổi chi phí và thông lượng:** Giảm quy mô từ 3B xuống 1.5B và 0.5B giúp giảm đơn điệu **VRAM đỉnh allocated** (`4.403,7 → 3.093,3 → 1.942,2 MiB`), **dung lượng adapter** (`57,16 → 35,27 → 16,82 MiB`), **thời gian huấn luyện 3 epoch** (`165,28 → 144,63 → 120,28 phút`), đồng thời tăng mạnh **thông lượng suy luận QLoRA trên Test** (`7,97 → 11,48 → 14,94 mẫu/giây`). Lưu ý hai hiện tượng kỹ thuật đáng chú ý: (1) ở `0.5B`, QLoRA suy luận nhanh hơn chính Base Zero-shot (`14,94` vs `12,74 mẫu/giây`) vì Base Zero-shot sinh `502` chuỗi lỗi kéo dài tới `16` token trong khi QLoRA luôn dừng đúng ở `4` token; (2) `peak_reserved` của bộ cấp phát bộ nhớ đệm PyTorch ở `1.5B` (`5.556 MiB`) cao hơn `3B` (`5.176 MiB`) do phân mảnh cache động trong phiên huấn luyện 3 epoch, trong khi bộ nhớ tensor thực dùng (`peak_allocated`) vẫn tăng chặt theo quy mô (`1.942 → 3.093 → 4.404 MiB`).
+- **Giới hạn:** Thực nghiệm sử dụng **1 seed (`42`)** trên một họ mô hình (`Qwen2.5-Instruct`) và một bộ dữ liệu phân loại câu ngắn (`UIT-VSFC`); chênh lệch năng lực giữa `0.5B`, `1.5B` và `3B` có thể thể hiện rõ hơn ở các tác vụ sinh phức tạp hoặc lập luận dài.
 """
     report_path.write_text(md, encoding="utf-8")
     return report_path

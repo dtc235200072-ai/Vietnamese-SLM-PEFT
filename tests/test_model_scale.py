@@ -97,6 +97,7 @@ class TestModelScaleCPU(unittest.TestCase):
                 "accuracy": acc,
                 "weighted_f1": acc - 0.002,
                 "invalid_count": 0,
+                "invalid_rate": 0.0,
                 "per_class": [
                     {"id": 0, "name": "Tiêu cực", "precision": 0.9, "recall": 0.9, "f1": 0.9, "support": 705},
                     {"id": 1, "name": "Trung tính", "precision": nf1, "recall": nf1, "f1": nf1, "support": 73},
@@ -124,9 +125,9 @@ class TestModelScaleCPU(unittest.TestCase):
                 "best_epoch": 3,
                 "best_step": 2142,
                 "candidates": [
-                    {"epoch": 1, "global_step": 714, "validation_loss": 0.06, "macro_f1": 0.80, "accuracy": 0.92, "neutral_f1": 0.55, "invalid_rate": 0.0},
-                    {"epoch": 2, "global_step": 1428, "validation_loss": 0.05, "macro_f1": 0.82, "accuracy": 0.93, "neutral_f1": 0.58, "invalid_rate": 0.0},
-                    {"epoch": 3, "global_step": 2142, "validation_loss": 0.05, "macro_f1": 0.83, "accuracy": 0.94, "neutral_f1": 0.60, "invalid_rate": 0.0},
+                    {"epoch": 1, "global_step": 714, "validation_loss": 0.06, "metrics": fake_m(0.80, 0.92, 0.55)},
+                    {"epoch": 2, "global_step": 1428, "validation_loss": 0.05, "metrics": fake_m(0.82, 0.93, 0.58)},
+                    {"epoch": 3, "global_step": 2142, "validation_loss": 0.05, "metrics": fake_m(0.83, 0.94, 0.60)},
                 ],
                 "val_zero_shot": fake_m(0.60, 0.75, 0.30),
                 "val_qlora": fake_m(0.83, 0.94, 0.60),

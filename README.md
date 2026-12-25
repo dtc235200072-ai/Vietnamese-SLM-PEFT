@@ -4,9 +4,9 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19) trên UIT-VSFC và ứng dụng Demo trực quan.**
+**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19), khảo sát quy mô mô hình Qwen2.5-0.5B/1.5B/3B (Bước 20) trên UIT-VSFC và ứng dụng Demo trực quan.**
 
-[Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+[Quy mô 0.5B–3B](reports/20_model_scale_results.md) · [Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
 
 ## Kết quả chính thức trên UIT-VSFC (Validation & Test)
 
@@ -45,6 +45,16 @@ Toàn bộ thực nghiệm dùng chung nền `Qwen/Qwen2.5-3B-Instruct` lượng
 | **A4** *(BF16 không NF4)* | 8 / 16 | 7 (Attn + MLP) | 14,97M | *(chỉ probe phần cứng)* | **`SYSMEM_FALLBACK`** (`peak_res 6.438 MiB > 6.141 MiB`, `4,42s`/micro-batch) | — | — |
 
 Xem chi tiết tại [reports/19_peft_ablation_results.md](reports/19_peft_ablation_results.md) (không đánh giá Test cho các biến thể ablation; cả A1–A3 đều có CI 95% chứa 0 nên chưa khẳng định cấu hình "tối ưu tuyệt đối" về điểm số, E1 là điểm cân bằng hợp lý trên GPU 6 GiB).
+
+### Khảo sát quy mô mô hình Qwen2.5-0.5B / 1.5B / 3B với cùng QLoRA (Bước 20)
+
+| Quy mô mô hình | Tham số trainable (%) | Val Zero-shot → QLoRA | Test Zero-shot → QLoRA | Δ Test vs ZS (CI 95%) | Adapter | Thời gian 3 ep / Test QLoRA |
+| --- | ---: | :---: | :---: | :---: | ---: | ---: |
+| **Qwen2.5-0.5B** | 4,40M (0,88%) | 24,84% → **84,35%** | 24,92% → **83,66%** | `+58,73` `[+56,09; +61,25]` | 16,82 MiB | 120,3 phút / 14,94 mẫu/s |
+| **Qwen2.5-1.5B** | 9,23M (0,59%) | 61,81% → **86,07%** | 61,51% → **83,52%** | `+22,01` `[+19,29; +24,62]` | 35,27 MiB | 144,6 phút / 11,48 mẫu/s |
+| **Qwen2.5-3B** *(E1)* | 14,97M (0,48%) | 70,80% → **86,26%** | 69,32% → **84,06%** | `+14,74` `[+12,14; +17,35]` | 57,16 MiB | 165,3 phút / 7,97 mẫu/s |
+
+Xem chi tiết tại [reports/20_model_scale_results.md](reports/20_model_scale_results.md) và hai hình [37](figures/37_model_scale_macro_f1.png), [38](figures/38_model_scale_cost.png). QLoRA xóa bỏ gần như hoàn toàn khoảng cách quy mô ở chế độ Zero-shot (`24,92% → 69,32%`), đưa cả ba quy mô lên vùng `83,52%–84,06%` Macro-F1 trên Test với `0` đầu ra sai định dạng.
 
 ## Khởi chạy ứng dụng Demo trực quan
 
