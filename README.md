@@ -4,9 +4,24 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành toàn bộ giai đoạn E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19), khảo sát quy mô mô hình Qwen2.5-0.5B/1.5B/3B (Bước 20) trên UIT-VSFC và ứng dụng Demo trực quan.**
+**Đã hoàn thành toàn bộ đề tài tới trạng thái nộp được: E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19), khảo sát quy mô mô hình Qwen2.5-0.5B/1.5B/3B (Bước 20), dữ liệu tổng hợp `reports/data/` & nâng cấp Demo GPU (Bước 21), cùng Báo cáo tổng kết cuối và Đề cương Slide bảo vệ (Bước 22).**
 
-[Quy mô 0.5B–3B](reports/20_model_scale_results.md) · [Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá cuối cùng trên Test](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+**[Báo cáo cuối (Final Report)](reports/final_report.md)** · **[Đề cương Slide bảo vệ (14 slide)](reports/slides_outline.md)** · [Quy mô 0.5B–3B](reports/20_model_scale_results.md) · [Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá Test cuối](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+
+## Mục lục kết quả và tài liệu báo cáo
+
+| Tài liệu / Sản phẩm | Nội dung chính |
+| --- | --- |
+| **[reports/final_report.md](reports/final_report.md)** | Báo cáo tổng kết học thuật đầy đủ (10 mục, bảng Validation/Test, thảo luận đánh đổi, giới hạn, bảng truy nguồn số liệu) |
+| **[reports/slides_outline.md](reports/slides_outline.md)** | Đề cương 14 slide bảo vệ kèm đường dẫn hình ảnh `figures/`, ghi chú lời nói, slide Demo và 6 câu hỏi dự kiến |
+| [scripts/verify_report_numbers.py](scripts/verify_report_numbers.py) | Script tự động đối chiếu 102 chỉ số chính trong `final_report.md` với [reports/data/](reports/data/) và kiểm tra giới hạn tóm tắt |
+| [reports/14_e0_baseline_summary.md](reports/14_e0_baseline_summary.md) | Đối chứng nền E0 Zero-shot và Five-shot trên UIT-VSFC Validation |
+| [reports/15_e1_summary.md](reports/15_e1_summary.md) · [16_final_test_evaluation.md](reports/16_final_test_evaluation.md) | Huấn luyện E1 QLoRA (3B), chọn ứng viên trên Validation và đánh giá Test một lần duy nhất |
+| [reports/17_b1_phobert_results.md](reports/17_b1_phobert_results.md) | Baseline encoder B1 (`vinai/phobert-base`, 3 seed) và so sánh ghép cặp với E1 trên Test |
+| [reports/18_error_analysis.md](reports/18_error_analysis.md) | Phân tích lỗi định lượng (theo lớp, cặp lỗi, chủ đề, độ dài) và định tính 46/46 lỗi Trung tính |
+| [reports/19_peft_ablation_results.md](reports/19_peft_ablation_results.md) | Nghiên cứu cắt bỏ A0–A3 trên Validation và bằng chứng phần cứng A4 (`SYSMEM_FALLBACK`) |
+| [reports/20_model_scale_results.md](reports/20_model_scale_results.md) | Khảo sát quy mô mô hình `Qwen2.5-0.5B / 1.5B / 3B` với cùng kỹ thuật QLoRA |
+| [reports/data/manifest.json](reports/data/manifest.json) · [adapter_checksums.json](reports/data/adapter_checksums.json) | Gói dữ liệu tổng hợp nhẹ (`< 5 MB`) có SHA-256 và mã băm đối chiếu gói phân phối adapter E1 |
 
 ## Kết quả chính thức trên UIT-VSFC (Validation & Test)
 
@@ -68,7 +83,7 @@ Xem chi tiết tại [reports/20_model_scale_results.md](reports/20_model_scale_
 
 Vì trọng số adapter (~57,16 MiB) không lưu trực tiếp trong Git, dự án cung cấp công cụ đóng gói [scripts/package_adapter.py](scripts/package_adapter.py) (tạo `dist/e1_qwen3b_qlora_best_adapter.zip`, thư mục `dist/` được `.gitignore` bỏ qua) kèm bảng mã băm đối chiếu [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json). Khi triển khai trên máy có gói zip adapter (và đã tải nền `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1` vào `.cache/huggingface/hub`):
 
-1. **Kiểm tra SHA-256 của tệp zip** so với trường `zip_sha256` trong [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json) (`5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273`):
+1. **Kiểm tra SHA-256 của tệp zip** so với trường `archive_sha256` trong [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json) (`5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273`):
 
 ```powershell
 Get-FileHash .\dist\e1_qwen3b_qlora_best_adapter.zip -Algorithm SHA256
@@ -80,10 +95,10 @@ Get-FileHash .\dist\e1_qwen3b_qlora_best_adapter.zip -Algorithm SHA256
 Expand-Archive -Path .\dist\e1_qwen3b_qlora_best_adapter.zip -DestinationPath .\adapters\e1_uit_vsfc_qwen3b_qlora_nf4\best_adapter -Force
 ```
 
-3. **Xác minh SHA-256 từng tệp bên trong adapter** khớp `files` trong `reports/data/adapter_checksums.json`:
+3. **Xác minh SHA-256 từng tệp bên trong adapter** khớp danh sách `files` trong `reports/data/adapter_checksums.json`:
 
 ```powershell
-.\.venv\Scripts\python.exe -B -X utf8 -c "import hashlib, json; from pathlib import Path; c=json.loads(Path('reports/data/adapter_checksums.json').read_text('utf-8')); d=Path('adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter'); assert all(hashlib.sha256((d/k).read_bytes()).hexdigest()==v['sha256'] for k,v in c['files'].items()); print('OK: Adapter SHA-256 khớp 100%!')"
+.\.venv\Scripts\python.exe -B -X utf8 -c "import hashlib, json; from pathlib import Path; c=json.loads(Path('reports/data/adapter_checksums.json').read_text('utf-8')); d=Path('adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter'); assert all(hashlib.sha256((d/f['name']).read_bytes()).hexdigest()==f['sha256'] for f in c['files']); print('OK: Adapter SHA-256 khớp 100%!')"
 ```
 
 4. **Khởi chạy ứng dụng Demo:**
