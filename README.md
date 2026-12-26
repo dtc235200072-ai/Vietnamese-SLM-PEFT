@@ -81,7 +81,19 @@ Xem chi tiết tại [reports/20_model_scale_results.md](reports/20_model_scale_
 
 ### Cách chạy demo với adapter
 
-Vì trọng số adapter (~57,16 MiB) không lưu trực tiếp trong Git, dự án cung cấp công cụ đóng gói [scripts/package_adapter.py](scripts/package_adapter.py) (tạo `dist/e1_qwen3b_qlora_best_adapter.zip`, thư mục `dist/` được `.gitignore` bỏ qua) kèm bảng mã băm đối chiếu [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json). Khi triển khai trên máy có gói zip adapter (và đã tải nền `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1` vào `.cache/huggingface/hub`):
+Vì trọng số adapter (~57,16 MiB) không lưu trực tiếp trong Git, gói phân phối chính thức được phát hành tại **GitHub Releases (`v1.0`)** (đóng gói bởi [scripts/package_adapter.py](scripts/package_adapter.py), kèm bảng mã băm đối chiếu [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json)):
+
+- **Trang phát hành:** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/tag/v1.0
+- **Tải trực tiếp (`e1_qwen3b_qlora_best_adapter.zip`, 52,94 MiB):** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/download/v1.0/e1_qwen3b_qlora_best_adapter.zip
+
+Khi triển khai trên máy mới (sau khi đã có nền `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1` trong `.cache/huggingface/hub`):
+
+0. **Tải tệp zip về `dist/e1_qwen3b_qlora_best_adapter.zip`** (hoặc tải bằng trình duyệt rồi đặt vào thư mục `dist/`):
+
+```powershell
+New-Item -ItemType Directory -Force -Path .\dist | Out-Null
+Invoke-WebRequest -Uri "https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/download/v1.0/e1_qwen3b_qlora_best_adapter.zip" -OutFile .\dist\e1_qwen3b_qlora_best_adapter.zip
+```
 
 1. **Kiểm tra SHA-256 của tệp zip** so với trường `archive_sha256` trong [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json) (`5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273`):
 
