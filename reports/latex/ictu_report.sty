@@ -1,0 +1,285 @@
+% ============================================================================
+% ictu_report.sty — Gói định dạng báo cáo đồ án LaTeX chuẩn ICTU (XeLaTeX)
+% Hỗ trợ tiếng Việt UTF-8 đầy đủ, Times New Roman 13pt, bìa khung kép ICTU,
+% bảng booktabs, thuật toán có đánh số, và mã nguồn Python có tô màu cú pháp.
+% ============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ictu_report}[2026/12/26 ICTU Academic Report Style]
+
+% --- 1. Bố cục trang chuẩn A4 (Trái 3,5cm · Phải 2,0cm · Trên/Dưới 2,5cm) ---
+\RequirePackage[
+  a4paper,
+  left=3.5cm,
+  right=2.0cm,
+  top=2.5cm,
+  bottom=2.5cm,
+  headheight=20pt,
+  headsep=14pt,
+  footskip=24pt
+]{geometry}
+
+% --- 2. Phông chữ Unicode (Times New Roman trên Windows / TeX Gyre Termes trên Overleaf) ---
+\RequirePackage{fontspec}
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+}{
+  \setmainfont{TeX Gyre Termes}
+}
+\IfFontExistsTF{Consolas}{
+  \setmonofont[Scale=0.84]{Consolas}
+}{
+  \setmonofont[Scale=0.84]{DejaVu Sans Mono}
+}
+
+% --- 3. Giãn dòng, đoạn văn và nhãn tiếng Việt ---
+\RequirePackage{setspace}
+\setstretch{1.30}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{4pt}
+\RequirePackage{indentfirst}
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\chaptername}{CHƯƠNG}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+
+% --- 4. Toán học, bảng biểu, đồ họa và màu sắc ---
+\RequirePackage{amsmath,amssymb,amsfonts}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{placeins}
+\RequirePackage[table]{xcolor}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{array}
+\RequirePackage{multirow}
+\RequirePackage{makecell}
+\RequirePackage{adjustbox}
+\RequirePackage{enumitem}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{tikz}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{tocloft}
+\RequirePackage{seqsplit}
+\RequirePackage{alltt}
+\RequirePackage[ruled,vlined,linesnumbered,algochapter]{algorithm2e}
+\RequirePackage[hidelinks,colorlinks=true,linkcolor=ictunavy,citecolor=ictublue,urlcolor=ictublue,bookmarksnumbered=true]{hyperref}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\-}
+\makeatother
+
+% --- Bảng màu học thuật trang nhã ---
+\definecolor{ictunavy}{HTML}{0F2C59}
+\definecolor{ictublue}{HTML}{1D4ED8}
+\definecolor{ictulight}{HTML}{EEF2F7}
+\definecolor{ictuborder}{HTML}{CBD5E1}
+\definecolor{ictumuted}{HTML}{475569}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codekw}{HTML}{1D4ED8}
+\definecolor{codecm}{HTML}{475569}
+\definecolor{codestr}{HTML}{15803D}
+
+% --- 5. Chú thích Hình / Bảng và đánh số theo chương ---
+\captionsetup{
+  font={small,it},
+  labelfont={bf,normalfont},
+  labelsep=period,
+  justification=centering,
+  skip=6pt
+}
+\captionsetup[table]{position=top,skip=6pt}
+
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.5em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+
+% --- 6. Định dạng tiêu đề Chương / Mục chuẩn đồ án Việt Nam ---
+\titleformat{\chapter}[block]
+  {\normalfont\fontsize{15}{19}\selectfont\bfseries\color{ictunavy}\centering}
+  {CHƯƠNG \thechapter.\ }{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{16pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{13}{17}\selectfont\bfseries\color{ictunavy}}
+  {\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{13}{17}\selectfont\bfseries\itshape\color{black}}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Chấm dẫn trong Mục lục, Danh mục Hình vẽ, Danh mục Bảng biểu
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttoctitlefont}{\hfill\fontsize{15}{19}\selectfont\bfseries\color{ictunavy}}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{15}{19}\selectfont\bfseries\color{ictunavy}}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{15}{19}\selectfont\bfseries\color{ictunavy}}
+\renewcommand{\cftafterlottitle}{\hfill}
+\setlength{\cftbeforetoctitleskip}{-8pt}
+\setlength{\cftbeforeloftitleskip}{-8pt}
+\setlength{\cftbeforelottitleskip}{-8pt}
+\renewcommand{\cftfigpresnum}{Hình\ }
+\renewcommand{\cfttabpresnum}{Bảng\ }
+\setlength{\cftfignumwidth}{4.8em}
+\setlength{\cfttabnumwidth}{4.8em}
+
+% --- 7. Tiêu đề đầu trang & chân trang (fancyhdr) ---
+\fancypagestyle{ictufront}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\thepage}
+}
+
+\fancypagestyle{ictumain}{
+  \fancyhf{}
+  \fancyhead[L]{\footnotesize\color{ictumuted}Đồ án Học Máy — Vietnamese-SLM-PEFT}
+  \fancyhead[R]{\footnotesize\color{ictumuted}\nouppercase{\leftmark}}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{ictuborder}\leaders\hrule height \headrulewidth\hfill}}
+  \fancyfoot[C]{\small\thepage}
+}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\thepage}
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter.\ #1}{}}
+
+% --- 8. Cấu hình Thuật toán tiếng Việt (algorithm2e) ---
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh sách thuật toán}
+\SetKwInput{KwInput}{Đầu vào}
+\SetKwInput{KwOutput}{Đầu ra}
+\SetKwFor{For}{Với mỗi}{thực hiện}{Kết thúc}
+\SetKwIF{If}{ElseIf}{Else}{Nếu}{thì}{Ngược lại nếu}{Ngược lại}{Kết thúc}
+\SetAlCapNameFnt{\small\bfseries}
+\SetAlCapFnt{\small\bfseries}
+\SetAlFnt{\small}
+
+% --- 9. Hộp mã nguồn và cây thư mục hỗ trợ tiếng Việt UTF-8 tuyệt đối (tcolorbox + alltt) ---
+\newcommand{\kw}[1]{\textcolor{codekw}{\textbf{#1}}}
+\newcommand{\cm}[1]{\textcolor{codecm}{\textit{#1}}}
+\newcommand{\st}[1]{\textcolor{codestr}{#1}}
+\newcommand{\lno}[1]{\textcolor{ictumuted}{\tiny #1}\hspace{0.8em}}
+
+\newtcolorbox{ictutree}{
+  enhanced,
+  breakable,
+  colback=codebg,
+  colframe=ictuborder,
+  boxrule=0.6pt,
+  arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  before skip=8pt, after skip=8pt
+}
+
+\newtcolorbox{ictucode}{
+  enhanced,
+  breakable,
+  colback=codebg,
+  colframe=ictunavy,
+  boxrule=0pt,
+  leftrule=2.2pt,
+  arc=0pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  before skip=8pt, after skip=8pt
+}
+
+% --- 10. Các lệnh tiện ích cho trang bìa chuẩn ICTU và các mục không đánh số ---
+\newcommand{\frontchapter}[1]{%
+  \clearpage
+  \chapter*{#1}
+  \addcontentsline{toc}{chapter}{#1}
+  \markboth{#1}{#1}
+}
+
+\newcommand{\ictuhash}[1]{{\ttfamily\scriptsize\seqsplit{#1}}}
+\newcommand{\ictupath}[1]{{\scriptsize\path{#1}}}
+\newcommand{\code}[1]{{\ttfamily\small #1}}
+
+\newcommand{\makeictucover}{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    % Khung viền kép chuẩn bìa đồ án ICTU
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[color=ictunavy, line width=2.2pt]
+        ([xshift=2.2cm, yshift=-1.4cm]current page.north west)
+        rectangle
+        ([xshift=-1.4cm, yshift=1.4cm]current page.south east);
+      \draw[color=ictunavy, line width=0.65pt]
+        ([xshift=2.34cm, yshift=-1.54cm]current page.north west)
+        rectangle
+        ([xshift=-1.54cm, yshift=1.54cm]current page.south east);
+    \end{tikzpicture}
+
+    \begin{center}
+      \vspace*{0.15cm}
+      {\fontsize{13}{17}\selectfont\bfseries ĐẠI HỌC THÁI NGUYÊN\par}
+      {\fontsize{13}{17}\selectfont\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+      {\fontsize{13}{17}\selectfont\bfseries\color{ictunavy} KHOA CÔNG NGHỆ THÔNG TIN\par}
+      \vspace{0.25cm}
+      {\color{ictunavy}\rule{5.5cm}{0.9pt}\par}
+
+      \vspace{0.40cm}
+      % Tự động nạp ictu_logo.png nếu có trong reports/latex/; ngược lại vẽ biểu trưng ICTU gọn gàng
+      \IfFileExists{ictu_logo.png}{%
+        \includegraphics[height=2.4cm]{ictu_logo.png}\par
+      }{%
+        \begin{tikzpicture}
+          \draw[ictunavy, line width=1.8pt] (0,0) circle (1.22cm);
+          \draw[ictunavy, line width=0.6pt] (0,0) circle (1.09cm);
+          \fill[ictulight] (0,0) circle (1.05cm);
+          \node[ictunavy, font=\fontsize{17}{19}\selectfont\bfseries] at (0, 0.18) {ICTU};
+          \node[ictumuted, font=\fontsize{4.9}{6.6}\selectfont\bfseries] at (0, -0.37) {ĐẠI HỌC THÁI NGUYÊN};
+        \end{tikzpicture}\par
+      }
+
+      \vspace{0.45cm}
+      {\fontsize{19}{24}\selectfont\bfseries\color{ictunavy} BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+      \vspace{0.18cm}
+      {\fontsize{14}{18}\selectfont\bfseries HỌC PHẦN: HỌC MÁY\par}
+
+      \vspace{0.38cm}
+      {\fontsize{13}{17}\selectfont\bfseries ĐỀ TÀI:\par}
+      \vspace{0.20cm}
+      \begin{tcolorbox}[
+        colback=ictulight,
+        colframe=ictunavy,
+        boxrule=0.9pt,
+        arc=3pt,
+        left=10pt, right=10pt, top=8pt, bottom=8pt,
+        width=0.94\textwidth
+      ]
+        \centering
+        {\fontsize{14.5}{20.5}\selectfont\bfseries\color{ictunavy}
+        TỐI ƯU THÍCH NGHI CÁC MÔ HÌNH NGÔN NGỮ NHỎ BẰNG KỸ THUẬT TINH CHỈNH THAM SỐ HIỆU QUẢ CHO XỬ LÝ NGÔN NGỮ TIẾNG VIỆT\par}
+      \end{tcolorbox}
+
+      \vspace{0.48cm}
+      \renewcommand{\arraystretch}{1.18}
+      {\fontsize{11.5}{15}\selectfont
+      \begin{tabular}{@{}p{4.6cm}p{9.8cm}@{}}
+        \textbf{Giảng viên hướng dẫn:} & \AdvisorName \\
+        \textbf{Nhóm thực hiện:}       & \GroupName \\
+        \textbf{Sinh viên thực hiện:}  & 1. \MemberOne \\
+                                       & 2. \MemberTwo \\
+                                       & 3. \MemberThree \\
+        \textbf{Lớp:}                  & \ClassName \\
+        \textbf{Kho mã nguồn GitHub:}  & {\footnotesize\url{\RepoURL}} \\
+      \end{tabular}}
+
+      \vfill
+      {\fontsize{13}{17}\selectfont\bfseries THÁI NGUYÊN -- 2026\par}
+      \vspace*{0.15cm}
+    \end{center}
+  \end{titlepage}
+}

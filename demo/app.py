@@ -526,7 +526,7 @@ HTML_PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Vietnamese-SLM-PEFT — Demo Phân loại Cảm xúc Tiếng Việt</title>
+<title>Vietnamese-SLM-PEFT — Demo QLoRA SLM Tiếng Việt</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card2: #162033; --muted: #94a3b8; --text: #f8fafc;
@@ -588,7 +588,7 @@ HTML_PAGE = """<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div>
-      <h1>Vietnamese-SLM-PEFT — Phân loại Cảm xúc Phản hồi Sinh viên</h1>
+      <h1>Vietnamese-SLM-PEFT</h1>
       <div class="sub">Qwen2.5-3B-Instruct NF4 4-bit · So sánh trực tiếp Base Zero-shot &amp; E1 QLoRA (0,48% tham số)</div>
     </div>
     <div class="pill" id="statusPill">Đang kết nối...</div>
@@ -602,8 +602,8 @@ HTML_PAGE = """<!DOCTYPE html>
 
   <div id="tab-single" class="panel active">
     <div class="card">
-      <label for="inputText"><strong>Nhập phản hồi sinh viên tiếng Việt hoặc chọn câu mẫu từ tập Validation (UIT-VSFC):</strong></label>
-      <textarea id="inputText" placeholder="Ví dụ: Thầy giảng bài rất dễ hiểu và nhiệt tình hỗ trợ sinh viên..."></textarea>
+      <label for="inputText"><strong>Nhập văn bản tiếng Việt hoặc chọn câu mẫu từ tập Validation (UIT-VSFC):</strong></label>
+      <textarea id="inputText" placeholder="Ví dụ: Bài giảng rất dễ hiểu và nội dung trình bày rõ ràng..."></textarea>
       <div class="samples" id="sampleBtns"></div>
       <div class="gt-box" id="sampleTruthBox" style="display:none;"></div>
       <div class="row">

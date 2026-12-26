@@ -214,6 +214,7 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
         self.assertEqual(res_home.code, 200)
         html = res_home.body.decode("utf-8")
         self.assertIn("Vietnamese-SLM-PEFT", html)
+        self.assertNotIn("Phân loại Cảm xúc Phản hồi Sinh viên", html)
         self.assertIn("log-likelihood", html)
 
         res_status = self.fetch("/api/status")
