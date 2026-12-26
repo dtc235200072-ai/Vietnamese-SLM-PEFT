@@ -84,10 +84,17 @@ trong đó $W_0$ bị đóng băng, ma trận $A$ khởi tạo ngẫu nhiên (Ka
 
 Bộ dữ liệu **UIT-VSFC (Vietnamese Students' Feedback Corpus)** do Nguyen và cộng sự công bố tại hội nghị IEEE KSE 2018 (DOI: `10.1109/KSE.2018.8573337`, tr. 19–24) gồm `16.175` câu phản hồi sinh viên được gán nhãn thủ công theo 3 mức cảm xúc (`Tiêu cực`, `Trung tính`, `Tích cực`) và 4 chủ đề (`Giảng viên`, `Chương trình đào tạo`, `Cơ sở vật chất`, `Khác`).
 
-Trong y văn, bài báo gốc (Nguyen et al., 2018) khảo sát các mô hình truyền thống như Maximum Entropy và mạng học sâu Bi-LSTM; các nghiên cứu tiếp theo áp dụng các mô hình tiền huấn luyện như PhoBERT, XLM-R và gần đây là các mô hình ngôn ngữ lớn tinh chỉnh bằng LoRA/QLoRA trên UIT-VSFC. Do nghiên cứu này chạy hoàn toàn ngoại tuyến và tuân thủ nguyên tắc không trích dẫn số liệu chưa tự kiểm chứng trực tiếp từ bài báo gốc hoặc bảng đo cùng quy ước, các con số cụ thể từ công trình bên ngoài được đánh dấu rõ để người thực hiện đối chiếu bổ sung:
+Trong y văn, nhiều nghiên cứu đã đánh giá các nhóm mô hình từ học máy truyền thống, mạng học sâu tuần tự đến mô hình ngôn ngữ tiền huấn luyện trên tập Test chuẩn (`3.166` mẫu) của UIT-VSFC. Khi đối chiếu kết quả giữa các công trình, cần **phân biệt chặt chẽ giữa Micro-F1 / Weighted-F1 / Accuracy với Macro-F1**: do lớp `Trung tính` chỉ chiếm `~4%–5%`, Macro-F1 thường thấp hơn Weighted-F1 hoặc Micro-F1 khoảng `10–20` điểm phần trăm. Bảng dưới đây tổng hợp các mốc tiêu biểu đã công bố kèm đúng loại chỉ số của từng nguồn:
 
-- Kết quả công bố của Maximum Entropy và Bi-LSTM trong Nguyen et al. (KSE 2018) trên UIT-VSFC Sentiment: `[CẦN KIỂM TRA — đối chiếu bảng kết quả chính thức trong bài báo IEEE Xplore DOI 10.1109/KSE.2018.8573337]`.
-- Kết quả công bố của PhoBERT-base / PhoBERT-large và XLM-R trên UIT-VSFC Sentiment (lưu ý phân biệt rõ báo cáo theo **Macro-F1** với **Weighted-F1** hoặc **Micro-F1/Accuracy**, vì trên dữ liệu mất cân bằng `12,32×` hai chỉ số này chênh nhau tới ~`10` điểm phần trăm): `[CẦN KIỂM TRA — đối chiếu trực tiếp các công trình tiếng Việt có nêu rõ Macro-F1 trên tập Test 3.166 mẫu]`.
+| Công trình & Nguồn | Mô hình trên UIT-VSFC Sentiment | Chỉ số báo cáo gốc | Macro-F1 (%) | Ghi chú đối chiếu |
+| --- | --- | --- | ---: | --- |
+| Nguyen et al. (KSE 2018); làm rõ chỉ số tại Luu et al. (PACLIC 2020) | Maximum Entropy *(baseline gốc)* | Micro-F1: `87,94%` *(chủ đề: `84,03%`)* | `68,47` | Minh họa khoảng cách `~19,5` điểm giữa Micro-F1 và Macro-F1. |
+| Nguyen et al. (2019, `arXiv:1911.07223` / NICS 2018) | Bi-LSTM | F1 tổng thể: `92,0%` *(chủ đề: `89,6%`)* | — | Vượt baseline Maximum Entropy gốc (`87,94%`). |
+| Doan & Luu (IALP 2022, `arXiv:2210.02063`, Bảng VII) | Text-CNN / Text-CNN + VnEmoLex | Acc `87,40%` / `89,12%`; Weighted-F1 `86,11%` / `88,37%` | `67,31` / `69,74` | Cùng bộ Test chuẩn UIT-VSFC. |
+| Doan & Luu (IALP 2022, `arXiv:2210.02063`, Bảng VII) | XLM-R / XLM-R + VnEmoLex | Acc `94,13%` / `94,25%`; Weighted-F1 `93,74%` / `93,97%` | `83,09` / `83,40` | Xác nhận chênh lệch `~10,6` điểm giữa Weighted-F1 và Macro-F1. |
+| Nguyen et al. (2026, `arXiv:2607.02259`, *BamiBERT*) | PhoBERT-base / XLM-R-base / ViSoBERT | *(chuẩn hóa đánh giá theo Macro-F1)* | `83,27` / `82,20` / `81,49` | Mốc PhoBERT-base `83,27%` tương khớp chặt với thực đo 3 seed của B1 trong đồ án (`83,11% ± 1,39%`). |
+
+*(Lưu ý: các số liệu trong bảng trên được dẫn để định vị bối cảnh học thuật, không dùng thay thế cho phép đo đối chứng trực tiếp trên cùng điều kiện dữ liệu v1 và phần cứng ở Mục 6; riêng đối chứng trực tiếp với **B1 PhoBERT-base** do chính đồ án tự huấn luyện và đánh giá trên cùng quy trình.)*
 
 ---
 
@@ -165,7 +172,7 @@ Mọi thực nghiệm SLM (E0 Zero-shot, E1 3B, Ablation A0–A3, Quy mô 0.5B/1
 | --- | --- | --- | --- | --- |
 | **E0 Zero-shot / Five-shot** | `Qwen2.5-3B-Instruct` (`aa8e7253...`) | Không huấn luyện (NF4 4-bit double quant, BF16) | Zero-shot (`max_in=256`); Five-shot (5 ví dụ phân tầng Train seed 42, `max_in=576`, +321 tok/mẫu) | Validation (cả hai); Test 1 lần (Zero-shot) |
 | **E1 QLoRA (3B)** | `Qwen2.5-3B-Instruct` (`aa8e7253...`) | QLoRA NF4 + BF16 + LoRA `FP32` | `r=8, α=16, dropout=0,05`, 7 module (`q,k,v,o,gate,up,down`), `lr=1e-4` cosine warmup 3% (`65 / 2.142` bước), lô hiệu dụng `2×8`, 3 epoch, AdamW, seed 42 | Validation (chọn ứng viên cuối 3 epoch) → Test 1 lần |
-| **B1 PhoBERT-base** | `vinai/phobert-base` (`ce23bbd9...`) | Fine-tune toàn phần `135.000.579` tham số (`100%`) | Tách từ `underthesea==9.6.0`, `max_length=256`, `lr=2e-5` linear warmup 10%, lô `16`, 5 epoch, **3 seed** (`42, 43, 44`, neo chính seed 42) | Validation (chọn epoch/seed) → Test 1 lần/seed |
+| **B1 PhoBERT-base** | `vinai/phobert-base` (`ce23bbd9...`) | Fine-tune toàn phần `135.000.579` tham số (`100%`) | Tách từ `underthesea==9.6.0`, `max_length=256`, `lr=2e-5` linear warmup 6% (`215 / 3.570` bước), lô `16`, 5 epoch, **3 seed** (`42, 43, 44`, neo chính seed 42) | Validation (chọn epoch/seed) → Test 1 lần/seed |
 | **Ablation A0–A3** | `Qwen2.5-3B-Instruct` (`aa8e7253...`) | QLoRA NF4, Phương án `(ii)` dừng tại `step 714` (Epoch 1) | A0 (`r=8`, 7 mod, tái lập E1), A1 (`r=4`, 7 mod), A2 (`r=16`, 7 mod), A3 (`r=8`, 4 Attn); giữ cùng lịch LR `W=65, T=2.142` và cùng `permutation_sha256` | **Chỉ Validation** (không đụng Test) |
 | **Probe A4** | `Qwen2.5-3B-Instruct` (`aa8e7253...`) | LoRA BF16 **không NF4** (`r=8`, 7 mod) | Tiến trình cô lập, timeout 180s, kiểm chứng 1 micro-batch forward + backward | **Chỉ đo phần cứng** (không huấn luyện/đánh giá) |
 | **Quy mô 1.5B / 0.5B** | `Qwen2.5-1.5B` (`989aa798...`), `0.5B` (`7ae55760...`) | Giữ NGUYÊN 100% giao thức E0 Zero-shot và E1 QLoRA | Tokenizer khớp 100% SHA-256 với 3B; `r=8, α=16`, 7 mod, `lr=1e-4`, `2×8`, 3 epoch, seed 42 | Validation (chọn epoch) → Test 1 lần/mô hình |
@@ -184,7 +191,7 @@ Mọi số liệu trong mục này đều đọc trực tiếp từ các tệp t
 
 ### 6.1. Kết quả tổng hợp trên UIT-VSFC Validation (`N = 1.583`)
 
-| Phương pháp | Macro-F1 (%) | Δ vs Base ZS (điểm) | Accuracy (%) | Weighted-F1 (%) | F1 Tiêu cực (%) | F1 Trung tính (%) | F1 Tích cực (%) | Không hợp lệ | Thông lượng (mẫu/s) |
+| Phương pháp | Macro-F1 (%) | Δ vs Base ZS 3B (điểm) | Accuracy (%) | Weighted-F1 (%) | F1 Tiêu cực (%) | F1 Trung tính (%) | F1 Tích cực (%) | Không hợp lệ | Thông lượng (mẫu/s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Base Zero-shot (3B)** | 70,80 (70,7954) | 0,00 | 82,63 | 82,47 | 82,07 | 44,00 | 86,31 | 0 | 12,84 |
 | **Base Five-shot (3B)** | 70,95 (70,9506) | +0,16 | 83,77 | 85,88 | 84,55 | 36,81 | 91,49 | 0 | 5,79 |
@@ -456,3 +463,7 @@ Mỗi nhóm con số chính trong báo cáo đều truy vết trực tiếp về
 4. **Nguyen, D. Q., & Nguyen, A. T. (2020).** *PhoBERT: Pre-trained language models for Vietnamese.* Findings of the Association for Computational Linguistics: EMNLP 2020, pp. 1037–1042.
 5. **Conneau, A., Khandelwal, K., Goyal, N., Chaudhary, V., Wenzek, G., Guzmán, F., Grave, E., Ott, M., Zettlemoyer, L., & Stoyanov, V. (2020).** *Unsupervised Cross-lingual Representation Learning at Scale (XLM-R).* Proceedings of ACL 2020, pp. 8440–8451.
 6. **Qwen Team / Yang, A., et al. (2024).** *Qwen2.5 Technical Report.* arXiv:2412.15115.
+7. **Nguyen, P. X. V., Hong, T. T. T., Nguyen, K. V., & Nguyen, N. L.-T. (2019).** *Deep Learning versus Traditional Classifiers on Vietnamese Students' Feedback Corpus.* arXiv:1911.07223 (bản mở rộng từ NICS 2018).
+8. **Luu, S. T., Nguyen, K. V., & Nguyen, N. L.-T. (2020).** *Empirical Study of Text Augmentation on Social Media Text in Vietnamese.* Proceedings of the 34th Pacific Asia Conference on Language, Information and Computation (PACLIC 34), ACL Anthology.
+9. **Doan, A. L., & Luu, S. T. (2022).** *Improving Sentiment Analysis By Emotion Lexicon Approach on Vietnamese Texts.* International Conference on Asian Language Processing (IALP 2022), arXiv:2210.02063.
+10. **Nguyen, D. Q., Pham, T., Tran, C., & Nguyen, L. T. (2026).** *BamiBERT: A New BERT-based Language Model for Vietnamese.* arXiv:2607.02259.

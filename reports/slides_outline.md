@@ -184,7 +184,7 @@
 - **Nội dung chính:**
   - **Kết luận 1:** QLoRA NF4 4-bit giúp thích nghi hiệu quả các SLM `Qwen2.5` (`0.5B–3B`) ngay trên GPU `6 GiB`, đạt **`83,52%–84,06%`** Macro-F1 trên UIT-VSFC Test (`+14,74` đến `+58,73` điểm so với Zero-shot, `0` đầu ra lỗi).
   - **Kết luận 2:** Chất lượng E1 QLoRA tương đương thống kê với fine-tune toàn phần **PhoBERT-base** (`84,06%` vs `84,53%`, `p = 0,51`), đồng thời mang lại adapter gọn (`16,8–57,2 MiB`), không tách từ và khả năng đa tác vụ.
-  - **Kết luận 3:** Toàn bộ quy trình đạt tính tái lập cao (325+ kiểm thử tự động, kiểm định SHA-256 dữ liệu/adapter, xác minh tự động mọi con số báo cáo).
+  - **Kết luận 3:** Toàn bộ quy trình đạt tính tái lập cao (328 kiểm thử tự động, kiểm định SHA-256 dữ liệu/adapter, xác minh tự động mọi con số báo cáo).
   - **Hướng phát triển:** Chạy đa seed cho SLM; so sánh **DoRA / IA³ / AdaLoRA** và phân bổ rank theo gradient; xử lý mất cân bằng lớp Trung tính; mở rộng đa tác vụ tiếng Việt (phân loại chủ đề UIT-VSFC `topic`, NER, ViNLI, tóm tắt VietNews).
 - **Hình / Bảng sử dụng:** Lộ trình 4 nhánh mở rộng kế thừa trực tiếp hạ tầng mã nguồn hiện có.
 - **Ghi chú lời nói:** Tóm gọn ba thông điệp đọng lại sau bài trình bày và mời Hội đồng đặt câu hỏi.

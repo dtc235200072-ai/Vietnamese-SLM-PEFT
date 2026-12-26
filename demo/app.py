@@ -108,6 +108,10 @@ def load_real_benchmarks(root: Path = ROOT) -> dict[str, Any]:
         data_dir / "b1_phobert/val_seed_42/metrics.json",
         res_dir / "b1_uit_vsfc_phobert_base/b91bf56f56154a558e8e3923ddff2d37/metrics.json",
     ])
+    b1_val_3seeds, _ = _read_first_json([
+        data_dir / "b1_phobert/train_3seeds_summary.json",
+        res_dir / "b1_uit_vsfc_phobert_base/train_3seeds_summary.json",
+    ])
     a1_val, _ = _read_first_json([
         data_dir / "peft_ablation/a1/metrics.json",
         res_dir / "a1_uit_vsfc_qwen3b_qlora_nf4_r4/e14f1846aef8433ab24a197950498272/metrics.json",
@@ -140,12 +144,23 @@ def load_real_benchmarks(root: Path = ROOT) -> dict[str, Any]:
     z_val_sum = _summarize_metrics(z_val)
     base_val_mf1 = z_val_sum["macro_f1"] if z_val_sum else None
 
+    b1_val_mean = (
+        ((b1_val_3seeds or {}).get("three_seed_validation") or {})
+        .get("macro_f1", {})
+        .get("mean")
+    )
+    b1_val_note = (
+        f"Seed 42 (3-seed: {float(b1_val_mean) * 100.0:.2f}%)"
+        if b1_val_mean is not None
+        else "Seed 42"
+    ).replace(".", ",")
+
     val_rows = [
         r for r in (
             _row_from_metrics("Base Zero-shot", z_val, base_val_mf1, note="Qwen2.5-3B NF4"),
             _row_from_metrics("Base Five-shot", f_val, base_val_mf1, note="Qwen2.5-3B NF4 · 5 ví dụ"),
             _row_from_metrics("E1 QLoRA", e1_val, base_val_mf1, note="Qwen2.5-3B · Epoch 3"),
-            _row_from_metrics("B1 PhoBERT", b1_val_42, base_val_mf1, note="Seed 42 (3-seed: 86,47%)"),
+            _row_from_metrics("B1 PhoBERT", b1_val_42, base_val_mf1, note=b1_val_note),
             _row_from_metrics("A1 (Validation)", a1_val, base_val_mf1, note="r=4, 7 mod · 1 epoch"),
             _row_from_metrics("A2 (Validation)", a2_val, base_val_mf1, note="r=16, 7 mod · 1 epoch"),
             _row_from_metrics("A3 (Validation)", a3_val, base_val_mf1, note="r=8, 4 Attn · 1 epoch"),
@@ -185,11 +200,22 @@ def load_real_benchmarks(root: Path = ROOT) -> dict[str, Any]:
     t_zs_sum = _summarize_metrics(t_zs)
     base_test_mf1 = t_zs_sum["macro_f1"] if t_zs_sum else None
 
+    b1_test_mean = (
+        ((b1_test or {}).get("three_seed_supplementary") or {})
+        .get("macro_f1", {})
+        .get("mean")
+    )
+    b1_test_note = (
+        f"Seed 42 (3-seed: {float(b1_test_mean) * 100.0:.2f}%)"
+        if b1_test_mean is not None
+        else "Seed 42"
+    ).replace(".", ",")
+
     test_rows = [
         r for r in (
             _row_from_metrics("Base Zero-shot", t_zs, base_test_mf1, note="Qwen2.5-3B NF4"),
             _row_from_metrics("E1 QLoRA", t_e1, base_test_mf1, note="Qwen2.5-3B · Best Adapter"),
-            _row_from_metrics("B1 PhoBERT", t_b1, base_test_mf1, note="Seed 42 (3-seed: 83,11%)"),
+            _row_from_metrics("B1 PhoBERT", t_b1, base_test_mf1, note=b1_test_note),
             _row_from_metrics("Qwen 1.5B Base Zero-shot", t_s1_zs, base_test_mf1, note="NF4"),
             _row_from_metrics("Qwen 1.5B QLoRA", t_s1_ql, base_test_mf1, note="r=8, 7 mod · Best"),
             _row_from_metrics("Qwen 0.5B Base Zero-shot", t_s2_zs, base_test_mf1, note="NF4"),
@@ -635,7 +661,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <tr>
             <th>Phương pháp</th>
             <th class="num">Macro-F1 (%)</th>
-            <th class="num">Δ vs Base Zero-shot</th>
+            <th class="num">Δ vs Base ZS 3B</th>
             <th class="num">Accuracy (%)</th>
             <th class="num">Weighted-F1 (%)</th>
             <th class="num">F1 Trung tính (%)</th>
@@ -653,7 +679,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <tr>
             <th>Phương pháp</th>
             <th class="num">Macro-F1 (%)</th>
-            <th class="num">Δ vs Base Zero-shot</th>
+            <th class="num">Δ vs Base ZS 3B</th>
             <th class="num">Accuracy (%)</th>
             <th class="num">Weighted-F1 (%)</th>
             <th class="num">F1 Trung tính (%)</th>
