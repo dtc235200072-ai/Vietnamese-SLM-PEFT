@@ -63,6 +63,7 @@
 \RequirePackage{caption}
 \RequirePackage{subcaption}
 \RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{fancyhdr}
 \RequirePackage{titlesec}
@@ -229,10 +230,10 @@
       \vspace{0.25cm}
       {\color{ictunavy}\rule{5.5cm}{0.9pt}\par}
 
-      \vspace{0.40cm}
-      % Tự động nạp ictu_logo.png nếu có trong reports/latex/; ngược lại vẽ biểu trưng ICTU gọn gàng
+      \vspace{0.36cm}
+      % Tự động nạp logo ICTU chính thức (reports/latex/ictu_logo.png)
       \IfFileExists{ictu_logo.png}{%
-        \includegraphics[height=2.4cm]{ictu_logo.png}\par
+        \includegraphics[height=2.55cm]{ictu_logo.png}\par
       }{%
         \begin{tikzpicture}
           \draw[ictunavy, line width=1.8pt] (0,0) circle (1.22cm);
@@ -243,13 +244,13 @@
         \end{tikzpicture}\par
       }
 
-      \vspace{0.45cm}
-      {\fontsize{19}{24}\selectfont\bfseries\color{ictunavy} BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+      \vspace{0.42cm}
+      {\fontsize{19}{24}\selectfont\bfseries\color{ictunavy} BÁO CÁO HỌC PHẦN\par}
       \vspace{0.18cm}
       {\fontsize{14}{18}\selectfont\bfseries HỌC PHẦN: HỌC MÁY\par}
 
       \vspace{0.38cm}
-      {\fontsize{13}{17}\selectfont\bfseries ĐỀ TÀI:\par}
+      {\fontsize{13}{17}\selectfont\bfseries ĐỀ TÀI\par}
       \vspace{0.20cm}
       \begin{tcolorbox}[
         colback=ictulight,
@@ -264,7 +265,7 @@
         TỐI ƯU THÍCH NGHI CÁC MÔ HÌNH NGÔN NGỮ NHỎ BẰNG KỸ THUẬT TINH CHỈNH THAM SỐ HIỆU QUẢ CHO XỬ LÝ NGÔN NGỮ TIẾNG VIỆT\par}
       \end{tcolorbox}
 
-      \vspace{0.48cm}
+      \vspace{0.46cm}
       \renewcommand{\arraystretch}{1.18}
       {\fontsize{11.5}{15}\selectfont
       \begin{tabular}{@{}p{4.6cm}p{9.8cm}@{}}
@@ -278,7 +279,7 @@
       \end{tabular}}
 
       \vfill
-      {\fontsize{13}{17}\selectfont\bfseries THÁI NGUYÊN -- 2026\par}
+      {\fontsize{13}{17}\selectfont\bfseries THÁI NGUYÊN, NĂM 2026\par}
       \vspace*{0.15cm}
     \end{center}
   \end{titlepage}

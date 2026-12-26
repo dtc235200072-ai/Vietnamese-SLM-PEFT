@@ -7,11 +7,13 @@
 
 ---
 
-**BÁO CÁO ĐỒ ÁN MÔN HỌC**
+![](latex/ictu_logo.png){ width=2.4cm }
+
+**BÁO CÁO HỌC PHẦN**
 
 **HỌC PHẦN: HỌC MÁY**
 
-**ĐỀ TÀI:**
+**ĐỀ TÀI**
 
 **TỐI ƯU THÍCH NGHI CÁC MÔ HÌNH NGÔN NGỮ NHỎ BẰNG KỸ THUẬT TINH CHỈNH THAM SỐ HIỆU QUẢ CHO XỬ LÝ NGÔN NGỮ TIẾNG VIỆT**
 
@@ -25,20 +27,21 @@
 | **Lớp:** | CNTT K22D |
 | **Kho mã nguồn GitHub:** | https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT |
 
-*THÁI NGUYÊN - 2026*
+*THÁI NGUYÊN, NĂM 2026*
 :::
 
 # LỜI CAM ĐOAN
 
-Nhóm chúng tôi xin cam đoan báo cáo đồ án với đề tài **“Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt”** là kết quả nghiên cứu và thực nghiệm nghiêm túc của các thành viên trong Nhóm 9 dưới sự hướng dẫn của TS. Trần Quang Quý.
+Nhóm chúng tôi xin cam đoan báo cáo học phần Học máy với đề tài **“Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt”** là kết quả nghiên cứu và thực nghiệm nghiêm túc của các thành viên trong Nhóm 9 dưới sự hướng dẫn của TS. Trần Quang Quý.
 
 Toàn bộ dữ liệu thực nghiệm, cấu hình huấn luyện, mã băm kiểm chứng (`SHA-256`), kết quả định lượng, phân tích lỗi và biểu đồ trong báo cáo đều được đo đạc thực tế trên hệ thống phần cứng đã nêu, không sao chép hay tạo lập số liệu giả mạo. Mọi tài liệu tham khảo, bộ dữ liệu chuẩn và mô hình nền mã nguồn mở sử dụng trong nghiên cứu đều được trích dẫn đầy đủ, trung thực về nguồn gốc.
 
 *Thái Nguyên, ngày `[...]` tháng `[...]` năm 2026*
 
-**Đại diện nhóm thực hiện**
+**Nhóm sinh viên thực hiện** *(Ký và ghi rõ họ tên)*
 
-*Hà Văn Cảnh (Nhóm trưởng)*
+| Hà Văn Cảnh *(Nhóm trưởng)* | Hoàng Thế Hiếu | Nguyễn Tấn Tài |
+| :---: | :---: | :---: |
 
 # LỜI CẢM ƠN
 
@@ -51,6 +54,10 @@ Cuối cùng, nhóm xin trân trọng cảm ơn cộng đồng nghiên cứu mã
 Do hạn chế về thời gian và tài nguyên tính toán, báo cáo khó tránh khỏi những thiếu sót nhất định. Nhóm rất mong nhận được ý kiến đóng góp quý báu của quý thầy cô trong Hội đồng để tiếp tục hoàn thiện hướng nghiên cứu trong tương lai.
 
 Nhóm chúng em xin trân trọng cảm ơn!
+
+*Thái Nguyên, ngày `[...]` tháng `[...]` năm 2026*
+
+**Nhóm sinh viên thực hiện — NHÓM 9**
 
 # BẢNG PHÂN CÔNG NHIỆM VỤ
 
@@ -92,6 +99,33 @@ Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nh�
 | **SLM** | Small Language Model | Mô hình ngôn ngữ nhỏ (khoảng `0,5–3` tỷ tham số) |
 | **UIT-VSFC** | Vietnamese Students' Feedback Corpus | Bộ dữ liệu chuẩn phân loại cảm xúc phản hồi sinh viên tiếng Việt |
 | **VRAM** | Video Random Access Memory | Bộ nhớ đồ họa chuyên dụng của GPU |
+
+# DANH MỤC THUẬT NGỮ
+
+| Thuật ngữ | Tiếng Anh | Viết tắt | Giải thích trong đồ án |
+| :--- | :--- | :---: | :--- |
+| Mô hình ngôn ngữ nhỏ | Small Language Model | SLM | Mô hình Transformer decoder-only cỡ `0,5–3` tỷ tham số (họ `Qwen2.5-Instruct`) có thể tinh chỉnh cục bộ trên GPU phổ thông. |
+| Tinh chỉnh tham số hiệu quả | Parameter-Efficient Fine-Tuning | PEFT | Họ kỹ thuật đóng băng phần lớn trọng số nền và chỉ cập nhật một tập nhỏ tham số thích nghi (`< 1%`). |
+| Thích nghi hạng thấp | Low-Rank Adaptation | LoRA | Biểu diễn cập nhật trọng số bằng tích hai ma trận hạng thấp `ΔW = (α/r)BA` gắn lên 7 lớp chiếu Attention và MLP. |
+| Lượng tử hóa 4-bit chuẩn | 4-bit NormalFloat | NF4 | Kiểu lượng tử hóa 4-bit phân bố theo phân vị chuẩn tắc `N(0, 1)`, nén trọng số nền 3B xuống `≈ 1,95 GiB` VRAM. |
+| Lượng tử hóa kép | Double Quantization | — | Lượng tử hóa lần hai các hằng số tỷ lệ `FP32` sang 8-bit theo khối 256, tiết kiệm thêm `≈ 0,37` bit/tham số. |
+| Tính toán hỗn hợp | Mixed-Precision Compute | BF16/FP32 | Giải lượng tử động nền sang `BF16` khi lan truyền, giữ nhánh adapter và trạng thái AdamW ở `FP32`. |
+| Mất mát phần trả lời | Completion-only Loss | — | Chỉ tính Cross-Entropy trên 4 token nhãn đích + `<|im_end|>`, che tiền tố prompt và PAD bằng `-100`. |
+| Đệm động theo lô | Dynamic Padding | — | Đệm chuỗi tới độ dài lớn nhất của từng micro-batch thay vì đệm cố định 256 (giảm `66,27%` PAD lãng phí). |
+| Tích lũy gradient chuẩn hóa token | Token-Normalized Grad. Accum. | — | Nhân ngược mất mát từng micro-batch với tỷ trọng `T_m / T_win` cho lô hiệu dụng `2 × 8 = 16`. |
+| Lưu điểm kiểm tra kích hoạt | Gradient Checkpointing | — | Tính lại kích hoạt trung gian khi backward thay vì giữ toàn bộ trên VRAM để không vượt 6 GiB. |
+| Nhúng vị trí quay | Rotary Position Embedding | RoPE | Phép quay vector truy vấn/khóa theo góc vị trí token để điểm chú ý phụ thuộc khoảng cách tương đối. |
+| Chú ý truy vấn nhóm | Grouped-Query Attention | GQA | Chia sẻ chung các đầu KV giữa nhiều đầu Q nhằm giảm mạnh bộ nhớ KV-cache. |
+| Chuẩn hóa RMS | Root Mean Square Norm | RMSNorm | Chuẩn hóa vector ẩn theo căn bậc hai trung bình bình phương mà không cần tính kỳ vọng. |
+| Học không mẫu / ít mẫu | Zero-shot / Five-shot Prompting | E0 | Suy luận trực tiếp bằng prompt tiếng Việt không cập nhật trọng số (0 ví dụ hoặc 5 ví dụ phân tầng). |
+| Khớp nhãn toàn chuỗi | Exact-Match Label Parser | — | Chuẩn hóa `NFC → strip → casefold` và yêu cầu đầu ra khớp toàn chuỗi đúng 1 trong 3 tên nhãn hợp lệ. |
+| Trung bình F1 theo lớp | Macro-averaged F1 | Macro-F1 | Trung bình cộng không trọng số của F1 ba lớp; chỉ số đánh giá chính bảo vệ lớp thiểu số Trung tính. |
+| Bootstrap ghép cặp | Paired Bootstrap Resampling | — | Lấy mẫu lại 10.000 lần (PCG64 seed 42) trên cùng chỉ số mẫu để tính CI 95% hiệu `Δ` Macro-F1. |
+| Kiểm định McNemar hai phía | Exact Two-sided McNemar Test | — | Kiểm định nhị thức chính xác trên hai ô bất đồng đúng/sai giữa hai mô hình trên cùng tập mẫu. |
+| Chống rò rỉ dữ liệu | Anti-Leakage Protocol | — | Cách ly tuyệt đối tập Test (`N = 3.166`), chỉ mở duy nhất 1 lần cuối cho mỗi mô hình đã khóa. |
+| Mã băm nghiên cứu | Research Hash | SHA-256 | Mã băm 64 ký tự khóa siêu tham số, phiên bản dữ liệu v1 và revision mô hình trước khi chạy GPU. |
+| Tràn bộ nhớ hệ thống | CUDA Sysmem Fallback | — | Trình điều khiển Windows đẩy phần VRAM vượt trần 6.141 MiB sang RAM chung, ghi nhận ở phép thử A4. |
+| Bật/tắt nóng adapter | Runtime Adapter Switching | — | Dùng `model.disable_adapter()` trong `peft` để so sánh Base Zero-shot và E1 QLoRA trên cùng 1 nền NF4. |
 
 # CHƯƠNG 1. MỞ ĐẦU
 
@@ -603,6 +637,22 @@ Toàn bộ biến thể A0–A3 đều vượt kiểm định `permutation_sha25
 
 Đồ án đã trả lời trọn vẹn cả 10 câu hỏi nghiên cứu **RQ1–RQ10** bằng số liệu thực đo ngoại tuyến trên GPU phổ thông 6 GiB (`330/330` ca kiểm thử CPU đạt, `102/102` chỉ số khớp tự động): QLoRA NF4 4-bit nâng Macro-F1 trên Test lên **`84,06%`** (`3B`), **`83,52%`** (`1.5B`) và **`83,66%`** (`0.5B`) với `< 1%` tham số trainable và `0` đầu ra sai định dạng, tương đương thống kê với fine-tune toàn phần **B1 PhoBERT-base** (`84,53%`, `p = 0,51`).
 
+**Bảng 5.1.** *Tổng hợp đối chiếu trực tiếp 10 câu hỏi nghiên cứu (`RQ1–RQ10`) và tiêu chuẩn nghiệm thu với kết quả thực đo.*
+
+| Mã | Câu hỏi / Tiêu chí | Kết quả thực đo và bằng chứng định lượng | Đáp ứng |
+| :---: | --- | --- | :---: |
+| RQ1 | Hiệu quả thích nghi E1 vs Zero-shot | Macro-F1 Test tăng `69,32% → 84,06%` (`+14,74` điểm, CI 95% `[+12,14; +17,35]`, `p = 1,56e-79`, `0` lỗi định dạng). | **Đạt 100%** |
+| RQ2 | Cải thiện lớp thiểu số Trung tính | F1 Trung tính tăng `+21,67` điểm trên Val (`44,00% → 65,67%`) và `+20,49` điểm trên Test (`40,12% → 60,61%`). | **Đạt 100%** |
+| RQ3 | So sánh với Five-shot | E1 vượt Five-shot `+15,31` điểm Macro-F1 Val (`86,26%` vs `70,95%`), F1 Trung tính `+28,86` điểm, nhanh hơn `+40,8%`. | **Đạt 100%** |
+| RQ4 | Hiệu quả tham số & lưu trữ | Cập nhật `14.966.784 / 3.100.905.472` tham số (`0,4827%`); Best Adapter FP32 chỉ `57,16 MiB` (ZIP `52,94 MiB`). | **Đạt 100%** |
+| RQ5 | Chi phí tài nguyên 6 GiB | 3 epoch tốn `165,28` phút trên RTX 4050 Laptop; đỉnh VRAM huấn luyện `4.403,7` MiB alloc / `5.176,0` MiB reserved. | **Đạt 100%** |
+| RQ6 | Ổn định huấn luyện 6 GiB | Lô `2 × 8`, `max_length = 256` (đệm động), Completion-only Loss chạy trọn 2.142 bước `0` OOM, `0` NaN. | **Đạt 100%** |
+| RQ7 | Diễn biến qua 3 epoch | Macro-F1 Val tăng đều `84,31% → 85,87% → 86,26%`, chọn Best Adapter tự động theo 5 tiêu chí ưu tiên. | **Đạt 100%** |
+| RQ8 | Đối chiếu B1 PhoBERT-base | Ngang nhau thống kê trên Test: E1 `84,06%` vs B1 `84,53%` (`Δ = −0,48`, CI 95% `[−2,35; +1,39]`, `p = 0,51`). | **Đạt 100%** |
+| RQ9 | Nghiên cứu cắt bỏ A0–A4 | A0 tái lập 100% (`ε_repro = 0`); A1–A3 làm rõ biên đánh đổi VRAM/adapter/F1; A4 chứng minh BF16 bị `SYSMEM_FALLBACK`. | **Đạt 100%** |
+| RQ10 | Quy mô SLM 0.5B / 1.5B / 3B | QLoRA nâng cả 3 quy mô lên `83,52%–84,06%` Test (`0.5B` tăng `+58,73` điểm, adapter `16,82 MiB`, `14,94` mẫu/s). | **Đạt 100%** |
+| TC1–6 | Nghiệm thu kỹ thuật | 0 rò rỉ dữ liệu, Test mở đúng 1 lần, `330/330` ca `unittest` CPU, `102/102` chỉ số khớp, Demo GPU & Clean Clone đạt. | **Đạt 6/6** |
+
 ## 5.2. Giới hạn trung thực và hướng phát triển
 
 **7 giới hạn trung thực:** (1) 1 seed (`42`) cho các thực nghiệm SLM; (2) mới kiểm chứng trên 1 bộ dữ liệu phân loại câu ngắn `UIT-VSFC`; (3) 1 cấu hình phần cứng Windows + RTX 4050 6 GiB; (4) nghiên cứu cắt bỏ A0–A3 chạy lát cắt 1 epoch (`714` bước); (5) lớp Trung tính Validation chỉ có `73` mẫu khiến khoảng tin cậy rộng; (6) chênh lệch ngân sách epoch/seed giữa B1 (5 ep × 3 seed) và E1 (3 ep × 1 seed); và (7) gán mã định tính bước 18 chưa đo độ đồng thuận đa người đánh giá.
@@ -626,6 +676,7 @@ Toàn bộ biến thể A0–A3 đều vượt kiểm định `permutation_sha25
 13. **[13] Nguyen, D. Q., Pham, T., Tran, C., & Nguyen, L. T. (2026).** *BamiBERT: A New BERT-based Language Model for Vietnamese.* arXiv:2607.02259.
 14. **[14] McNemar, Q. (1947).** *Note on the sampling error of the difference between correlated proportions or percentages.* Psychometrika, 12(2), pp. 153–157.
 15. **[15] Efron, B., & Tibshirani, R. J. (1993).** *An Introduction to the Bootstrap.* Chapman & Hall/CRC.
+16. **[16] Nhóm 9 — Hà Văn Cảnh, Hoàng Thế Hiếu, & Nguyễn Tấn Tài (2026).** *Vietnamese-SLM-PEFT: Mã nguồn thực nghiệm, cấu hình khóa, dữ liệu tổng hợp và Best Adapter E1 (Release v1.0, commit `b94e75b`).* GitHub: https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT
 
 # PHỤ LỤC
 
@@ -658,8 +709,19 @@ Toàn bộ biến thể A0–A3 đều vượt kiểm định `permutation_sha25
 
 ## Phụ lục C. Kho mã nguồn, phân phối Best Adapter và hướng dẫn tái lập
 
-- **GitHub:** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT
+- **GitHub:** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT (mốc đối chiếu: commit `b94e75b`)
 - **Release Best Adapter E1 (`v1.0`):** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/tag/v1.0 (`52,94 MiB`, `archive_sha256 = 5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273`, đối chiếu tại [`reports/data/adapter_checksums.json`](data/adapter_checksums.json)).
+
+**Bảng C.1.** *Bảng thao tác kiểm tra vận hành ứng dụng Web Demo và dấu hiệu xác nhận.*
+
+| Hạng mục kiểm tra | Thao tác thực hiện | Dấu hiệu cần quan sát |
+| --- | --- | --- |
+| 1. Khởi chạy trên GPU RTX 4050 | Chạy `demo/app.py --port 7860` (đã giải nén Best Adapter vào `adapters/`). | Thẻ trạng thái góc phải hiện màu xanh: *NVIDIA GeForce RTX 4050 Laptop GPU · Đã nạp Best Adapter E1*. |
+| 2. Tab 1 — Câu mẫu Validation | Chọn các nút *Mẫu 1..9* (`demo/examples.json`) và nhấn *Phân loại ngay*. | Hiện nhãn thật + lịch sử bước 18; hai thẻ Base và E1 hiện nhãn, 3 thanh xác suất tổng 100% và độ trễ (ms). |
+| 3. Tab 1 — Bật/tắt `disable_adapter()` | Nhập câu tiếng Việt tự do chứa phủ định hoặc góp ý lịch sự. | Cùng 1 nền NF4 duy nhất nhưng hai thẻ trả về xác suất độc lập, phản ánh tác động thực của adapter E1. |
+| 4. Tab 2 — Phân loại lô & CSV | Chuyển sang Tab 2, nhấn *Phân loại toàn bộ lô* rồi nhấn *Tải kết quả CSV*. | Hiện phân bố 3 nhãn, bảng so sánh kèm độ trễ từng câu và tải tệp CSV UTF-8 BOM mở chuẩn trên Excel. |
+| 5. Tab 3 — Tái lập Clean Clone | Chạy `demo/app.py --mock` trên bản clone sạch không có thư mục `results/`. | Tải đủ hộp thông số E1, 11 hàng Validation, 7 hàng Test (`reports/data/`) và 4 biểu đồ 300 DPI. |
+| 6. Cổng kiểm thử & số liệu | Chạy `unittest discover -s tests` và `scripts/verify_report_numbers.py`. | Đạt 330/330 ca kiểm thử CPU (0 lỗi) và 102/102 chỉ số báo cáo khớp tuyệt đối (0 sai lệch). |
 
 ## Phụ lục D. Bảng truy nguồn số liệu báo cáo
 
