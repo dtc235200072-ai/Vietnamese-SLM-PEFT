@@ -25,7 +25,6 @@
 | | 2. Hoàng Thế Hiếu |
 | | 3. Nguyễn Tấn Tài |
 | **Lớp:** | CNTT K22D |
-| **Kho mã nguồn GitHub:** | https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT |
 
 *THÁI NGUYÊN, NĂM 2026*
 :::
@@ -40,7 +39,7 @@ Toàn bộ dữ liệu thực nghiệm, cấu hình huấn luyện, mã băm ki�
 
 **Nhóm sinh viên thực hiện** *(Ký và ghi rõ họ tên)*
 
-| Hà Văn Cảnh *(Nhóm trưởng)* | Hoàng Thế Hiếu | Nguyễn Tấn Tài |
+| Hà Văn Cảnh | Hoàng Thế Hiếu | Nguyễn Tấn Tài |
 | :---: | :---: | :---: |
 
 # LỜI CẢM ƠN
