@@ -21,7 +21,7 @@
 
 ## 1. Tóm tắt
 
-Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nhỏ (SLM) họ `Qwen2.5-Instruct` cho bài toán phân loại cảm xúc tiếng Việt trên bộ dữ liệu UIT-VSFC (16.175 phản hồi sinh viên, ba lớp mất cân bằng mạnh `12,32×`) trong điều kiện phần cứng hạn chế 6 GiB VRAM (RTX 4050 Laptop). Sử dụng QLoRA (lượng tử hóa NF4 4-bit kép, tính toán BF16, LoRA `r=8`, `α=16`, 7 lớp chiếu, Completion-only Loss) chỉ cập nhật `14.966.784` tham số (`0,4827%` tổng 3,10 tỷ tham số), mô hình **E1 QLoRA (3B)** nâng Macro-F1 trên Validation (`N = 1.583`) từ `70,80%` (Zero-shot) và `70,95%` (Five-shot) lên **`86,26%`** (Accuracy `95,26%`, F1 Trung tính `65,67%`). Khi đánh giá duy nhất một lần trên tập Test độc lập (`N = 3.166`), E1 đạt Macro-F1 **`84,06%`** (`+14,74` điểm so với Base Zero-shot `69,32%`, CI 95% `[+12,14; +17,35]`, McNemar `p = 1,56e-79`, `0` đầu ra sai định dạng) và tương đương về mặt thống kê với baseline encoder fine-tune toàn phần **B1 PhoBERT-base** (`84,53%`, `Δ = −0,48` điểm, CI 95% `[−2,35; +1,39]`, `p = 0,51`). Nghiên cứu cắt bỏ A0–A4 chứng minh NF4 là điều kiện phần cứng bắt buộc trên GPU 6 GiB, còn khảo sát quy mô `0.5B / 1.5B / 3B` cho thấy QLoRA đưa cả ba quy mô lên vùng `83,52%–84,06%` Macro-F1 trên Test với dung lượng adapter chỉ `16,82–57,16 MiB`.
+Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nhỏ (SLM) họ `Qwen2.5-Instruct` cho xử lý ngôn ngữ tiếng Việt trên bộ dữ liệu UIT-VSFC (16.175 phản hồi, gồm Cảm xúc 3 lớp `12,32×` và Chủ đề 4 lớp `16,43×`) trên GPU phổ thông 6 GiB VRAM. Sử dụng QLoRA (NF4 4-bit kép, BF16, LoRA `r=8`, `α=16`, 7 lớp chiếu, Completion-only Loss) chỉ cập nhật `14.966.784` tham số (`0,4827%`) mỗi tác vụ: ở **Cảm xúc (E1)**, mô hình nâng Macro-F1 Validation từ `70,80%` (Zero-shot) và `70,95%` (Five-shot) lên **`86,26%`**, đạt **`84,06%`** trên Test (`+14,74` điểm vs `69,32%`, `p = 1,56e-79`, `0` lỗi) và tương đương thống kê với fine-tune toàn phần **B1 PhoBERT-base** (`84,53%`, `p = 0,51`); ở **Chủ đề 4 lớp (E2)**, QLoRA nâng Macro-F1 Test từ `64,20%` lên **`79,88%`** (`+15,69` điểm, `p = 7,39e-44`, Accuracy `89,20%`), chỉ tốn **`114,32 MiB`** cho 2 adapter chia sẻ 1 nền NF4. Nghiên cứu cắt bỏ A0–A4 chứng minh NF4 là điều kiện bắt buộc trên 6 GiB, còn khảo sát quy mô `0.5B / 1.5B / 3B` đưa cả ba lên vùng `83,52%–84,06%` Test với adapter chỉ `16,82–57,16 MiB`.
 
 ---
 
@@ -311,7 +311,23 @@ So sánh tổng thể chi phí giữa ba hướng tiếp cận chính trên cùn
 | Dung lượng sản phẩm cần phân phối | 516,95 MiB (full) | **16,82 MiB** (adapter) | 35,27 MiB (adapter) | 57,16 MiB (adapter) |
 | Tách từ tiếng Việt ngoài | Bắt buộc (`underthesea`) | Không | Không | Không |
 
-Ứng dụng Demo [`demo/app.py`](../demo/app.py) đã được kiểm thử thực tế trên RTX 4050 nạp đồng thời nền NF4 và `best_adapter` E1 (3B), cho phép bật/tắt adapter tức thời để so sánh **Base Zero-shot vs E1 QLoRA** (tính độ tin cậy 3 lớp bằng `softmax` trên tổng log-likelihood chuỗi token nhãn đầy đủ, hiển thị thời gian suy luận theo câu, phân loại lô + xuất CSV và bảng kết quả đọc trực tiếp từ [`reports/data/`](data/)):
+### 6.7. Thực nghiệm E2 — Phân loại Chủ đề 4 lớp và lợi thế đa tác vụ PEFT
+
+Song song với bài toán Cảm xúc 3 lớp (E1), tác vụ **E2 Chủ đề 4 lớp** (`0 = Giảng viên`, `1 = Chương trình đào tạo`, `2 = Cơ sở vật chất`, `3 = Khác`; Train `8.164 / 2.201 / 497 / 562`, `IR = 16,43×`) sử dụng cùng nền `Qwen2.5-3B-Instruct` NF4 và cấu hình QLoRA (`r=8, α=16`, 7 module, `14.966.784` tham số = `0,4827%`, 3 epoch = `2.142` bước, `188,63` phút, adapter `57,16 MiB`, chi tiết tại [`23_e2_topic_results.md`](23_e2_topic_results.md)):
+
+| Tập & Phương pháp (Chủ đề 4 lớp) | Macro-F1 (%) | Accuracy (%) | Weighted-F1 (%) | Min-Class F1 (%) | Invalid | Mẫu/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validation · Base Zero-shot Chủ đề (`N = 1.583`) | 64,52 (64,5224) | 80,48 | 78,30 | 42,32 | 9 | 10,75 |
+| **Validation · E2 Chủ đề QLoRA (Epoch 3)** | **80,08** (80,0839) | **89,20** | **89,00** | **56,83** | **0** | 6,13 |
+| Test · Base Zero-shot Chủ đề (`N = 3.166`) | 64,20 (64,1995) | 80,07 | 78,02 | 42,70 | 23 | 11,09 |
+| **Test · E2 Chủ đề QLoRA (Best Adapter)** | **79,88** (79,8846) | **89,20** | **89,06** | **55,88** | **0** | 5,73 |
+
+- **Kiểm định ghép cặp:** Validation tăng **`+15,56` điểm Macro-F1** (`+15,5615`, CI 95% `[+12,12; +19,23]`, `p = 2,47e-21`); Test tăng **`+15,69` điểm** (`+15,6851`, CI 95% `[+13,15; +18,31]`, cải thiện `376`, suy giảm `87`, `p = 7,39e-44`, `0` lỗi).
+- **Lợi thế đa tác vụ:** Hai adapter E1 + E2 chỉ tốn **`114,32 MiB`** trên cùng 1 nền NF4 (`≈ 1,95 GiB`), nhỏ hơn `≈ 9×` so với `2 × PhoBERT-base` (`1.033,90 MiB`).
+
+![Kết quả và ma trận nhầm lẫn E2 Chủ đề 4 lớp trên UIT-VSFC Test](../figures/41_e2_topic_metrics_and_cm.png)
+
+Ứng dụng Demo [`demo/app.py`](../demo/app.py) đã được kiểm thử thực tế trên RTX 4050 nạp đồng thời 1 nền NF4 và **2 adapter E1 (Cảm xúc) + E2 (Chủ đề)**, chuyển nóng bằng `disable_adapter()` và `set_adapter("default" / "topic")` để phân tích đồng thời cả hai tác vụ (độ tin cậy softmax log-likelihood, độ trễ theo câu, phân loại lô + xuất CSV và bảng kết quả đọc trực tiếp từ [`reports/data/`](data/)):
 
 ![Demo Tab 1: So sánh phản hồi đơn trên GPU RTX 4050](../figures/demo_tab1.png)
 
@@ -369,7 +385,7 @@ Khảo sát bước 20 cho thấy một phát hiện giàu ý nghĩa cho chủ �
 ## 8. Giới hạn trung thực
 
 1. **Một seed duy nhất (`42`) cho toàn bộ thực nghiệm SLM:** E0, E1 (3B), A0–A3 và hai quy mô 1.5B/0.5B đều chỉ chạy 1 seed do ngân sách thời gian GPU (`~2–2,75` giờ/lần huấn luyện 3 epoch trên RTX 4050 Laptop). Bootstrap ghép cặp chỉ đo bất định lấy mẫu dữ liệu đánh giá, **không đo phương sai theo seed huấn luyện**.
-2. **Một tác vụ và một bộ dữ liệu:** Toàn bộ kết quả mới kiểm chứng trên bài toán phân loại cảm xúc câu ngắn `UIT-VSFC`; các kết luận về khoảng cách giữa `0.5B / 1.5B / 3B` hoặc giữa `QLoRA` và `PhoBERT` không được khái quát hóa tự động sang suy luận NLI, tóm tắt hay hỏi–đáp mở.
+2. **Một kho dữ liệu câu ngắn:** Toàn bộ kết quả kiểm chứng trên hai tác vụ phân loại (Cảm xúc 3 lớp và Chủ đề 4 lớp) của kho `UIT-VSFC`; các kết luận không được khái quát hóa tự động sang suy luận NLI, tóm tắt hay hỏi–đáp mở.
 3. **Một cấu hình phần cứng và hệ điều hành:** Mọi phép đo thời gian, VRAM và tính tái lập được xác minh trên Windows 64-bit với `RTX 4050 Laptop 6 GiB`, chưa kiểm chứng trên Linux hay dòng GPU trung tâm dữ liệu.
 4. **Nghiên cứu cắt bỏ chỉ chạy 1 epoch (`714` bước):** Cắt dừng theo Phương án `(ii)` trước khi lịch cosine giảm về `0` chưa phản ánh đầy đủ khả năng hội tụ hay quá khớp ở epoch 2–3 của A1–A3.
 5. **Quy mô lớp Trung tính nhỏ trên Validation (`73` mẫu):** Mỗi thay đổi đúng/sai của 1 mẫu Trung tính làm biến động đáng kể F1 lớp 1 và nới rộng khoảng tin cậy bootstrap của Macro-F1.
@@ -391,7 +407,7 @@ Khảo sát bước 20 cho thấy một phát hiện giàu ý nghĩa cho chủ �
 1. **Đánh giá đa seed (`3–5` seed) cho SLM** khi có tài nguyên GPU lớn hơn để đo phương sai huấn luyện thực tế cho cả E1, ablation và quy mô.
 2. **Mở rộng phương pháp PEFT:** So sánh cùng ngân sách tham số với **DoRA** (Weight-Decomposed Low-Rank Adaptation), **IA³**, **AdaLoRA** và phân bổ rank thích ứng theo độ nhạy gradient từng lớp.
 3. **Cải thiện lớp thiểu số Trung tính:** Thử nghiệm hàm mất mát có trọng số theo lớp / Focal Loss trên Completion-only Loss và rà soát chất lượng gán nhãn vùng biên.
-4. **Mở rộng sang nhiều tác vụ tiếng Việt (đa tác vụ trên cùng nền NF4):** Phân loại chủ đề `topic` của UIT-VSFC (4 lớp), nhận diện thực thể có tên (NER), suy luận ngôn ngữ tự nhiên tiếng Việt (ViNLI) và tóm tắt văn bản (VietNews), tận dụng ưu thế hoán đổi nhiều adapter nhẹ trên cùng một mô hình nền SLM.
+4. **Mở rộng sang các tác vụ sinh và lập luận tiếng Việt trên cùng nền NF4:** Nhận diện thực thể có tên (NER), suy luận ngôn ngữ tự nhiên tiếng Việt (ViNLI) và tóm tắt văn bản (VietNews), tận dụng ưu thế hoán đổi nhiều adapter nhẹ trên cùng một mô hình nền SLM.
 
 ---
 
@@ -404,6 +420,7 @@ Khảo sát bước 20 cho thấy một phát hiện giàu ý nghĩa cho chủ �
 | **E0 Zero-shot** | [`e0_uit_vsfc_qwen3b_zero_shot_nf4.json`](../configs/experiments/e0_uit_vsfc_qwen3b_zero_shot_nf4.json) | `Qwen/Qwen2.5-3B-Instruct` (`aa8e7253...`) | `a84d8f08b43187703b674e5fbf8d9baa5c72df143fb92f1e5d06629264081d7e` |
 | **E0 Five-shot** | [`e0_uit_vsfc_qwen3b_few_shot_5_nf4.json`](../configs/experiments/e0_uit_vsfc_qwen3b_few_shot_5_nf4.json) | `Qwen/Qwen2.5-3B-Instruct` (`aa8e7253...`) | `90487333b4f5dd65e7556ed618020f0cb48db9944f3862d128f84dd43cf6db10` |
 | **E1 QLoRA (3B) & A0** | [`e1_uit_vsfc_qwen3b_qlora_nf4.json`](../configs/experiments/e1_uit_vsfc_qwen3b_qlora_nf4.json) | `Qwen/Qwen2.5-3B-Instruct` (`aa8e7253...`) | `47e880d682b81b75986bc427db21110c99cfa0b023154be844ccdd19f201812d` |
+| **E2 Chủ đề (3B)** | [`e2_uit_vsfc_topic_qwen3b_qlora_nf4.json`](../configs/experiments/e2_uit_vsfc_topic_qwen3b_qlora_nf4.json) | `Qwen/Qwen2.5-3B-Instruct` (`aa8e7253...`) | `d7d842a3cfba0c30197ea1aa2f487a977c9112fa2fb3869f0acf8eadd3add441` |
 | **B1 PhoBERT-base** | [`b1_uit_vsfc_phobert_base.json`](../configs/experiments/b1_uit_vsfc_phobert_base.json) | `vinai/phobert-base` (`ce23bbd9...`) | `8344bb5df8d72fb643afc69ea5d18fd24b66f2692d32438a0b671adebd6ec411` |
 | **A1 (`r=4`, 7 mod)** | [`a1_uit_vsfc_qwen3b_qlora_nf4_r4.json`](../configs/experiments/a1_uit_vsfc_qwen3b_qlora_nf4_r4.json) | `Qwen/Qwen2.5-3B-Instruct` (`aa8e7253...`) | `e1d3115ad67b13eec4a47e0a9c57e888bed4ceb4010a264db1418809131a3580` |
 | **A2 (`r=16`, 7 mod)** | [`a2_uit_vsfc_qwen3b_qlora_nf4_r16.json`](../configs/experiments/a2_uit_vsfc_qwen3b_qlora_nf4_r16.json) | `Qwen/Qwen2.5-3B-Instruct` (`aa8e7253...`) | `4d2600e2c37282de4cd3ce9084511dd817ec980a223d6eb4975a6b3bdc592e14` |
@@ -454,6 +471,7 @@ Mỗi nhóm con số chính trong báo cáo đều truy vết trực tiếp về
 | Phân tích lỗi bước 18 (chuyển dịch, cặp lỗi, topic, token, 46 lỗi TT) | [`data/error_analysis/error_analysis_summary.json`](data/error_analysis/error_analysis_summary.json), [`data/error_analysis/val_e1_neutral_errors_cause_summary.csv`](data/error_analysis/val_e1_neutral_errors_cause_summary.csv) |
 | Nghiên cứu cắt bỏ A0–A3 & probe phần cứng A4 (bước 19) | [`data/peft_ablation/ablation_summary.json`](data/peft_ablation/ablation_summary.json), [`data/peft_ablation/a4_bf16_feasibility.json`](data/peft_ablation/a4_bf16_feasibility.json) |
 | Khảo sát quy mô 0.5B / 1.5B / 3B Validation, Test & chi phí (bước 20) | [`data/model_scale/model_scale_summary.json`](data/model_scale/model_scale_summary.json), [`data/model_scale/1_5b/official_test/test_summary.json`](data/model_scale/1_5b/official_test/test_summary.json), [`data/model_scale/0_5b/official_test/test_summary.json`](data/model_scale/0_5b/official_test/test_summary.json) |
+| Thực nghiệm E2 Phân loại Chủ đề 4 lớp (Val, Test & adapter) | [`data/e2_topic/e2_topic_summary.json`](data/e2_topic/e2_topic_summary.json), [`data/e2_topic/official_test/test_summary.json`](data/e2_topic/official_test/test_summary.json), [`data/e2_topic_adapter_checksums.json`](data/e2_topic_adapter_checksums.json) |
 
 ### 10.5. Tài liệu tham khảo
 

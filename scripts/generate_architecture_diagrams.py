@@ -178,7 +178,7 @@ def generate_pipeline_diagram(output_path: Path) -> None:
     # Chừa hành lang bên phải [0.945..0.995] riêng cho đường mở khóa Tập Test
     stages = [
         (0.02, 0.745, 0.92, 0.175, "#EFF6FF", "#93C5FD", "#1E3A8A", "GIAI ĐOẠN 1 · DỮ LIỆU GỐC & TIỀN XỬ LÝ V1 (KHÓA SHA-256)"),
-        (0.02, 0.505, 0.92, 0.195, "#F0FDF4", "#86EFAC", "#166534", "GIAI ĐOẠN 2 · ĐỊNH DẠNG HỘI THOẠI, COMPLETION-ONLY LOSS & 5 TRỤC THỰC NGHIỆM GPU"),
+        (0.02, 0.505, 0.92, 0.195, "#F0FDF4", "#86EFAC", "#166534", "GIAI ĐOẠN 2 · ĐỊNH DẠNG HỘI THOẠI, COMPLETION-ONLY LOSS & CÁC TRỤC THỰC NGHIỆM GPU"),
         (0.02, 0.250, 0.92, 0.210, "#FFFBEB", "#FCD34D", "#92400E", "GIAI ĐOẠN 3 · LỰA CHỌN TRÊN VALIDATION, PHÂN TÍCH LỖI & ĐÁNH GIÁ TEST MỘT LẦN DUY NHẤT"),
         (0.02, 0.025, 0.92, 0.180, "#F8FAFC", "#CBD5E1", "#334155", "GIAI ĐOẠN 4 · KIỂM CHỨNG TỰ ĐỘNG, ĐÓNG GÓI PHÂN PHỐI & ỨNG DỤNG DEMO GPU"),
     ]
@@ -200,7 +200,7 @@ def generate_pipeline_diagram(output_path: Path) -> None:
     _box(
         ax, 0.036, 0.760, 0.228, 0.124,
         "UIT-VSFC Gốc (data/raw/)",
-        "16.175 câu phản hồi sinh viên\nTrain: 11.426 · Val: 1.583 · Test: 3.166\n3 lớp mất cân bằng (IR = 12,32×)",
+        "16.175 câu phản hồi sinh viên\nTrain: 11.426 · Val: 1.583 · Test: 3.166\n3 lớp Cảm xúc · 4 lớp Chủ đề",
         fc="#FFFFFF", ec="#2563EB", title_size=8.8, body_size=7.5,
     )
     _box(
@@ -229,12 +229,12 @@ def generate_pipeline_diagram(output_path: Path) -> None:
     _box(
         ax, 0.036, 0.522, 0.214, 0.138,
         "Khung hội thoại & Khóa Hash",
-        "• Prompt tiếng Việt + Chat Template\n• max_length = 256 (bao phủ 100%)\n• Completion-only Loss (4 tok/mẫu)\n• Khóa research_hash trước GPU",
+        "• Prompt tiếng Việt + Chat Template\n• max_length = 256 (bao phủ 100%)\n• Completion-only Loss (nhãn + EOS)\n• Khóa research_hash trước GPU",
         fc="#FFFFFF", ec="#16A34A", title_size=8.4, body_size=7.1, title_y_ratio=0.79, body_y_ratio=0.35,
     )
     axes_specs = [
         (0.272, "E0 Baseline (3B)", "Zero-shot (256 tok)\nFive-shot (576 tok)\nNF4 4-bit · không train", "#FFFFFF", "#15803D"),
-        (0.404, "E1 QLoRA (3B)", "r=8, α=16, 7 module\n14,97M (0,48%) · 3 ep\nLô 2×8 · 165,3 phút", "#DCFCE7", "#15803D"),
+        (0.404, "E1 & E2 QLoRA (3B)", "Cảm xúc (3 lớp) + Chủ đề\nr=8, α=16 · 0,48%/tác vụ\n2×57,16 MiB · 3 epoch", "#DCFCE7", "#15803D"),
         (0.536, "B1 PhoBERT", "135M full fine-tune\nunderthesea · 5 ep\n3 seed (42, 43, 44)", "#FFFFFF", "#0F766E"),
         (0.668, "Ablation A0–A4", "A0 tái lập · A1 r=4\nA2 r=16 · A3 4 Attn\nA4 probe BF16 (Val)", "#FFFFFF", "#B45309"),
         (0.800, "Scale 0.5B–3B", "Cùng tokenizer SHA\n0.5B (4,40M LoRA)\n1.5B (9,23M LoRA)", "#FFFFFF", "#7C3AED"),
@@ -271,7 +271,7 @@ def generate_pipeline_diagram(output_path: Path) -> None:
     _box(
         ax, 0.594, 0.268, 0.332, 0.152,
         "Đánh giá Test 1 lần duy nhất (N = 3.166) & Kiểm định",
-        "• Chạy 1 lần cho từng mô hình đã khóa (E0/E1 3B, B1, 1.5B, 0.5B)\n• Kết quả chính: E1 3B = 84,06% (+14,74 điểm vs ZS)\n  B1 PhoBERT (s42) = 84,53% (E1−B1 = −0,48, p = 0,51)\n• Bootstrap ghép cặp 10.000× (CI 95%) + McNemar 2 phía",
+        "• Chạy 1 lần cho từng mô hình (E0/E1/E2 3B, B1, 1.5B, 0.5B)\n• Cảm xúc: E1 3B = 84,06% (+14,74 vs ZS) · B1 = 84,53% (p=0,51)\n• Chủ đề (4 lớp): E2 3B = 79,88% (+15,69 vs ZS 64,20%, p=7e-44)\n• Bootstrap ghép cặp 10.000× (CI 95%) + McNemar 2 phía",
         fc="#FEF3C7", ec="#B45309", title_size=8.3, body_size=7.1, lw=1.6, title_y_ratio=0.80, body_y_ratio=0.36,
     )
 
@@ -320,19 +320,19 @@ def generate_pipeline_diagram(output_path: Path) -> None:
     _box(
         ax, 0.036, 0.042, 0.278, 0.122,
         "Tái lập & Kiểm chứng tự động",
-        "• 330/330 ca unittest CPU (0 lỗi)\n• verify_report_numbers.py: 102/102 số khớp\n• Clean-clone verified không cần results/",
+        "• 336/336 ca unittest CPU (0 lỗi)\n• verify_report_numbers.py: 100% số khớp\n• Clean-clone verified không cần results/",
         fc="#FFFFFF", ec="#475569", title_size=8.6, body_size=7.3,
     )
     _box(
         ax, 0.342, 0.042, 0.280, 0.122,
         "Đóng gói dữ liệu & Phân phối",
-        "• reports/data/: 468 KiB (< 5 MB) trên GitHub\n• Best Adapter ZIP: 52,94 MiB (Release v1.0)\n• Đầy đủ mã băm SHA-256 từng tệp",
+        "• reports/data/: 478 KiB (< 5 MB) trên GitHub\n• 2 gói Best Adapter E1 & E2 (57,16 MiB/tác vụ)\n• Đầy đủ mã băm SHA-256 từng tệp",
         fc="#FFFFFF", ec="#475569", title_size=8.6, body_size=7.3,
     )
     _box(
         ax, 0.650, 0.042, 0.276, 0.122,
         "Ứng dụng Web Demo GPU (demo/app.py)",
-        "• Tornado 3 tab: So sánh đơn / Lô CSV / Biểu đồ\n• 1 nền NF4 6 GiB + bật/tắt disable_adapter()\n• Xác suất softmax 3 lớp + độ trễ (ms)",
+        "• 1 nền NF4 6 GiB + chuyển nóng 2 Adapter\n• Dự đoán đồng thời Cảm xúc & Chủ đề\n• Softmax log-likelihood + Lô CSV + Biểu đồ",
         fc="#E0F2FE", ec="#0284C7", title_size=8.6, body_size=7.3,
     )
 
@@ -359,7 +359,7 @@ def generate_qlora_architecture_diagram(output_path: Path) -> None:
     ax.text(
         0.5,
         0.968,
-        "KIẾN TRÚC QLORA NF4 4-BIT TRÊN QWEN2.5-3B-INSTRUCT & CƠ CHẾ BẬT/TẮT ADAPTER",
+        "KIẾN TRÚC QLORA NF4 4-BIT TRÊN QWEN2.5-3B-INSTRUCT & CHUYỂN NÓNG 2 ADAPTER",
         ha="center",
         va="center",
         fontsize=12.2,
@@ -490,16 +490,16 @@ def generate_qlora_architecture_diagram(output_path: Path) -> None:
     _box(ax, 0.724, 0.768, 0.240, 0.080, "Tiền tố hội thoại (System + User)",
          "[Prompt + Phản hồi SV + <|im_start|>assistant]\nlabels = -100 (IGNORE_INDEX · bỏ qua)",
          fc="#E2E8F0", ec="#64748B", title_size=7.7, body_size=6.8)
-    _box(ax, 0.724, 0.642, 0.240, 0.098, "Vùng giám sát duy nhất (4 token)",
-         "Tên lớp (3 tok: Tiêu cực / Trung tính / Tích cực)\n+ Token kết thúc <|im_end|> (151645)\nTính Cross-Entropy chuẩn hóa theo số tok thật",
+    _box(ax, 0.724, 0.642, 0.240, 0.098, "Vùng giám sát duy nhất (nhãn + EOS)",
+         "Tên lớp (3 tok Cảm xúc / 2–5 tok Chủ đề)\n+ Token kết thúc <|im_end|> (151645)\nTính Cross-Entropy chuẩn hóa theo số tok thật",
          fc="#DCFCE7", ec="#15803D", title_color="#14532D", title_size=7.8, body_size=6.8, lw=1.5)
     _box(ax, 0.724, 0.548, 0.240, 0.068, "Hậu tố & Đệm động (Dynamic Padding)",
          "Ký tự \\n (198) + PAD (151643) → labels = -100\nTiết kiệm 66,3% đệm so với cố định 256",
          fc="#FFFFFF", ec="#64748B", title_size=7.5, body_size=6.7)
     _arrow(ax, 0.844, 0.764, 0.844, 0.744, color="#16A34A", lw=1.3)
     _arrow(ax, 0.844, 0.638, 0.844, 0.620, color="#64748B", lw=1.3)
-    ax.text(0.844, 0.514, "Lô hiệu dụng 2×8 = 16 · 45.696 token giám sát/epoch",
-            ha="center", va="center", fontsize=7.2, fontweight="bold", color="#166534")
+    ax.text(0.844, 0.514, "Lô 2×8 = 16 · E1: 45.696 tok · E2: 50.530 tok/epoch",
+            ha="center", va="center", fontsize=7.1, fontweight="bold", color="#166534")
 
     right_bot = FancyBboxPatch(
         (0.708, 0.035), 0.272, 0.425,
@@ -507,28 +507,33 @@ def generate_qlora_architecture_diagram(output_path: Path) -> None:
         facecolor="#EFF6FF", edgecolor="#0284C7", linewidth=1.3, zorder=1,
     )
     ax.add_patch(right_bot)
-    ax.text(0.844, 0.438, "D. Cơ chế disable_adapter() trên Demo", ha="center", va="center",
+    ax.text(0.844, 0.438, "D. Chuyển nóng 2 Adapter trên Demo", ha="center", va="center",
             fontsize=8.9, fontweight="bold", color="#075985", zorder=2)
 
-    _box(ax, 0.724, 0.338, 0.240, 0.074, "1 nền NF4 duy nhất trên RTX 4050",
-         "Nạp Qwen2.5-3B NF4 + Adapter 57,16 MiB\nVRAM suy luận ≈ 2,29 GiB (không nạp 2 bản)",
-         fc="#FFFFFF", ec="#0284C7", title_size=7.8, body_size=6.8)
+    _box(ax, 0.722, 0.338, 0.244, 0.074, "1 nền NF4 duy nhất trên RTX 4050",
+         "Qwen2.5-3B NF4 + 2 Adapter (114,32 MiB)\n(So với 2×PhoBERT cần 1.033,90 MiB)",
+         fc="#FFFFFF", ec="#0284C7", title_size=7.7, body_size=6.7)
 
-    _box(ax, 0.724, 0.200, 0.112, 0.098, "TẮT Adapter",
-         "disable_adapter()\n→ Base Zero-shot\nTest: 69,32%\n13,56 mẫu/s",
-         fc="#F1F5F9", ec="#475569", title_size=7.5, body_size=6.7, title_y_ratio=0.80, body_y_ratio=0.36)
-    _box(ax, 0.852, 0.200, 0.112, 0.098, "BẬT Adapter",
-         "E1 QLoRA (Best)\n+57,16 MiB FP32\nTest: 84,06%\n7,97 mẫu/s",
-         fc="#DCFCE7", ec="#15803D", title_size=7.5, body_size=6.7, title_y_ratio=0.80, body_y_ratio=0.36, lw=1.4)
+    _box(ax, 0.720, 0.198, 0.076, 0.102, "TẮT",
+         "disable()\nBase ZS\nCX: 69,3%\nCĐ: 64,2%",
+         fc="#F1F5F9", ec="#475569", title_size=7.1, body_size=6.2, title_y_ratio=0.82, body_y_ratio=0.35)
+    _box(ax, 0.806, 0.198, 0.076, 0.102, "E1 CX",
+         "default\nCảm xúc\n84,06%\n57,2 MiB",
+         fc="#DCFCE7", ec="#15803D", title_size=7.1, body_size=6.2, title_y_ratio=0.82, body_y_ratio=0.35, lw=1.4)
+    _box(ax, 0.892, 0.198, 0.076, 0.102, "E2 CĐ",
+         "topic\nChủ đề\n79,88%\n57,2 MiB",
+         fc="#DBEAFE", ec="#2563EB", title_size=7.1, body_size=6.2, title_y_ratio=0.82, body_y_ratio=0.35, lw=1.4)
 
-    _box(ax, 0.724, 0.056, 0.240, 0.108, "Giao diện Web Tornado (demo/app.py)",
-         "• So sánh trực tiếp song song Base vs E1\n• Greedy chính thức + Softmax log-likelihood\n  3 lớp + Độ trễ (ms) + Xuất lô CSV\n• Dễ mở rộng gắn nhiều adapter đa tác vụ",
-         fc="#E0F2FE", ec="#0369A1", title_size=7.8, body_size=6.8, title_y_ratio=0.81, body_y_ratio=0.37)
+    _box(ax, 0.722, 0.056, 0.244, 0.108, "Giao diện Web Tornado (demo/app.py)",
+         "• Dự đoán đồng thời Cảm xúc & Chủ đề\n• Greedy chính thức + Softmax log-likelihood\n  3 lớp / 4 lớp + Độ trễ (ms) + Xuất lô CSV\n• Minh chứng trực quan lợi thế đa tác vụ PEFT",
+         fc="#E0F2FE", ec="#0369A1", title_size=7.7, body_size=6.7, title_y_ratio=0.81, body_y_ratio=0.37)
 
-    _arrow(ax, 0.80, 0.334, 0.78, 0.302, color="#475569")
-    _arrow(ax, 0.888, 0.334, 0.908, 0.302, color="#15803D")
-    _arrow(ax, 0.78, 0.196, 0.80, 0.168, color="#475569")
-    _arrow(ax, 0.908, 0.196, 0.888, 0.168, color="#15803D")
+    _arrow(ax, 0.778, 0.334, 0.758, 0.304, color="#475569")
+    _arrow(ax, 0.844, 0.334, 0.844, 0.304, color="#15803D")
+    _arrow(ax, 0.910, 0.334, 0.930, 0.304, color="#2563EB")
+    _arrow(ax, 0.758, 0.194, 0.778, 0.168, color="#475569")
+    _arrow(ax, 0.844, 0.194, 0.844, 0.168, color="#15803D")
+    _arrow(ax, 0.930, 0.194, 0.910, 0.168, color="#2563EB")
 
     plt.tight_layout(pad=0.3)
     output_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,89 @@
+{
+  "primary_metric": "macro_f1",
+  "total": 3166,
+  "correct": 2535,
+  "invalid_count": 23,
+  "invalid_rate": 0.007264687302590019,
+  "accuracy": 0.8006948831332912,
+  "macro_precision": 0.7199660812185135,
+  "macro_recall": 0.6015556297935202,
+  "macro_f1": 0.6419947692492958,
+  "weighted_f1": 0.7801815825245189,
+  "per_class": [
+    {
+      "id": 0,
+      "name": "Giảng viên",
+      "precision": 0.8326967150496563,
+      "recall": 0.9519650655021834,
+      "f1": 0.8883455582722086,
+      "support": 2290
+    },
+    {
+      "id": 1,
+      "name": "Chương trình đào tạo",
+      "precision": 0.6619217081850534,
+      "recall": 0.32517482517482516,
+      "f1": 0.4361078546307151,
+      "support": 572
+    },
+    {
+      "id": 2,
+      "name": "Cơ sở vật chất",
+      "precision": 0.8934426229508197,
+      "recall": 0.7517241379310344,
+      "f1": 0.8164794007490637,
+      "support": 145
+    },
+    {
+      "id": 3,
+      "name": "Khác",
+      "precision": 0.4918032786885246,
+      "recall": 0.37735849056603776,
+      "f1": 0.42704626334519574,
+      "support": 159
+    }
+  ],
+  "confusion_matrix": [
+    [
+      2180,
+      63,
+      5,
+      34,
+      8
+    ],
+    [
+      341,
+      186,
+      6,
+      27,
+      12
+    ],
+    [
+      14,
+      19,
+      109,
+      1,
+      2
+    ],
+    [
+      83,
+      13,
+      2,
+      60,
+      1
+    ]
+  ],
+  "row_labels": [
+    "Giảng viên",
+    "Chương trình đào tạo",
+    "Cơ sở vật chất",
+    "Khác"
+  ],
+  "column_labels": [
+    "Giảng viên",
+    "Chương trình đào tạo",
+    "Cơ sở vật chất",
+    "Khác",
+    "Không hợp lệ"
+  ]
+}

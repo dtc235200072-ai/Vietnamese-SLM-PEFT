@@ -1,0 +1,520 @@
+{
+  "task": "topic_classification",
+  "experiment_id": "e2_uit_vsfc_topic_qwen3b_qlora_nf4",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "research_hash": "d7d842a3cfba0c30197ea1aa2f487a977c9112fa2fb3869f0acf8eadd3add441",
+  "best_adapter": "adapters/e2_uit_vsfc_topic_qwen3b_qlora_nf4/best_adapter",
+  "best_epoch": 3,
+  "best_global_step": 2142,
+  "test_stats": {
+    "test_sha256": "74a223204066690a2d6b6c3dac85178e8acc43b0a7f2b11e25e52d5837911e78",
+    "samples": 3166,
+    "total_prompt_tokens": 276271,
+    "min_tokens": 74,
+    "max_tokens": 185,
+    "over_256_count": 0,
+    "class_counts": [
+      2290,
+      572,
+      145,
+      159
+    ]
+  },
+  "base_zero_shot_metrics": {
+    "primary_metric": "macro_f1",
+    "total": 3166,
+    "correct": 2535,
+    "invalid_count": 23,
+    "invalid_rate": 0.007264687302590019,
+    "accuracy": 0.8006948831332912,
+    "macro_precision": 0.7199660812185135,
+    "macro_recall": 0.6015556297935202,
+    "macro_f1": 0.6419947692492958,
+    "weighted_f1": 0.7801815825245189,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Giảng viên",
+        "precision": 0.8326967150496563,
+        "recall": 0.9519650655021834,
+        "f1": 0.8883455582722086,
+        "support": 2290
+      },
+      {
+        "id": 1,
+        "name": "Chương trình đào tạo",
+        "precision": 0.6619217081850534,
+        "recall": 0.32517482517482516,
+        "f1": 0.4361078546307151,
+        "support": 572
+      },
+      {
+        "id": 2,
+        "name": "Cơ sở vật chất",
+        "precision": 0.8934426229508197,
+        "recall": 0.7517241379310344,
+        "f1": 0.8164794007490637,
+        "support": 145
+      },
+      {
+        "id": 3,
+        "name": "Khác",
+        "precision": 0.4918032786885246,
+        "recall": 0.37735849056603776,
+        "f1": 0.42704626334519574,
+        "support": 159
+      }
+    ],
+    "confusion_matrix": [
+      [
+        2180,
+        63,
+        5,
+        34,
+        8
+      ],
+      [
+        341,
+        186,
+        6,
+        27,
+        12
+      ],
+      [
+        14,
+        19,
+        109,
+        1,
+        2
+      ],
+      [
+        83,
+        13,
+        2,
+        60,
+        1
+      ]
+    ],
+    "row_labels": [
+      "Giảng viên",
+      "Chương trình đào tạo",
+      "Cơ sở vật chất",
+      "Khác"
+    ],
+    "column_labels": [
+      "Giảng viên",
+      "Chương trình đào tạo",
+      "Cơ sở vật chất",
+      "Khác",
+      "Không hợp lệ"
+    ]
+  },
+  "qlora_best_metrics": {
+    "primary_metric": "macro_f1",
+    "total": 3166,
+    "correct": 2824,
+    "invalid_count": 0,
+    "invalid_rate": 0.0,
+    "accuracy": 0.8919772583701832,
+    "macro_precision": 0.801310726990315,
+    "macro_recall": 0.8009915255969287,
+    "macro_f1": 0.7988462020645049,
+    "weighted_f1": 0.8905830739057808,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Giảng viên",
+        "precision": 0.9299957573186254,
+        "recall": 0.9572052401746725,
+        "f1": 0.9434043468904669,
+        "support": 2290
+      },
+      {
+        "id": 1,
+        "name": "Chương trình đào tạo",
+        "precision": 0.8364779874213837,
+        "recall": 0.6975524475524476,
+        "f1": 0.7607244995233555,
+        "support": 572
+      },
+      {
+        "id": 2,
+        "name": "Cơ sở vật chất",
+        "precision": 0.9139072847682119,
+        "recall": 0.9517241379310345,
+        "f1": 0.9324324324324325,
+        "support": 145
+      },
+      {
+        "id": 3,
+        "name": "Khác",
+        "precision": 0.5248618784530387,
+        "recall": 0.5974842767295597,
+        "f1": 0.5588235294117647,
+        "support": 159
+      }
+    ],
+    "confusion_matrix": [
+      [
+        2192,
+        55,
+        4,
+        39,
+        0
+      ],
+      [
+        121,
+        399,
+        6,
+        46,
+        0
+      ],
+      [
+        2,
+        4,
+        138,
+        1,
+        0
+      ],
+      [
+        42,
+        19,
+        3,
+        95,
+        0
+      ]
+    ],
+    "row_labels": [
+      "Giảng viên",
+      "Chương trình đào tạo",
+      "Cơ sở vật chất",
+      "Khác"
+    ],
+    "column_labels": [
+      "Giảng viên",
+      "Chương trình đào tạo",
+      "Cơ sở vật chất",
+      "Khác",
+      "Không hợp lệ"
+    ]
+  },
+  "base_zero_shot_resources": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "generate_seconds": 285.52498399978504,
+    "generate_rates": {
+      "samples_per_second": 11.088346650611784,
+      "non_padding_tokens_per_second": 967.5895822840077,
+      "generated_tokens_per_second": 47.130726745825264,
+      "supervised_tokens_per_second": null
+    },
+    "resources": {
+      "phase": "inference",
+      "device": "cuda:0",
+      "ram_start": {
+        "system_total_bytes": 16886128640,
+        "system_available_bytes": 6504738816,
+        "process_rss_bytes": 1149157376
+      },
+      "torch_allocated_bytes": 2074558464,
+      "torch_reserved_bytes": 2258632704,
+      "torch_peak_allocated_bytes": 2197289472,
+      "torch_peak_reserved_bytes": 2258632704,
+      "elapsed_seconds": 285.9352286999929,
+      "ram_end": {
+        "system_total_bytes": 16886128640,
+        "system_available_bytes": 5997387776,
+        "process_rss_bytes": 1814097920
+      },
+      "rss_delta_bytes": 664940544
+    }
+  },
+  "qlora_best_resources": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "generate_seconds": 552.4721695998451,
+    "generate_rates": {
+      "samples_per_second": 5.730605402790027,
+      "non_padding_tokens_per_second": 500.06319811566755,
+      "generated_tokens_per_second": 24.868220981974787,
+      "supervised_tokens_per_second": null
+    },
+    "resources": {
+      "phase": "inference",
+      "device": "cuda:0",
+      "ram_start": {
+        "system_total_bytes": 16886128640,
+        "system_available_bytes": 6564765696,
+        "process_rss_bytes": 1226534912
+      },
+      "torch_allocated_bytes": 2134425600,
+      "torch_reserved_bytes": 2411724800,
+      "torch_peak_allocated_bytes": 2279156224,
+      "torch_peak_reserved_bytes": 2411724800,
+      "elapsed_seconds": 552.8828824000084,
+      "ram_end": {
+        "system_total_bytes": 16886128640,
+        "system_available_bytes": 5723897856,
+        "process_rss_bytes": 1942024192
+      },
+      "rss_delta_bytes": 715489280
+    }
+  },
+  "paired_test_qlora_minus_zero_shot": {
+    "n": 3166,
+    "macro_f1_a": 0.6419947692492958,
+    "macro_f1_b": 0.7988462020645049,
+    "delta_macro_f1": 0.15685143281520908,
+    "delta_macro_f1_pp": 15.685143281520908,
+    "bootstrap_ci_95_pp": [
+      13.152477097657545,
+      18.310143124695763
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 42,
+    "accuracy_a": 0.8006948831332912,
+    "accuracy_b": 0.8919772583701832,
+    "delta_accuracy_pp": 9.128237523689197,
+    "both_correct": 2448,
+    "both_wrong": 255,
+    "improved": 376,
+    "degraded": 87,
+    "net_correct_gain": 289,
+    "prediction_changed": 525,
+    "mcnemar_exact_two_sided_p": 7.390062231444023e-44,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Giảng viên",
+        "support": 2290,
+        "a": {
+          "tp": 2180,
+          "fp": 438,
+          "fn": 110,
+          "predicted": 2618,
+          "precision": 0.8326967150496563,
+          "recall": 0.9519650655021834,
+          "f1": 0.8883455582722086
+        },
+        "b": {
+          "tp": 2192,
+          "fp": 165,
+          "fn": 98,
+          "predicted": 2357,
+          "precision": 0.9299957573186254,
+          "recall": 0.9572052401746725,
+          "f1": 0.9434043468904669
+        },
+        "delta_f1": 0.0550587886182583,
+        "delta_precision": 0.09729904226896913,
+        "delta_recall": 0.005240174672489051
+      },
+      {
+        "id": 1,
+        "name": "Chương trình đào tạo",
+        "support": 572,
+        "a": {
+          "tp": 186,
+          "fp": 95,
+          "fn": 386,
+          "predicted": 281,
+          "precision": 0.6619217081850534,
+          "recall": 0.32517482517482516,
+          "f1": 0.4361078546307151
+        },
+        "b": {
+          "tp": 399,
+          "fp": 78,
+          "fn": 173,
+          "predicted": 477,
+          "precision": 0.8364779874213837,
+          "recall": 0.6975524475524476,
+          "f1": 0.7607244995233555
+        },
+        "delta_f1": 0.3246166448926404,
+        "delta_precision": 0.17455627923633033,
+        "delta_recall": 0.37237762237762245
+      },
+      {
+        "id": 2,
+        "name": "Cơ sở vật chất",
+        "support": 145,
+        "a": {
+          "tp": 109,
+          "fp": 13,
+          "fn": 36,
+          "predicted": 122,
+          "precision": 0.8934426229508197,
+          "recall": 0.7517241379310344,
+          "f1": 0.8164794007490637
+        },
+        "b": {
+          "tp": 138,
+          "fp": 13,
+          "fn": 7,
+          "predicted": 151,
+          "precision": 0.9139072847682119,
+          "recall": 0.9517241379310345,
+          "f1": 0.9324324324324325
+        },
+        "delta_f1": 0.11595303168336879,
+        "delta_precision": 0.02046466181739226,
+        "delta_recall": 0.20000000000000007
+      },
+      {
+        "id": 3,
+        "name": "Khác",
+        "support": 159,
+        "a": {
+          "tp": 60,
+          "fp": 62,
+          "fn": 99,
+          "predicted": 122,
+          "precision": 0.4918032786885246,
+          "recall": 0.37735849056603776,
+          "f1": 0.42704626334519574
+        },
+        "b": {
+          "tp": 95,
+          "fp": 86,
+          "fn": 64,
+          "predicted": 181,
+          "precision": 0.5248618784530387,
+          "recall": 0.5974842767295597,
+          "f1": 0.5588235294117647
+        },
+        "delta_f1": 0.13177726606656898,
+        "delta_precision": 0.033058599764514085,
+        "delta_recall": 0.22012578616352196
+      }
+    ]
+  },
+  "paired_val_qlora_minus_zero_shot": {
+    "n": 1583,
+    "macro_f1_a": 0.6452239036430981,
+    "macro_f1_b": 0.8008385116372101,
+    "delta_macro_f1": 0.15561460799411198,
+    "delta_macro_f1_pp": 15.561460799411197,
+    "bootstrap_ci_95_pp": [
+      12.123835355704827,
+      19.23270316254327
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 42,
+    "accuracy_a": 0.8048010107391029,
+    "accuracy_b": 0.8919772583701832,
+    "delta_accuracy_pp": 8.717624763108024,
+    "both_correct": 1231,
+    "both_wrong": 128,
+    "improved": 181,
+    "degraded": 43,
+    "net_correct_gain": 138,
+    "prediction_changed": 246,
+    "mcnemar_exact_two_sided_p": 2.4682077310581057e-21,
+    "per_class": [
+      {
+        "id": 0,
+        "name": "Giảng viên",
+        "support": 1151,
+        "a": {
+          "tp": 1100,
+          "fp": 216,
+          "fn": 51,
+          "predicted": 1316,
+          "precision": 0.8358662613981763,
+          "recall": 0.9556907037358818,
+          "f1": 0.8917713822456425
+        },
+        "b": {
+          "tp": 1097,
+          "fp": 80,
+          "fn": 54,
+          "predicted": 1177,
+          "precision": 0.9320305862361937,
+          "recall": 0.9530842745438749,
+          "f1": 0.9424398625429553
+        },
+        "delta_f1": 0.05066848029731286,
+        "delta_precision": 0.0961643248380174,
+        "delta_recall": -0.0026064291920069316
+      },
+      {
+        "id": 1,
+        "name": "Chương trình đào tạo",
+        "support": 267,
+        "a": {
+          "tp": 84,
+          "fp": 46,
+          "fn": 183,
+          "predicted": 130,
+          "precision": 0.6461538461538462,
+          "recall": 0.3146067415730337,
+          "f1": 0.42317380352644834
+        },
+        "b": {
+          "tp": 197,
+          "fp": 48,
+          "fn": 70,
+          "predicted": 245,
+          "precision": 0.8040816326530612,
+          "recall": 0.7378277153558053,
+          "f1": 0.76953125
+        },
+        "delta_f1": 0.34635744647355166,
+        "delta_precision": 0.15792778649921502,
+        "delta_recall": 0.42322097378277157
+      },
+      {
+        "id": 2,
+        "name": "Cơ sở vật chất",
+        "support": 70,
+        "a": {
+          "tp": 53,
+          "fp": 8,
+          "fn": 17,
+          "predicted": 61,
+          "precision": 0.8688524590163934,
+          "recall": 0.7571428571428571,
+          "f1": 0.8091603053435115
+        },
+        "b": {
+          "tp": 66,
+          "fp": 7,
+          "fn": 4,
+          "predicted": 73,
+          "precision": 0.9041095890410958,
+          "recall": 0.9428571428571428,
+          "f1": 0.9230769230769231
+        },
+        "delta_f1": 0.11391661773341166,
+        "delta_precision": 0.03525713002470243,
+        "delta_recall": 0.18571428571428572
+      },
+      {
+        "id": 3,
+        "name": "Khác",
+        "support": 95,
+        "a": {
+          "tp": 37,
+          "fp": 30,
+          "fn": 58,
+          "predicted": 67,
+          "precision": 0.5522388059701493,
+          "recall": 0.3894736842105263,
+          "f1": 0.4567901234567901
+        },
+        "b": {
+          "tp": 52,
+          "fp": 36,
+          "fn": 43,
+          "predicted": 88,
+          "precision": 0.5909090909090909,
+          "recall": 0.5473684210526316,
+          "f1": 0.5683060109289617
+        },
+        "delta_f1": 0.11151588747217162,
+        "delta_precision": 0.038670284938941646,
+        "delta_recall": 0.1578947368421053
+      }
+    ]
+  }
+}

@@ -4,24 +4,25 @@
 
 Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt.
 
-**Đã hoàn thành toàn bộ đề tài tới trạng thái nộp được: E0, E1 QLoRA, đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19), khảo sát quy mô mô hình Qwen2.5-0.5B/1.5B/3B (Bước 20), dữ liệu tổng hợp `reports/data/` & nâng cấp Demo GPU (Bước 21), cùng Báo cáo tổng kết cuối và Đề cương Slide bảo vệ (Bước 22).**
+**Đã hoàn thành toàn bộ đề tài tới trạng thái nộp cuối hoàn chỉnh: E0, E1 QLoRA Cảm xúc, E2 QLoRA Chủ đề 4 lớp (3 epoch + đánh giá Test 1 lần + Demo 2 Adapter), đối chứng encoder B1 (`vinai/phobert-base` 3 seed), phân tích lỗi (Bước 18), nghiên cứu cắt bỏ cấu hình QLoRA A0–A4 (Bước 19), khảo sát quy mô mô hình Qwen2.5-0.5B/1.5B/3B (Bước 20), dữ liệu tổng hợp `reports/data/` (165 tệp, 478 KiB), báo cáo chuẩn ICTU LaTeX/Word/PDF và Đề cương 14 slide bảo vệ.**
 
-**[Báo cáo cuối (Final Report)](reports/final_report.md)** · **[Đề cương Slide bảo vệ (14 slide)](reports/slides_outline.md)** · [Quy mô 0.5B–3B](reports/20_model_scale_results.md) · [Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá Test cuối](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
+**[Báo cáo cuối (Final Report)](reports/final_report.md)** · **[Báo cáo ICTU (LaTeX)](reports/latex/main.tex)** · **[Đề cương Slide bảo vệ (14 slide)](reports/slides_outline.md)** · [E2 Chủ đề 4 lớp](reports/23_e2_topic_results.md) · [Quy mô 0.5B–3B](reports/20_model_scale_results.md) · [Cắt bỏ QLoRA A0–A4](reports/19_peft_ablation_results.md) · [Phân tích lỗi](reports/18_error_analysis.md) · [Đối chiếu B1 PhoBERT vs E1](reports/17_b1_phobert_results.md) · [Tổng kết E1 QLoRA](reports/15_e1_summary.md) · [Đánh giá Test cuối](reports/16_final_test_evaluation.md) · [Tổng kết E0](reports/14_e0_baseline_summary.md) · [Nhật ký tiến độ](PROGRESS.md)
 
 ## Mục lục kết quả và tài liệu báo cáo
 
 | Tài liệu / Sản phẩm | Nội dung chính |
 | --- | --- |
-| **[reports/final_report.md](reports/final_report.md)** | Báo cáo tổng kết học thuật đầy đủ (10 mục, bảng Validation/Test, thảo luận đánh đổi, giới hạn, bảng truy nguồn số liệu) |
-| **[reports/slides_outline.md](reports/slides_outline.md)** | Đề cương 14 slide bảo vệ kèm đường dẫn hình ảnh `figures/`, ghi chú lời nói, slide Demo và 6 câu hỏi dự kiến |
-| [scripts/verify_report_numbers.py](scripts/verify_report_numbers.py) | Script tự động đối chiếu 102 chỉ số chính trong `final_report.md` với [reports/data/](reports/data/) và kiểm tra giới hạn tóm tắt |
+| **[reports/final_report.md](reports/final_report.md)** · **[reports/latex/main.tex](reports/latex/main.tex)** | Báo cáo tổng kết học thuật đầy đủ (bản Markdown, Word `submission_report.md` và LaTeX chuẩn ICTU) |
+| **[reports/slides_outline.md](reports/slides_outline.md)** | Đề cương 14 slide bảo vệ kèm đường dẫn hình ảnh `figures/`, ghi chú lời nói, slide E2 & Demo 2 Adapter và 6 câu hỏi dự kiến |
+| [scripts/verify_report_numbers.py](scripts/verify_report_numbers.py) | Script tự động đối chiếu **116 chỉ số chính** trong 3 báo cáo với [reports/data/](reports/data/) và kiểm tra giới hạn tóm tắt |
 | [reports/14_e0_baseline_summary.md](reports/14_e0_baseline_summary.md) | Đối chứng nền E0 Zero-shot và Five-shot trên UIT-VSFC Validation |
-| [reports/15_e1_summary.md](reports/15_e1_summary.md) · [16_final_test_evaluation.md](reports/16_final_test_evaluation.md) | Huấn luyện E1 QLoRA (3B), chọn ứng viên trên Validation và đánh giá Test một lần duy nhất |
+| [reports/15_e1_summary.md](reports/15_e1_summary.md) · [16_final_test_evaluation.md](reports/16_final_test_evaluation.md) | Huấn luyện E1 QLoRA Cảm xúc (3B), chọn ứng viên trên Validation và đánh giá Test một lần duy nhất |
+| [reports/23_e2_topic_results.md](reports/23_e2_topic_results.md) | Huấn luyện E2 QLoRA Chủ đề 4 lớp (3B, 3 epoch), đánh giá Test một lần và so sánh dung lượng đa tác vụ |
 | [reports/17_b1_phobert_results.md](reports/17_b1_phobert_results.md) | Baseline encoder B1 (`vinai/phobert-base`, 3 seed) và so sánh ghép cặp với E1 trên Test |
 | [reports/18_error_analysis.md](reports/18_error_analysis.md) | Phân tích lỗi định lượng (theo lớp, cặp lỗi, chủ đề, độ dài) và định tính 46/46 lỗi Trung tính |
 | [reports/19_peft_ablation_results.md](reports/19_peft_ablation_results.md) | Nghiên cứu cắt bỏ A0–A3 trên Validation và bằng chứng phần cứng A4 (`SYSMEM_FALLBACK`) |
 | [reports/20_model_scale_results.md](reports/20_model_scale_results.md) | Khảo sát quy mô mô hình `Qwen2.5-0.5B / 1.5B / 3B` với cùng kỹ thuật QLoRA |
-| [reports/data/manifest.json](reports/data/manifest.json) · [adapter_checksums.json](reports/data/adapter_checksums.json) | Gói dữ liệu tổng hợp nhẹ (`< 5 MB`) có SHA-256 và mã băm đối chiếu gói phân phối adapter E1 |
+| [reports/data/manifest.json](reports/data/manifest.json) · [adapter_checksums.json](reports/data/adapter_checksums.json) · [e2_topic_adapter_checksums.json](reports/data/e2_topic_adapter_checksums.json) | Gói dữ liệu tổng hợp nhẹ (`165` tệp, `478 KiB < 5 MB`) có SHA-256 và mã băm đối chiếu 2 gói adapter E1 & E2 |
 
 ## Kết quả chính thức trên UIT-VSFC (Validation & Test)
 
@@ -71,20 +72,33 @@ Xem chi tiết tại [reports/19_peft_ablation_results.md](reports/19_peft_ablat
 
 Xem chi tiết tại [reports/20_model_scale_results.md](reports/20_model_scale_results.md) và hai hình [37](figures/37_model_scale_macro_f1.png), [38](figures/38_model_scale_cost.png). QLoRA xóa bỏ gần như hoàn toàn khoảng cách quy mô ở chế độ Zero-shot (`24,92% → 69,32%`), đưa cả ba quy mô lên vùng `83,52%–84,06%` Macro-F1 trên Test với `0` đầu ra sai định dạng.
 
-## Khởi chạy ứng dụng Demo trực quan
+### Thực nghiệm E2: Phân loại Chủ đề 4 lớp trên cùng nền NF4 3B
 
-Ứng dụng [demo/app.py](demo/app.py) chạy trực tiếp trong `.venv` hiện có bằng `tornado` (không cần cài thêm gói ngoài `requirements.txt`), nạp duy nhất một nền `Qwen2.5-3B-Instruct` NF4 cùng `best_adapter` trên RTX 4050 6 GiB và so sánh trực tiếp **Base Zero-shot** (qua `disable_adapter()`) với **E1 QLoRA**. Các tính năng đã kiểm thử thực tế trên GPU ở bước 21:
+Chia sẻ chung nền `Qwen2.5-3B-Instruct` NF4 (`aa8e7253`) và siêu tham số QLoRA của E1 (`r=8, α=16`, 7 lớp chiếu, `14.966.784` tham số = `0,4827%`, 3 epoch = `188,63` phút, adapter `57,16 MiB`), E2 giải quyết bài toán phân loại 4 chủ đề (`0 = Giảng viên`, `1 = Chương trình đào tạo`, `2 = Cơ sở vật chất`, `3 = Khác`, `IR = 16,43×`):
 
-- **Tab 1 — Phân tích & So sánh đơn ([demo_tab1.png](figures/demo_tab1.png)):** Nạp 9 câu mẫu từ tập Validation ([demo/examples.json](demo/examples.json), tuyệt đối không dùng tập Test; gồm 5 câu Base sai → E1 đúng, 2 câu Trung tính E1 đúng, 2 ví dụ khó E1 vẫn sai), hiển thị nhãn thật cùng dự đoán ghi nhận ở bước 18, độ tin cậy 3 lớp tính bằng `softmax` trên tổng log-likelihood chuỗi token nhãn đầy đủ (nhiều token), dự đoán chính thức bằng sinh tham lam (`greedy`, `max_new_tokens=16`) + chuẩn hóa khớp toàn chuỗi như giao thức E1, và thời gian suy luận (`ms`) cho từng mô hình.
-- **Tab 2 — Phân loại theo lô & Xuất CSV ([demo_tab2.png](figures/demo_tab2.png)):** Xử lý nhiều câu nối tiếp, thống kê phân bố nhãn, hiển thị thời gian (`ms`) mỗi câu mỗi mô hình và xuất CSV UTF-8 BOM.
-- **Tab 3 — Kết quả Thực nghiệm & Biểu đồ ([demo_tab3.png](figures/demo_tab3.png)):** Ưu tiên đọc dữ liệu tổng hợp nhẹ từ [reports/data/](reports/data/) (chạy được ngay sau khi clone repo không cần thư mục `results/`, tự ẩn mục thiếu dữ liệu thay vì hiển thị số giả), gồm hộp thông tin cấu hình E1, hai bảng tách biệt **Validation (`N = 1.583`)** và **Test (`N = 3.166`)** làm tròn 2 chữ số kèm cột `Δ vs Base ZS 3B`, và 4 biểu đồ 300 DPI ([27](figures/27_e1_confusion_matrix.png), [31](figures/31_test_confusion_matrices.png), [35](figures/35_ablation_macro_f1_vs_params.png), [37](figures/37_model_scale_macro_f1.png)).
+| Tập & Phương pháp (Chủ đề 4 lớp) | Macro-F1 | Accuracy | Weighted-F1 | Min-Class F1 | Không hợp lệ | Mẫu/giây |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validation · Base Zero-shot Chủ đề (`N = 1.583`) | 64,5224% | 80,4801% | 78,2977% | 42,3174% | 9 | 10,75 |
+| **Validation · E2 QLoRA (Best · Epoch 3)** | **80,0839%** | **89,1977%** | **88,9967%** | **56,8306%** | **0** | **6,13** |
+| Test · Base Zero-shot Chủ đề (`N = 3.166`) | 64,1995% | 80,0695% | 78,0182% | 42,7046% | 23 | 11,09 |
+| **Test · E2 Chủ đề QLoRA (Best)** | **79,8846%** | **89,1977%** | **89,0583%** | **55,8824%** | **0** | **5,73** |
 
-### Cách chạy demo với adapter
+- Trên Test (`N = 3.166`), E2 tăng **`+15,6851` điểm Macro-F1** (CI 95% `[+13,1525; +18,3101]`, cải thiện `376` / suy giảm `87` / ròng `+289`, McNemar `p = 7,39e-44`), nâng mạnh `Chương trình đào tạo` (`+32,46` điểm) và `Cơ sở vật chất` (`93,24%` F1). Tổng dung lượng 2 adapter E1 + E2 chỉ **`114,32 MiB`** trên 1 nền NF4 so với `1.033,90 MiB` của `2 × PhoBERT-base` (`9,04×`). Xem [reports/23_e2_topic_results.md](reports/23_e2_topic_results.md) và [41_e2_topic_metrics_and_cm.png](figures/41_e2_topic_metrics_and_cm.png).
 
-Vì trọng số adapter (~57,16 MiB) không lưu trực tiếp trong Git, gói phân phối chính thức được phát hành tại **GitHub Releases (`v1.0`)** (đóng gói bởi [scripts/package_adapter.py](scripts/package_adapter.py), kèm bảng mã băm đối chiếu [reports/data/adapter_checksums.json](reports/data/adapter_checksums.json)):
+## Khởi chạy ứng dụng Demo 2 Adapter trực quan
 
-- **Trang phát hành:** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/tag/v1.0
-- **Tải trực tiếp (`e1_qwen3b_qlora_best_adapter.zip`, 52,94 MiB):** https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/download/v1.0/e1_qwen3b_qlora_best_adapter.zip
+Ứng dụng [demo/app.py](demo/app.py) chạy trực tiếp trong `.venv` hiện có bằng `tornado` (không cần cài thêm gói ngoài `requirements.txt`), nạp duy nhất **1 nền `Qwen2.5-3B-Instruct` NF4** cùng lúc **2 adapter** (`default` cho Cảm xúc và `topic` cho Chủ đề, tổng `114,32 MiB`) trên GPU 6 GiB và chuyển nóng bằng `disable_adapter()` / `set_adapter()`:
+
+- **Tab 1 — Phân tích & So sánh đơn ([demo_tab1.png](figures/demo_tab1.png)):** Nạp 9 câu mẫu từ tập Validation ([demo/examples.json](demo/examples.json)), hiển thị đồng thời nhãn thật, dự đoán greedy chính thức, độ tin cậy (`softmax` log-likelihood chuỗi nhãn 3 lớp Cảm xúc & 4 lớp Chủ đề) và độ trễ (`ms`) cho cả Base Zero-shot và E1/E2 QLoRA (ví dụ `#55` sửa đúng đồng thời cả Cảm xúc lẫn Chủ đề).
+- **Tab 2 — Phân loại theo lô & Xuất CSV ([demo_tab2.png](figures/demo_tab2.png)):** Xử lý nhiều câu nối tiếp cho cả hai tác vụ, thống kê phân bố song song Cảm xúc & Chủ đề, hiển thị `ms`/câu và xuất CSV UTF-8 BOM.
+- **Tab 3 — Kết quả Thực nghiệm & Biểu đồ ([demo_tab3.png](figures/demo_tab3.png)):** Ưu tiên đọc dữ liệu tổng hợp nhẹ từ [reports/data/](reports/data/) (`165` tệp, `478 KiB`, chạy độc lập ngay sau khi clone repo không cần thư mục `results/`), gồm hộp thông tin 2 Adapter, 3 bảng (Validation/Test Cảm xúc và E2 Chủ đề) cùng 5 biểu đồ 300 DPI (`27_`, `31_`, `35_`, `37_`, `41_`).
+
+### Cách chạy demo với 2 adapter (E1 Cảm xúc & E2 Chủ đề)
+
+Vì trọng số adapter (`57,16 MiB`/tác vụ) không lưu trực tiếp trong Git, các gói phân phối kèm bảng mã băm SHA-256 đối chiếu gồm:
+
+- **Adapter E1 Cảm xúc (`e1_qwen3b_qlora_best_adapter.zip`, `52,94 MiB`):** Release [`v1.0`](https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/tag/v1.0), SHA-256 `5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273` ([reports/data/adapter_checksums.json](reports/data/adapter_checksums.json)), giải nén vào `adapters/e1_uit_vsfc_qwen3b_qlora_nf4/best_adapter`.
+- **Adapter E2 Chủ đề (`e2_qwen3b_topic_best_adapter.zip`):** SHA-256 `dbb868350e9ad66432fee3c7d2dba293ca0d2fc1b288360b173abf632f865a0e` ([reports/data/e2_topic_adapter_checksums.json](reports/data/e2_topic_adapter_checksums.json)), giải nén vào `adapters/e2_uit_vsfc_topic_qwen3b_qlora_nf4/best_adapter`.
 
 Khi triển khai trên máy mới (sau khi đã có nền `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1` trong `.cache/huggingface/hub`):
 

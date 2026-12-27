@@ -178,6 +178,7 @@ def export_all_summary_data(root: Path = ROOT) -> dict[str, Any]:
         "error_analysis",
         "peft_ablation",
         "model_scale",
+        "e2_topic",
     )
     for d in managed_dirs:
         p = out_root / d
@@ -320,7 +321,34 @@ def export_all_summary_data(root: Path = ROOT) -> dict[str, Any]:
                     "official_test",
                 )
 
-    # 8. E1 Model Card (for Demo info box on clean clone)
+    # 8. E2 Topic 4-class QLoRA (Validation & Official Test)
+    e2_root = root / "results/e2_topic"
+    if e2_root.is_dir():
+        add("results/e2_topic/e2_topic_summary.json", "e2_topic/e2_topic_summary.json", "E2_Topic")
+        add("results/e2_topic/smoke_e2_topic.json", "e2_topic/smoke_e2_topic.json", "E2_Topic")
+        e2_zs_p = e2_root / "zero_shot_val_manifest.json"
+        if e2_zs_p.is_file():
+            zm = json.loads(e2_zs_p.read_text(encoding="utf-8"))
+            for fn in ("metrics.json", "class_metrics.csv", "confusion_matrix.csv", "resources.json"):
+                add(f"{zm['results_dir']}/{fn}", f"e2_topic/val_zero_shot/{fn}", "E2_Topic_val_zs", zm["run_id"])
+        e2_ce_p = e2_root / "candidate_eval_manifest.json"
+        if e2_ce_p.is_file():
+            cm = json.loads(e2_ce_p.read_text(encoding="utf-8"))
+            best_step = int(cm["best_global_step"])
+            add(f"{cm['results_dir']}/selection_summary.json", "e2_topic/val_qlora/selection_summary.json", "E2_Topic_val_qlora", cm["eval_run_id"])
+            for fn in ("metrics.json", "class_metrics.csv", "confusion_matrix.csv", "resources.json"):
+                add(
+                    f"{cm['results_dir']}/candidate_step_{best_step:06d}/{fn}",
+                    f"e2_topic/val_qlora/{fn}",
+                    "E2_Topic_val_qlora",
+                    cm["eval_run_id"],
+                )
+        add("results/e2_topic/official_test/test_summary.json", "e2_topic/official_test/test_summary.json", "E2_Topic_test", "official_test")
+        for sub in ("base_zero_shot", "qlora_best"):
+            for fn in ("metrics.json", "class_metrics.csv", "confusion_matrix.csv", "resources.json"):
+                add(f"results/e2_topic/official_test/{sub}/{fn}", f"e2_topic/official_test/{sub}/{fn}", "E2_Topic_test", "official_test")
+
+    # 9. E1 Model Card (for Demo info box on clean clone)
     entries.append(build_e1_model_card(root, out_root / "e1_model_card.json", machine_tokens))
 
     entries.sort(key=lambda e: e["path"])

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-27T15:25:47.231539+00:00",
+  "task": "topic_classification",
+  "package_name": "e2_qwen3b_topic_best_adapter.zip",
+  "local_archive_path": "dist/e2_qwen3b_topic_best_adapter.zip",
+  "extract_target_dir": "adapters/e2_uit_vsfc_topic_qwen3b_qlora_nf4/best_adapter",
+  "base_model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "base_model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "research_hash": "d7d842a3cfba0c30197ea1aa2f487a977c9112fa2fb3869f0acf8eadd3add441",
+  "directory_checksums_sha256": "2b859eee9b117380c1ac490ae69cf3dbdc41300af607f3bfad2da81da44bd108",
+  "archive_size_bytes": 55513284,
+  "archive_size_mib": 52.94,
+  "archive_sha256": "dbb868350e9ad66432fee3c7d2dba293ca0d2fc1b288360b173abf632f865a0e",
+  "files": [
+    {
+      "name": "adapter_config.json",
+      "size_bytes": 1292,
+      "sha256": "243168d7a52b514316a7f38f703d9ad98838df72501a621193d57488c57285de"
+    },
+    {
+      "name": "adapter_model.safetensors",
+      "size_bytes": 59933632,
+      "sha256": "fbd06b690984e512cfca6923ca7a23854e5f8f4d32701043eab0cbf649e26076"
+    },
+    {
+      "name": "candidate_metadata.json",
+      "size_bytes": 621,
+      "sha256": "dafe8bf3d415721bb665d2fa2f51a914764f99bc79b0cfbcf88a2f6f04b38e01"
+    },
+    {
+      "name": "checksums.sha256",
+      "size_bytes": 344,
+      "sha256": "2b859eee9b117380c1ac490ae69cf3dbdc41300af607f3bfad2da81da44bd108"
+    },
+    {
+      "name": "COMPLETE",
+      "size_bytes": 21,
+      "sha256": "b0563aa8b2cb4140b35037bd48e84a2e80476f4510b9eedf5b4caa3bc7b7647f"
+    },
+    {
+      "name": "README.md",
+      "size_bytes": 5202,
+      "sha256": "5c00115e2cbdde755d8d594780f29bdad34f16fafdd912478b06cf73c8813a16"
+    }
+  ]
+}

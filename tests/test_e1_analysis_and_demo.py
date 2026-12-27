@@ -163,6 +163,8 @@ class AnalysisAndTestEvalTests(unittest.TestCase):
             self.assertTrue(ex["sentence"].strip())
             self.assertIn("recorded_base_zero_shot_name", ex)
             self.assertIn("recorded_e1_qlora_name", ex)
+            self.assertIn(ex["true_topic_id"], (0, 1, 2, 3))
+            self.assertIn("recorded_e2_topic_name", ex)
 
     def test_load_real_benchmarks_prefers_reports_data_without_results_dir(self):
         """Chứng minh demo đọc được đầy đủ số liệu chỉ từ reports/data/ khi clone sạch không có results/."""
@@ -174,9 +176,11 @@ class AnalysisAndTestEvalTests(unittest.TestCase):
             self.assertEqual(bench["data_source"], "reports/data")
             self.assertGreaterEqual(len(bench["validation_rows"]), 9)
             self.assertGreaterEqual(len(bench["test_rows"]), 5)
+            self.assertEqual(len(bench["topic_rows"]), 4)
             self.assertAlmostEqual(bench["validation"]["e0_zero_shot"]["macro_f1"], 70.7954, places=3)
             self.assertAlmostEqual(bench["validation"]["e1_qlora"]["macro_f1"], 86.2613, places=3)
             self.assertAlmostEqual(bench["test"]["e1_qlora"]["macro_f1"], 84.0559, places=3)
+            self.assertAlmostEqual(bench["test"]["e2_topic_qlora"]["macro_f1"], 79.8846, places=3)
             self.assertIsNotNone(bench["model_info"])
             self.assertEqual(bench["model_info"]["lora_r"], 8)
 
@@ -229,7 +233,7 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
         self.assertEqual(bench["data_source"], "reports/data")
         self.assertAlmostEqual(bench["validation"]["e0_zero_shot"]["macro_f1"], 70.7954, places=3)
         self.assertAlmostEqual(bench["validation"]["e0_five_shot"]["macro_f1"], 70.9506, places=3)
-        self.assertGreaterEqual(len(bench["figures"]), 4)
+        self.assertGreaterEqual(len(bench["figures"]), 5)
 
         res_pred = self.fetch(
             "/api/predict",
@@ -240,9 +244,12 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
         pred = json.loads(res_pred.body.decode("utf-8"))
         self.assertEqual(pred["base_zero_shot"]["label_name"], "Tích cực")
         self.assertEqual(pred["e1_qlora"]["label_name"], "Tích cực")
+        self.assertEqual(pred["e2_topic_qlora"]["label_name"], "Giảng viên")
         self.assertIn("latency_ms", pred["base_zero_shot"])
         self.assertIn("confidence", pred["e1_qlora"])
+        self.assertIn("confidence", pred["e2_topic_qlora"])
         self.assertAlmostEqual(sum(pred["e1_qlora"]["confidence"]["probabilities"].values()), 1.0, places=4)
+        self.assertAlmostEqual(sum(pred["e2_topic_qlora"]["confidence"]["probabilities"].values()), 1.0, places=4)
 
         res_batch = self.fetch(
             "/api/batch",
@@ -254,6 +261,7 @@ class DemoAppTests(tornado.testing.AsyncHTTPTestCase):
         self.assertEqual(batch["count"], 2)
         self.assertEqual(batch["distribution"]["Tiêu cực"], 1)
         self.assertEqual(batch["distribution"]["Trung tính"], 1)
+        self.assertEqual(batch["topic_distribution"]["Cơ sở vật chất"], 1)
 
         res_fig = self.fetch("/figures/27_e1_confusion_matrix.png")
         self.assertEqual(res_fig.code, 200)

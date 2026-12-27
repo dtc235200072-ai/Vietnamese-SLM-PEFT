@@ -21,7 +21,7 @@
 \newcommand{\ClassName}{CNTT K22D}
 \newcommand{\RepoURL}{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT}
 
-% Đường dẫn tới toàn bộ 33 hình vẽ 300 DPI trong figures/
+% Đường dẫn tới toàn bộ 34 hình vẽ 300 DPI trong figures/
 \graphicspath{{../../figures/}}
 
 \hypersetup{
@@ -100,21 +100,21 @@ Nhóm chúng em xin trân trọng cảm ơn!
   \label{tab:task_allocation}
   \renewcommand{\arraystretch}{1.28}
   {\footnotesize
-  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}c@{}}
+  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}c@{}}
     \toprule
     \rowcolor{ictulight}
     \textbf{STT} & \textbf{Thành viên} & \textbf{Vai trò} & \textbf{Nhiệm vụ chính đảm nhiệm} & \textbf{Sản phẩm bàn giao} & \textbf{Hoàn thành} \\
     \midrule
-    1 & Hà Văn Cảnh & Nhóm trưởng, Kiến trúc \& Huấn luyện lõi &
-      Thiết kế giao thức chống rò rỉ dữ liệu, EDA \& tiền xử lý v1 (NB 00--02, kiểm định SHA-256); khảo sát khả thi GPU 6 GiB (Bước 13); triển khai E0 Zero/Five-shot, vòng lặp huấn luyện E1 QLoRA 3B (3 epoch), đánh giá Test 1 lần duy nhất và điều phối Git/CI. &
-      \ictupath{notebooks/00-02}\newline\ictupath{src/training/}\newline\ictupath{src/models/}\newline Báo cáo 13--16, Best Adapter E1 (\code{v1.0}). & 100\% \\
+    1 & Hà Văn Cảnh & Nhóm trưởng, Dữ liệu \& Huấn luyện mô hình &
+      Phân tích và tiền xử lý bộ dữ liệu UIT-VSFC (kiểm tra trùng lặp, chuẩn hóa dữ liệu); thiết kế câu lệnh tiếng Việt; thiết lập và chạy huấn luyện QLoRA cho hai tác vụ phân loại Cảm xúc và phân loại Chủ đề trên mô hình Qwen2.5-3B; tổng hợp kết quả đánh giá trên tập Test và quản lý kho mã nguồn. &
+      \ictupath{notebooks/00-02}\newline\ictupath{src/training/}\newline\ictupath{scripts/run_e2_topic.py}\newline 2 Adapter E1 \& E2 (57,16 MiB/tác vụ). & 100\% \\
     \midrule
-    2 & \MemberTwo & Đối chứng Encoder, Phân tích lỗi \& Ablation &
-      Xây dựng và huấn luyện baseline đối chứng B1 PhoBERT-base (3 seed 42/43/44, tách từ \code{underthesea}); thực hiện phân tích lỗi định lượng \& gán mã định tính 46/46 lỗi Trung tính (Bước 18); thiết kế và chạy nghiên cứu cắt bỏ A0--A3 cùng phép thử phần cứng BF16 A4 (Bước 19). &
+    2 & \MemberTwo & Đối chứng mô hình, Thử nghiệm cấu hình \& Phân tích lỗi &
+      Xây dựng và huấn luyện mô hình đối chứng PhoBERT-base để so sánh hiệu quả; thực nghiệm thay đổi cấu hình LoRA (hạng $r = 4, 8, 16$, vị trí gắn lớp và thử nghiệm bộ nhớ 16-bit); phân tích chi tiết các lỗi dự đoán sai (đặc biệt lớp Trung tính và phân bố theo chủ đề) cùng kiểm định thống kê kết quả. &
       \ictupath{scripts/train_uit_vsfc_phobert.py}\newline\ictupath{analyze_errors.py}\newline\ictupath{run_peft_ablation.py}\newline\ictupath{probe_a4_bf16_feasibility.py}\newline Báo cáo 17--19. & 100\% \\
     \midrule
-    3 & \MemberThree & Quy mô SLM, Demo GPU, Kiểm thử \& Báo cáo &
-      Thực nghiệm khảo sát quy mô \code{Qwen2.5-0.5B / 1.5B} (Bước 20); xuất gói dữ liệu tổng hợp nhẹ \code{reports/data/}, đóng gói adapter SHA-256; phát triển ứng dụng Web Demo GPU (\code{demo/app.py}); hoàn thiện bộ kiểm thử CPU (330 ca), bộ kiểm chứng số liệu (102/102), báo cáo LaTeX/Word và slide bảo vệ. &
+    3 & \MemberThree & Quy mô mô hình, Ứng dụng Demo, Kiểm thử \& Báo cáo &
+      Khảo sát và so sánh hiệu năng giữa các cỡ mô hình Qwen2.5 (0.5B, 1.5B, 3B); xây dựng ứng dụng Web Demo chuyển đổi hai adapter Cảm xúc và Chủ đề trên cùng một nền 6 GiB (có xử lý lô và xuất CSV); kiểm thử tự động mã nguồn, đóng gói dữ liệu kết quả, hoàn thiện báo cáo và slide bảo vệ. &
       \ictupath{run_model_scale.py}\newline\ictupath{demo/app.py}\newline\ictupath{reports/data/}\newline\ictupath{verify_report_numbers.py}\newline\ictupath{reports/latex/}, 14 slide. & 100\% \\
     \bottomrule
   \end{tabularx}}
@@ -123,10 +123,10 @@ Nhóm chúng em xin trân trọng cảm ơn!
 % --- TÓM TẮT ---
 \frontchapter{TÓM TẮT}
 
-Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nhỏ (SLM) họ \code{Qwen2.5-Instruct} cho bài toán phân loại cảm xúc tiếng Việt trên bộ dữ liệu UIT-VSFC (16.175 phản hồi sinh viên, ba lớp mất cân bằng mạnh $12{,}32\times$) trong điều kiện phần cứng hạn chế 6 GiB VRAM (RTX 4050 Laptop). Sử dụng QLoRA (lượng tử hóa NF4 4-bit kép, tính toán BF16, LoRA $r=8$, $\alpha=16$, 7 lớp chiếu, Completion-only Loss) chỉ cập nhật 14.966.784 tham số (0,4827\% tổng 3,10 tỷ tham số), mô hình \textbf{E1 QLoRA (3B)} nâng Macro-F1 trên Validation ($N = 1.583$) từ 70,80\% (Zero-shot) và 70,95\% (Five-shot) lên \textbf{86,26\%} (Accuracy 95,26\%, F1 Trung tính 65,67\%). Khi đánh giá duy nhất một lần trên tập Test độc lập ($N = 3.166$), E1 đạt Macro-F1 \textbf{84,06\%} (+14,74 điểm so với Base Zero-shot 69,32\%, CI 95\% [+12,14; +17,35], McNemar $p = 1{,}56\times 10^{-79}$, 0 đầu ra sai định dạng) và tương đương về mặt thống kê với baseline encoder fine-tune toàn phần \textbf{B1 PhoBERT-base} (84,53\%, $\Delta =$ −0,48 điểm, CI 95\% [−2,35; +1,39], $p =$ 0,51). Nghiên cứu cắt bỏ A0--A4 chứng minh NF4 là điều kiện phần cứng bắt buộc trên GPU 6 GiB, còn khảo sát quy mô 0.5B / 1.5B / 3B cho thấy QLoRA đưa cả ba quy mô lên vùng 83,52\%--84,06\% Macro-F1 trên Test với dung lượng adapter chỉ 16,82--57,16 MiB.
+Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nhỏ (SLM) họ \code{Qwen2.5-Instruct} cho xử lý ngôn ngữ tiếng Việt trên bộ dữ liệu UIT-VSFC (16.175 phản hồi sinh viên với hai tác vụ phân loại mất cân bằng: \textbf{Cảm xúc 3 lớp} $\text{IR} = 12{,}32\times$ và \textbf{Chủ đề 4 lớp} $\text{IR} = 16{,}43\times$) trong giới hạn phần cứng 6 GiB VRAM (RTX 4050 Laptop). Sử dụng QLoRA (lượng tử hóa NF4 4-bit kép, tính toán BF16, LoRA $r=8$, $\alpha=16$, 7 lớp chiếu, Completion-only Loss) chỉ cập nhật 14.966.784 tham số (0,4827\% tổng 3,10 tỷ tham số) cho mỗi tác vụ: ở tác vụ \textbf{Cảm xúc (E1)}, mô hình nâng Macro-F1 Validation ($N = 1.583$) từ 70,80\% (Zero-shot) và 70,95\% (Five-shot) lên \textbf{86,26\%} (Accuracy 95,26\%, F1 Trung tính 65,67\%), và trên tập Test độc lập ($N = 3.166$) đạt \textbf{84,06\%} (+14,74 điểm so với Base Zero-shot 69,32\%, CI 95\% [+12,14; +17,35], McNemar $p = 1{,}56\times 10^{-79}$, 0 lỗi định dạng), tương đương thống kê với fine-tune toàn phần \textbf{B1 PhoBERT-base} (84,53\%, $\Delta =$ −0,48 điểm, CI 95\% [−2,35; +1,39], $p =$ 0,51); ở tác vụ \textbf{Chủ đề 4 lớp (E2)}, QLoRA nâng Macro-F1 Test từ 64,20\% lên \textbf{79,88\%} (+15,69 điểm, CI 95\% [+13,15; +18,31], $p = 7{,}39\times 10^{-44}$, Accuracy 89,20\%, 0 lỗi), chỉ tốn tổng \textbf{114,32 MiB} cho cả hai adapter chia sẻ chung 1 nền NF4 thay vì 1.033,90 MiB của hai mô hình PhoBERT riêng biệt. Nghiên cứu cắt bỏ A0--A4 chứng minh NF4 là điều kiện phần cứng bắt buộc trên GPU 6 GiB, còn khảo sát quy mô 0.5B / 1.5B / 3B cho thấy QLoRA đưa cả ba quy mô lên vùng 83,52\%--84,06\% Macro-F1 Test với dung lượng adapter chỉ 16,82--57,16 MiB.
 
 \vspace{0.5cm}
-\noindent\textbf{Từ khóa:} Mô hình ngôn ngữ nhỏ (SLM), Tinh chỉnh tham số hiệu quả (PEFT), QLoRA, NF4 4-bit, Phân loại cảm xúc tiếng Việt, UIT-VSFC, Qwen2.5-Instruct, PhoBERT.
+\noindent\textbf{Từ khóa:} Mô hình ngôn ngữ nhỏ (SLM), Tinh chỉnh tham số hiệu quả (PEFT), QLoRA, NF4 4-bit, Đa tác vụ Cảm xúc \& Chủ đề tiếng Việt, UIT-VSFC, Qwen2.5-Instruct, PhoBERT.
 
 % --- DANH MỤC CHỮ VIẾT TẮT ---
 \frontchapter{DANH MỤC CHỮ VIẾT TẮT VÀ KÝ HIỆU}
@@ -193,7 +193,7 @@ Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nh�
   Lượng tử hóa 4-bit chuẩn & 4-bit NormalFloat & NF4 & Kiểu lượng tử hóa 4-bit phân bố theo phân vị chuẩn tắc $\mathcal{N}(0,1)$, giúp nén trọng số nền 3B xuống $\approx 1{,}95$ GiB VRAM. \\
   Lượng tử hóa kép & Double Quantization & --- & Lượng tử hóa lần hai các hằng số tỷ lệ \code{FP32} sang 8-bit theo khối 256, tiết kiệm thêm $\approx 0{,}37$ bit/tham số. \\
   Tính toán hỗn hợp & Mixed-Precision Compute & BF16/FP32 & Giải lượng tử động trọng số nền sang \code{BF16} khi lan truyền trong khi giữ nhánh adapter và trạng thái AdamW ở \code{FP32}. \\
-  Mất mát phần trả lời & Completion-only Loss & --- & Chỉ tính Cross-Entropy trên 4 token nhãn đích + \code{<|im\_end|>}, che toàn bộ tiền tố prompt và PAD bằng nhãn bỏ qua $-100$. \\
+  Mất mát phần trả lời & Completion-only Loss & --- & Chỉ tính Cross-Entropy trên các token nhãn đích + \code{<|im\_end|>} (4 token ở Cảm xúc; 3--6 token ở Chủ đề), che tiền tố prompt và PAD bằng $-100$. \\
   Đệm động theo lô & Dynamic Padding & --- & Đệm chuỗi tới độ dài lớn nhất của từng micro-batch thay vì đệm cố định 256 (giảm 66,27\% vị trí PAD lãng phí). \\
   Tích lũy gradient chuẩn hóa token & Token-Normalized Grad. Accum. & --- & Nhân ngược mất mát từng micro-batch với tỷ trọng $T_m / T_{\text{win}}$ để tổng gradient lô hiệu dụng $2 \times 8 = 16$ hoàn toàn chính xác. \\
   Lưu điểm kiểm tra kích hoạt & Gradient Checkpointing & --- & Không lưu toàn bộ kích hoạt trung gian khi forward mà tính lại lúc backward để giữ đỉnh VRAM dưới 6 GiB. \\
@@ -201,14 +201,14 @@ Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nh�
   Chú ý truy vấn nhóm & Grouped-Query Attention & GQA & Chia sẻ chung các đầu khóa/giá trị (KV heads) giữa nhiều đầu truy vấn (Q heads) để giảm mạnh bộ nhớ KV-cache. \\
   Chuẩn hóa RMS & Root Mean Square Norm & RMSNorm & Chuẩn hóa vector ẩn theo căn bậc hai trung bình bình phương mà không cần tính kỳ vọng, ổn định lan truyền sâu. \\
   Học không mẫu / ít mẫu & Zero-shot / Five-shot Prompting & E0 & Suy luận trực tiếp bằng prompt tiếng Việt không cập nhật trọng số (0 ví dụ hoặc 5 ví dụ phân tầng rút từ Train v1). \\
-  Khớp nhãn toàn chuỗi & Exact-Match Label Parser & --- & Chuẩn hóa \code{NFC $\to$ strip $\to$ casefold} và yêu cầu đầu ra khớp toàn chuỗi đúng 1 trong 3 tên nhãn hợp lệ; sai định dạng gán $-1$. \\
+  Khớp nhãn toàn chuỗi & Exact-Match Label Parser & --- & Chuẩn hóa \code{NFC $\to$ strip $\to$ casefold} và yêu cầu đầu ra khớp toàn chuỗi đúng 1 nhãn hợp lệ (3 nhãn Cảm xúc hoặc 4 nhãn Chủ đề); sai định dạng gán $-1$. \\
   Trung bình F1 theo lớp & Macro-averaged F1 & Macro-F1 & Trung bình cộng không trọng số của F1 ba lớp; chỉ số đánh giá chính nhằm không che khuất lớp thiểu số Trung tính (4,01\%). \\
   Bootstrap ghép cặp & Paired Bootstrap Resampling & --- & Lấy mẫu lại có hoàn lại 10.000 lần (PCG64 seed 42) trên cùng chỉ số mẫu để ước lượng khoảng tin cậy 95\% hiệu $\Delta$ Macro-F1. \\
   Kiểm định McNemar hai phía & Exact Two-sided McNemar Test & --- & Kiểm định nhị thức chính xác trên hai ô bất đồng đúng/sai giữa hai mô hình đánh giá trên cùng tập mẫu. \\
   Chống rò rỉ dữ liệu & Anti-Leakage Protocol & --- & Cách ly tuyệt đối tập Test ($N=3.166$): không dùng Test để phân tích, chọn ngưỡng hay chọn cấu hình; chỉ mở đúng 1 lần cuối. \\
   Mã băm nghiên cứu & Research Hash & SHA-256 & Mã băm 64 ký tự khóa toàn bộ siêu tham số, phiên bản dữ liệu v1 và revision mô hình trước khi chạy GPU. \\
   Tràn bộ nhớ hệ thống & CUDA Sysmem Fallback & --- & Cơ chế trình điều khiển Windows chuyển phần VRAM vượt trần vật lý (6.141 MiB) sang RAM chung, ghi nhận ở phép thử A4 BF16. \\
-  Bật/tắt nóng adapter & Runtime Adapter Switching & --- & Sử dụng ngữ cảnh \code{model.disable\_adapter()} trong \code{peft} để so sánh Base Zero-shot và E1 QLoRA trên cùng một bản nền NF4 duy nhất. \\
+  Chuyển nóng đa adapter & Runtime Adapter Switching & --- & Dùng \code{disable\_adapter()} và \code{set\_adapter("default" / "topic")} trong \code{peft} để chạy Base Zero-shot, E1 Cảm xúc và E2 Chủ đề trên cùng 1 nền NF4. \\
 \end{longtable}
 }
 
@@ -239,7 +239,7 @@ Nghiên cứu khảo sát khả năng thích nghi các mô hình ngôn ngữ nh�
 
 \section{Đặt vấn đề và động lực nghiên cứu}
 
-Phân tích cảm xúc văn bản tiếng Việt giữ vai trò quan trọng trong nhiều hệ thống thực tế như tổng hợp đánh giá giảng dạy đại học, giám sát chất lượng dịch vụ và lắng nghe phản hồi người dùng. Trên bộ dữ liệu chuẩn \code{UIT-VSFC} (Vietnamese Students' Feedback Corpus)~\cite{nguyen2018}, bài toán phân loại phản hồi sinh viên vào ba sắc thái (\code{Tiêu cực}, \code{Trung tính}, \code{Tích cực}) đặt ra đồng thời ba thách thức điển hình của học máy ứng dụng:
+Phân tích văn bản tiếng Việt giữ vai trò quan trọng trong nhiều hệ thống thực tế như tổng hợp đánh giá giảng dạy đại học, phân tuyến phản hồi theo phòng ban và giám sát chất lượng dịch vụ. Trên bộ dữ liệu chuẩn \code{UIT-VSFC} (Vietnamese Students' Feedback Corpus)~\cite{nguyen2018}, bài toán phân loại đồng thời phản hồi sinh viên theo \textbf{3 sắc thái cảm xúc} (\code{Tiêu cực}, \code{Trung tính}, \code{Tích cực}) và \textbf{4 chủ đề} (\code{Giảng viên}, \code{Chương trình đào tạo}, \code{Cơ sở vật chất}, \code{Khác}) đặt ra ba thách thức điển hình của học máy ứng dụng:
 
 \begin{enumerate}
   \item \textbf{Mất cân bằng lớp cực đoan:} Lớp \code{Trung tính} chỉ chiếm 4,01\% tập huấn luyện (458/11.424 mẫu, tỷ số mất cân bằng $\text{IR} = 12{,}32\times$). Nếu chỉ tối ưu hoặc đánh giá theo Accuracy hay Weighted-F1, mô hình có thể đạt trên 90\% trong khi gần như bỏ sót hoàn toàn lớp thiểu số.
@@ -269,8 +269,8 @@ Sự xuất hiện của các \textbf{mô hình ngôn ngữ nhỏ (Small Languag
 \section{Đối tượng, phạm vi và yêu cầu nghiệm thu kỹ thuật}
 
 \begin{itemize}
-  \item \textbf{Bộ dữ liệu chuẩn:} \code{UIT-VSFC}~\cite{nguyen2018} (16.175 phản hồi sinh viên tiếng Việt, giữ nguyên phân chia Train / Validation / Test chính thức, dùng \code{sentence} làm đầu vào và \code{sentiment} 3 lớp làm nhãn đích).
-  \item \textbf{Đối tượng mô hình:} Ba quy mô SLM họ \code{Qwen2.5-Instruct} (0.5B, 1.5B, 3B)~\cite{qwen2024} thích nghi bằng QLoRA NF4, đối chứng với Zero-shot, Five-shot và encoder đơn ngữ tiếng Việt \code{vinai/phobert-base}~\cite{nguyen2020} (135M tham số) tinh chỉnh toàn phần.
+  \item \textbf{Bộ dữ liệu chuẩn:} \code{UIT-VSFC}~\cite{nguyen2018} (16.175 phản hồi sinh viên tiếng Việt, giữ nguyên phân chia Train / Validation / Test chính thức, dùng \code{sentence} làm đầu vào với hai nhãn đích độc lập là \code{sentiment} 3 lớp và \code{topic} 4 lớp).
+  \item \textbf{Đối tượng mô hình:} Ba quy mô SLM họ \code{Qwen2.5-Instruct} (0.5B, 1.5B, 3B)~\cite{qwen2024} thích nghi bằng QLoRA NF4 (gồm cả hai adapter chuyên biệt \code{E1 Cảm xúc} và \code{E2 Chủ đề} trên cùng 1 nền 3B NF4), đối chứng với Zero-shot, Five-shot và encoder đơn ngữ tiếng Việt \code{vinai/phobert-base}~\cite{nguyen2020} (135M tham số) tinh chỉnh toàn phần.
   \item \textbf{Phạm vi phần cứng:} Mọi thực nghiệm huấn luyện, đánh giá và ứng dụng Demo chạy ngoại tuyến trên cùng hệ thống Windows 64-bit với GPU \code{NVIDIA GeForce RTX 4050 Laptop (6 GiB VRAM)} và 16 GB RAM.
 \end{itemize}
 
@@ -288,11 +288,11 @@ Sự xuất hiện của các \textbf{mô hình ngôn ngữ nhỏ (Small Languag
     \textbf{Mã} & \textbf{Tiêu chuẩn nghiệm thu} & \textbf{Yêu cầu định lượng / kỹ thuật} & \textbf{Cơ chế kiểm chứng} \\
     \midrule
     TC1 & Toàn vẹn \& chống rò rỉ dữ liệu & Bảo toàn nguyên vẹn \code{data/raw/}; kiểm tra 0 câu giao nhau giữa 3 tập; chỉ mở tập Test đúng 1 lần cho mỗi mô hình đã khóa. & SHA-256 + khóa cứng trong script đánh giá Test \\
-    TC2 & Tính ổn định trên GPU 6 GiB & Huấn luyện trọn 3 epoch (2.142 bước) 0 OOM, 0 NaN/Inf, không rò gradient sang nền NF4, hỗ trợ \code{--resume} nguyên tử. & Khảo sát Bước 13 + kiểm định trạng thái AdamW từng bước \\
+    TC2 & Tính ổn định trên GPU 6 GiB & Huấn luyện trọn 3 epoch (2.142 bước) cho cả E1 và E2 với 0 OOM, 0 NaN/Inf, không rò gradient sang nền NF4, hỗ trợ \code{--resume} nguyên tử. & Khảo sát Bước 13 + kiểm định trạng thái AdamW từng bước \\
     TC3 & Chặt chẽ thống kê & Mọi so sánh cặp mô hình có CI 95\% bootstrap ghép cặp 10.000 lần và kiểm định McNemar chính xác hai phía. & Hàm \code{paired\_comparison} + test tái lập E0 \\
-    TC4 & Khớp 100\% số liệu báo cáo & Không tạo số liệu giả; mọi chỉ số chính trong báo cáo khớp tuyệt đối với tệp JSON/CSV trong \code{reports/data/}. & \code{verify\_report\_numbers.py} (102/102 chỉ số) \\
-    TC5 & Kiểm thử tự động \& tái lập & Toàn bộ lõi xử lý, huấn luyện, đánh giá, phân tích và Demo có bộ unit test CPU chạy ngoại tuyến đạt 100\%. & 27 module \code{unittest} (330/330 ca đạt) \\
-    TC6 & Ứng dụng Demo triển khai thực & Nạp 1 nền NF4 6 GiB, bật/tắt adapter trực tiếp so sánh Base vs E1, có độ tin cậy 3 lớp và chế độ \code{--mock} trên clean clone. & \code{demo/app.py} + kiểm tra trên GPU \& clean clone \\
+    TC4 & Khớp 100\% số liệu báo cáo & Không tạo số liệu giả; mọi chỉ số chính trong báo cáo khớp tuyệt đối với tệp JSON/CSV trong \code{reports/data/}. & \code{verify\_report\_numbers.py} (116/116 chỉ số) \\
+    TC5 & Kiểm thử tự động \& tái lập & Toàn bộ lõi xử lý, huấn luyện E1/E2, đánh giá, phân tích và Demo có bộ unit test CPU chạy ngoại tuyến đạt 100\%. & 28 module \code{unittest} (336/336 ca đạt) \\
+    TC6 & Ứng dụng Demo 2 Adapter thực & Nạp 1 nền NF4 6 GiB + 2 adapter (Cảm xúc \& Chủ đề), chuyển nóng trực tiếp so sánh Base vs QLoRA, xuất CSV và hỗ trợ \code{--mock}. & \code{demo/app.py} + kiểm tra trên GPU \& clean clone \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -301,15 +301,15 @@ Sự xuất hiện của các \textbf{mô hình ngôn ngữ nhỏ (Small Languag
 
 \begin{enumerate}
   \item \textbf{Quy trình thực nghiệm chặt chẽ, chống rò rỉ và tái lập cao:} Tách hoàn toàn phân tích/tiền xử lý v1 (xác minh SHA-256), khóa giao thức trước mỗi thực nghiệm bằng \code{research\_hash}, chọn cấu hình trên Validation và đánh giá Test \textbf{duy nhất một lần} cho từng mô hình đã khóa, kèm kiểm định bootstrap 10.000 lần~\cite{efron1993} và McNemar hai phía~\cite{mcnemar1947}.
-  \item \textbf{Đánh giá toàn diện nhiều trục trên tiếng Việt bản địa:} Bao phủ đầy đủ E0 (Zero-shot, Five-shot), E1 QLoRA (3B), B1 PhoBERT-base (3 seed), phân tích lỗi định lượng và định tính 100\% lỗi Trung tính Validation, nghiên cứu cắt bỏ A0--A4 (kèm bằng chứng phần cứng \code{SYSMEM\_FALLBACK} cho A4) và khảo sát 3 quy mô mô hình 0.5B / 1.5B / 3B.
-  \item \textbf{Hệ sinh thái mã nguồn kiểm thử và ứng dụng Demo GPU:} Đóng gói dữ liệu tổng hợp nhẹ trong \code{reports/data/} ($< 5$ MB), phát hành gói Best Adapter kèm SHA-256 tại GitHub Releases \code{v1.0}, xây dựng 330 ca kiểm thử CPU tự động, kiểm chứng 102/102 con số báo cáo và phát triển ứng dụng Web Demo \code{demo/app.py} bật/tắt adapter tức thời trên GPU 6 GiB.
+  \item \textbf{Đánh giá toàn diện đa trục và đa tác vụ trên tiếng Việt bản địa:} Bao phủ đầy đủ E0 (Zero-shot, Five-shot), E1 Cảm xúc 3 lớp (3B), E2 Chủ đề 4 lớp (3B), B1 PhoBERT-base (3 seed), phân tích lỗi định lượng và định tính 100\% lỗi Trung tính Validation, nghiên cứu cắt bỏ A0--A4 (kèm bằng chứng phần cứng \code{SYSMEM\_FALLBACK} cho A4) và khảo sát 3 quy mô mô hình 0.5B / 1.5B / 3B.
+  \item \textbf{Hệ sinh thái mã nguồn kiểm thử và ứng dụng Demo 2 Adapter trên GPU:} Đóng gói dữ liệu tổng hợp nhẹ trong \code{reports/data/} ($< 5$ MB), đóng gói 2 Best Adapter E1 \& E2 kèm SHA-256 (tổng 114,32 MiB trên 1 nền NF4), xây dựng 336 ca kiểm thử CPU tự động, kiểm chứng 116/116 con số báo cáo và phát triển ứng dụng Web Demo \code{demo/app.py} chuyển nóng đồng thời Cảm xúc \& Chủ đề trên GPU 6 GiB.
 \end{enumerate}
 
 \section{Bố cục báo cáo}
 
-Ngoài phần mở đầu, tài liệu tham khảo và phụ lục, nội dung chính của báo cáo gồm 5 chương: \textbf{Chương 1} trình bày bối cảnh bài toán, 10 câu hỏi nghiên cứu và tiêu chuẩn nghiệm thu; \textbf{Chương 2} hệ thống hóa cơ sở toán học của Transformer Decoder hiện đại, LoRA, QLoRA, AdamW, Completion-only Loss, phân rã tham số kiến trúc Qwen2.5, hệ chỉ số mất cân bằng và nghiên cứu liên quan trên UIT-VSFC; \textbf{Chương 3} mô tả phân tích khám phá dữ liệu, tiền xử lý v1, thiết kế prompt Zero/Five-shot, khảo sát khả thi phần cứng GPU 6 GiB và thuật toán huấn luyện QLoRA; \textbf{Chương 4} báo cáo chi tiết kết quả Validation/Test, đối chứng PhoBERT, phân tích lỗi định lượng/định tính kèm ví dụ tiếng Việt thực tế, cắt bỏ A0--A4, khảo sát quy mô 0.5B--3B, ứng dụng Demo, kiểm thử phần mềm và thảo luận đánh đổi; \textbf{Chương 5} tổng kết câu trả lời cho 10 câu hỏi nghiên cứu, 7 giới hạn trung thực và hướng mở rộng.
+Ngoài phần mở đầu, tài liệu tham khảo và phụ lục, nội dung chính của báo cáo gồm 5 chương: \textbf{Chương 1} trình bày bối cảnh bài toán, 10 câu hỏi nghiên cứu và tiêu chuẩn nghiệm thu; \textbf{Chương 2} hệ thống hóa cơ sở toán học của Transformer Decoder hiện đại, LoRA, QLoRA, AdamW, Completion-only Loss, phân rã tham số kiến trúc Qwen2.5, hệ chỉ số mất cân bằng và nghiên cứu liên quan trên UIT-VSFC; \textbf{Chương 3} mô tả phân tích khám phá dữ liệu, tiền xử lý v1, thiết kế prompt cho cả hai tác vụ, khảo sát khả thi phần cứng GPU 6 GiB và thuật toán huấn luyện QLoRA; \textbf{Chương 4} báo cáo chi tiết kết quả Validation/Test, đối chứng PhoBERT, phân tích lỗi định lượng/định tính kèm ví dụ tiếng Việt thực tế, cắt bỏ A0--A4, khảo sát quy mô 0.5B--3B, tác vụ E2 Chủ đề 4 lớp, ứng dụng Demo 2 Adapter, kiểm thử phần mềm và thảo luận đánh đổi; \textbf{Chương 5} tổng kết câu trả lời cho 10 câu hỏi nghiên cứu, 7 giới hạn trung thực và hướng mở rộng.
 
-\medskip\noindent\textbf{Tổng kết chương.} Chương 1 đã xác định rõ ba thách thức cốt lõi của bài toán phân loại cảm xúc tiếng Việt trên phần cứng phổ thông 6 GiB VRAM, cụ thể hóa thành 10 câu hỏi nghiên cứu (\code{RQ1--RQ10}) cùng 6 tiêu chuẩn nghiệm thu kỹ thuật (\code{TC1--TC6}). Chương 2 tiếp theo hệ thống hóa cơ sở toán học của họ kiến trúc \code{Qwen2.5-Instruct}, kỹ thuật lượng tử hóa NF4 trong QLoRA, cơ chế Completion-only Loss và bối cảnh các công trình liên quan trên UIT-VSFC.
+\medskip\noindent\textbf{Tổng kết chương.} Chương 1 đã xác định rõ ba thách thức cốt lõi của bài toán xử lý ngôn ngữ tiếng Việt đa tác vụ trên phần cứng phổ thông 6 GiB VRAM, cụ thể hóa thành 10 câu hỏi nghiên cứu (\code{RQ1--RQ10}) cùng 6 tiêu chuẩn nghiệm thu kỹ thuật (\code{TC1--TC6}). Chương 2 tiếp theo hệ thống hóa cơ sở toán học của họ kiến trúc \code{Qwen2.5-Instruct}, kỹ thuật lượng tử hóa NF4 trong QLoRA, cơ chế Completion-only Loss và bối cảnh các công trình liên quan trên UIT-VSFC.
 
 % ============================================================================
 % CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ NGHIÊN CỨU LIÊN QUAN
@@ -476,12 +476,12 @@ Bảng~\ref{tab:lora_breakdown} trình bày phân rã chính xác kích thước
   \end{tabular}}
 \end{table}
 
-Ba lớp chiếu MLP SwiGLU chiếm tới \textbf{75,37\%} tổng ngân sách tham số LoRA trên \code{Qwen2.5-3B}, trong khi 4 lớp Attention chỉ chiếm 24,63\% — lý giải trực tiếp vì sao biến thể cắt bỏ \code{A3} (chỉ giữ 4 Attention) giảm dung lượng adapter hơn $4\times$ (57,16 xuống 14,10 MiB). Hình~\ref{fig:qlora_arch} minh họa toàn bộ kiến trúc QLoRA NF4 4-bit gắn trên 7 lớp chiếu, vùng giám sát Completion-only Loss và cơ chế chuyển đổi nóng \code{disable\_adapter()} trên GPU 6 GiB.
+Ba lớp chiếu MLP SwiGLU chiếm tới \textbf{75,37\%} tổng ngân sách tham số LoRA trên \code{Qwen2.5-3B}, trong khi 4 lớp Attention chỉ chiếm 24,63\% — lý giải trực tiếp vì sao biến thể cắt bỏ \code{A3} (chỉ giữ 4 Attention) giảm dung lượng adapter hơn $4\times$ (57,16 xuống 14,10 MiB). Hình~\ref{fig:qlora_arch} minh họa toàn bộ kiến trúc QLoRA NF4 4-bit gắn trên 7 lớp chiếu, vùng giám sát Completion-only Loss và cơ chế chuyển nóng 2 adapter (\code{E1 Cảm xúc} và \code{E2 Chủ đề}) qua \code{disable\_adapter()} / \code{set\_adapter()} trên cùng một nền NF4 6 GiB.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.98\textwidth]{40_qlora_architecture_and_demo_switch.png}
-  \caption[Kiến trúc QLoRA NF4 4-bit trên 7 lớp chiếu và cơ chế \code{disable\_adapter()}]{Kiến trúc QLoRA NF4 4-bit trên 7 lớp chiếu \code{Qwen2.5-3B} và cơ chế chuyển đổi \code{disable\_adapter()}.}
+  \caption[Kiến trúc QLoRA NF4 4-bit và chuyển nóng 2 Adapter E1/E2]{Kiến trúc QLoRA NF4 4-bit trên 7 lớp chiếu \code{Qwen2.5-3B} và cơ chế chuyển nóng 2 adapter (E1 Cảm xúc \& E2 Chủ đề) trên 1 nền NF4.}
   \label{fig:qlora_arch}
 \end{figure}
 
@@ -569,7 +569,7 @@ Nguồn dữ liệu chính thức là \code{uitnlp/vietnamese\_students\_feedbac
   \end{tabular}}
 \end{table}
 
-Lớp \code{Trung tính} là lớp thiểu số cực mạnh (4,01\% trên Train, chỉ 73 mẫu trên Validation và 167 mẫu trên Test; tỷ lệ lớp lớn nhất / nhỏ nhất trên Train gốc là 12,320961, sau tách mâu thuẫn là 12,318777). Chênh lệch tuyệt đối lớn nhất giữa tỷ lệ cùng lớp ở Train và Validation là 2,07 điểm phần trăm, xác nhận hai tập phân bố khá đồng đều.
+Lớp \code{Trung tính} là lớp thiểu số cực mạnh (4,01\% trên Train, chỉ 73 mẫu trên Validation và 167 mẫu trên Test; tỷ lệ lớp lớn nhất / nhỏ nhất trên Train gốc là 12,320961, sau tách mâu thuẫn là 12,318777). Chênh lệch tuyệt đối lớn nhất giữa tỷ lệ cùng lớp ở Train và Validation là 2,07 điểm phần trăm, xác nhận hai tập phân bố khá đồng đều. Song song với nhãn cảm xúc, cột \code{topic} 4 lớp của UIT-VSFC (\textbf{0 = Giảng viên}, \textbf{1 = Chương trình đào tạo}, \textbf{2 = Cơ sở vật chất}, \textbf{3 = Khác}) cũng mất cân bằng rất mạnh ($\text{IR} = 16{,}43\times$ trên Train v1: 8.164 / 2.201 / 497 / 562; Validation: 1.151 / 267 / 70 / 95; Test: 2.290 / 572 / 145 / 159), tạo điều kiện lý tưởng để kiểm chứng tính tái sử dụng của cùng một nền SLM NF4 qua nhiều adapter tác vụ.
 
 \begin{figure}[htbp]
   \centering
@@ -706,7 +706,7 @@ Trên Validation (1.583 mẫu), chuỗi suy luận dài trung bình 80,58 token 
 \FloatBarrier
 \section{Quy trình tổng thể và thiết kế Prompt (Zero-shot, Five-shot)}
 
-Hình~\ref{fig:research_pipeline} mô tả toàn bộ đường ống nghiên cứu 4 giai đoạn chống rò rỉ dữ liệu được khóa chặt từ dữ liệu thô, tiền xử lý v1, 5 trục thực nghiệm GPU cho tới bước kiểm định tự động và triển khai ứng dụng Demo.
+Hình~\ref{fig:research_pipeline} mô tả toàn bộ đường ống nghiên cứu 4 giai đoạn chống rò rỉ dữ liệu được khóa chặt từ dữ liệu thô, tiền xử lý v1, 6 trục thực nghiệm GPU (bao gồm cả hai tác vụ E1 Cảm xúc và E2 Chủ đề) cho tới bước kiểm định tự động và triển khai ứng dụng Demo 2 Adapter.
 
 \begin{figure}[htbp]
   \centering
@@ -715,11 +715,10 @@ Hình~\ref{fig:research_pipeline} mô tả toàn bộ đường ống nghiên c�
   \label{fig:research_pipeline}
 \end{figure}
 
-Mọi thực nghiệm SLM sử dụng đúng một mẫu prompt tiếng Việt kết xuất qua \code{apply\_chat\_template} mặc định của \code{Qwen2.5-Instruct}:
+Mọi thực nghiệm SLM sử dụng khuôn mẫu prompt tiếng Việt chuẩn hóa kết xuất qua \code{apply\_chat\_template} mặc định của \code{Qwen2.5-Instruct} cho từng tác vụ:
 \begin{itemize}
-  \item \textbf{System:} \textit{“Bạn là hệ thống phân loại cảm xúc tiếng Việt.”}
-  \item \textbf{User:} \textit{“Hãy phân loại cảm xúc của phản hồi sau thành / một trong ba nhãn: Tiêu cực, Trung tính, Tích cực. / Chỉ trả về tên nhãn. / Phản hồi: \{sentence\}”}
-  \item \textbf{Assistant (chỉ khi huấn luyện / tính Validation loss):} tên lớp chính xác (\code{Tiêu cực}, \code{Trung tính} hoặc \code{Tích cực}) theo sau bởi token kết thúc lượt \code{<|im\_end|>} (ID \code{151645}).
+  \item \textbf{Tác vụ Cảm xúc 3 lớp (E0 / E1 / A0--A3 / 0.5B--1.5B):} \textit{System:} “Bạn là hệ thống phân loại cảm xúc tiếng Việt.”; \textit{User:} “Hãy phân loại cảm xúc của phản hồi sau thành / một trong ba nhãn: Tiêu cực, Trung tính, Tích cực. / Chỉ trả về tên nhãn. / Phản hồi: \{sentence\}”; \textit{Assistant:} tên lớp chính xác + \code{<|im\_end|>} (ID \code{151645}; chuỗi huấn luyện dài nhất 246 token $\le 256$).
+  \item \textbf{Tác vụ Chủ đề 4 lớp (E2):} \textit{System:} “Bạn là hệ thống phân loại chủ đề tiếng Việt.”; \textit{User:} “Hãy phân loại chủ đề của phản hồi sau thành / một trong bốn nhãn: Giảng viên, Chương trình đào tạo, Cơ sở vật chất, Khác. / Chỉ trả về tên nhãn. / Phản hồi: \{sentence\}” (\code{prompt\_sha256}: \code{1b2be57d...}); \textit{Assistant:} tên chủ đề chính xác + \code{<|im\_end|>} (3--6 token giám sát tùy tên lớp; chuỗi huấn luyện dài nhất 252 token $\le 256$, bao phủ 100\% cả 3 tập).
 \end{itemize}
 
 Đối với đối chứng học trong ngữ cảnh \textbf{E0 Five-shot}, nhóm trích cố định 5 ví dụ phân tầng không hoàn lại từ tập Train v1 (\code{seed = 42}, 2 Tiêu cực, 1 Trung tính, 2 Tích cực, xếp xen kẽ theo thứ tự $[0, 2, 1, 0, 2]$) và lưu dấu vết mã băm tại \code{configs/few\_shot/uit\_vsfc\_v1\_5shot\_seed42.json} (Bảng~\ref{tab:fiveshot_examples}). Khung Five-shot bổ sung trung bình $+321$ token/mẫu (nâng \code{max\_input\_length} từ 256 lên 576).
@@ -778,11 +777,11 @@ Kết quả Bảng~\ref{tab:gpu_feasibility} dẫn tới ba quyết định kỹ
 
 \section{Tổng hợp cấu hình thực nghiệm và thuật toán huấn luyện QLoRA}
 
-Bảng~\ref{tab:exp_configs} tổng hợp toàn bộ 6 nhóm thực nghiệm trong đồ án. Thuật toán~\ref{alg:qlora_loop} trình bày chính xác vòng lặp cập nhật QLoRA Completion-only Loss được hiện thực tại \code{src/training/loop.py}.
+Bảng~\ref{tab:exp_configs} tổng hợp toàn bộ 7 nhóm thực nghiệm trong đồ án (từ E0, E1, E2 Chủ đề, B1 PhoBERT đến A0--A4 và quy mô mô hình). Thuật toán~\ref{alg:qlora_loop} trình bày chính xác vòng lặp cập nhật QLoRA Completion-only Loss được hiện thực tại \code{src/training/loop.py}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Tổng hợp cấu hình các nhóm thực nghiệm E0, E1, B1, A0--A4 và quy mô mô hình.}
+  \caption{Tổng hợp cấu hình các nhóm thực nghiệm E0, E1, E2, B1, A0--A4 và quy mô mô hình.}
   \label{tab:exp_configs}
   \renewcommand{\arraystretch}{1.18}
   {\footnotesize
@@ -792,7 +791,8 @@ Bảng~\ref{tab:exp_configs} tổng hợp toàn bộ 6 nhóm thực nghiệm tro
     \textbf{Nhóm} & \textbf{Mô hình \& Rev.} & \textbf{Kỹ thuật} & \textbf{Cấu hình chính} & \textbf{Dữ liệu đánh giá} \\
     \midrule
     \textbf{E0 Zero / Five-shot} & \code{Qwen2.5-3B} (\code{aa8e7253}) & Không huấn luyện (NF4 4-bit, BF16) & Zero-shot (\code{max\_in=256}); Five-shot (5 ví dụ phân tầng seed 42, \code{max\_in=576}) & Validation (cả hai); Test 1 lần (ZS) \\
-    \textbf{E1 QLoRA (3B)} & \code{Qwen2.5-3B} (\code{aa8e7253}) & QLoRA NF4 + BF16 + LoRA \code{FP32} & $r{=}8, \alpha{=}16$, drop 0,05, 7 mod, \code{lr=1e-4} cosine warmup 3\% (65/2.142), lô $2{\times}8$, 3 ep, seed 42 & Validation (3 ep) $\to$ Test 1 lần \\
+    \textbf{E1 Cảm xúc (3B)} & \code{Qwen2.5-3B} (\code{aa8e7253}) & QLoRA NF4 + BF16 + LoRA \code{FP32} & $r{=}8, \alpha{=}16$, drop 0,05, 7 mod, \code{lr=1e-4} cosine warmup 3\% (65/2.142), lô $2{\times}8$, 3 ep, seed 42, 3 lớp cảm xúc & Validation (3 ep) $\to$ Test 1 lần \\
+    \textbf{E2 Chủ đề (3B)} & \code{Qwen2.5-3B} (\code{aa8e7253}) & Cùng nền NF4 \& siêu tham số E1 & $r{=}8, \alpha{=}16$, 7 mod (57,16 MiB), \code{lr=1e-4} cosine, lô $2{\times}8$, 3 ep, seed 42, 4 lớp chủ đề (\code{max\_len=256}) & Validation (3 ep) $\to$ Test 1 lần \\
     \textbf{B1 PhoBERT} & \code{phobert-base} (\code{ce23bbd9}) & Fine-tune toàn phần 135M (100\%) & Tách từ \code{underthesea 9.6.0}, \code{max\_len=256}, \code{lr=2e-5} linear warmup 6\% (215/3.570), lô 16, 5 ep, \textbf{3 seed} (42, 43, 44) & Validation $\to$ Test 1 lần/seed \\
     \textbf{Ablation A0--A3} & \code{Qwen2.5-3B} (\code{aa8e7253}) & QLoRA NF4, dừng ở \code{step 714} (Ep 1) & A0 (tái lập E1), A1 ($r{=}4$), A2 ($r{=}16$), A3 (4 Attn); giữ lịch LR $W{=}65, T{=}2.142$ & \textbf{Chỉ Validation} (không chạm Test) \\
     \textbf{Probe A4} & \code{Qwen2.5-3B} (\code{aa8e7253}) & LoRA BF16 \textbf{không NF4} ($r{=}8$) & Tiến trình cô lập, timeout 180s, 1 micro-batch forward + backward & \textbf{Chỉ đo phần cứng} \\
@@ -832,7 +832,7 @@ Bảng~\ref{tab:exp_configs} tổng hợp toàn bộ 6 nhóm thực nghiệm tro
 
 \begin{itemize}
   \item \textbf{Lựa chọn ứng viên trên Validation:} Ba adapter cuối epoch (step 714, 1428, 2142) được đánh giá độc lập trên nền E0 NF4 BF16 mới theo 5 tiêu chí ưu tiên chưa làm tròn: \code{macro\_f1\_desc $\to$ neutral\_f1\_desc $\to$ invalid\_rate\_asc $\to$ validation\_loss\_asc $\to$ global\_step\_asc}.
-  \item \textbf{Nguyên tắc Test một lần duy nhất:} Mọi quyết định đánh giá Test đều được khóa bằng giao thức và commit Git \textbf{trước khi chạy GPU}. Mỗi mô hình đã khóa (\code{Base Zero-shot 3B}, \code{E1-3B}, \code{B1 PhoBERT}, \code{Zero-shot/E1 1.5B}, \code{Zero-shot/E1 0.5B}) chỉ chạy suy luận trên 3.166 mẫu Test \textbf{một lần duy nhất}; tập lệnh đánh giá có khóa cứng từ chối chạy đè nếu \code{test\_summary.json} đã tồn tại, và không biến thể ablation nào chạm tập Test.
+  \item \textbf{Nguyên tắc Test một lần duy nhất:} Mọi quyết định đánh giá Test đều được khóa bằng giao thức và commit Git \textbf{trước khi chạy GPU}. Mỗi mô hình đã khóa (\code{Base Zero-shot 3B}, \code{E1-3B}, \code{E2 Chủ đề 3B}, \code{B1 PhoBERT}, \code{Zero-shot/E1 1.5B}, \code{Zero-shot/E1 0.5B}) chỉ chạy suy luận trên 3.166 mẫu Test \textbf{một lần duy nhất}; tập lệnh đánh giá có khóa cứng từ chối chạy đè nếu \code{test\_summary.json} đã tồn tại, và không biến thể ablation nào chạm tập Test.
 \end{itemize}
 
 \medskip\noindent\textbf{Tổng kết chương.} Chương 3 đã khóa chặt toàn bộ quy trình thực nghiệm chống rò rỉ trên tập tiền xử lý v1 (11.424 Train / 1.583 Validation, 0 trùng lặp giao tập), xác lập bằng chứng phần cứng cho lựa chọn lô $2 \times 8$ và $\text{max\_length} = 256$ (đệm động, 0 OOM) qua khảo sát Bước 13, đồng thời đặc tả chính xác thuật toán huấn luyện Completion-only Loss. Chương 4 trình bày đầy đủ kết quả thực đo trên Validation, Test, phân tích lỗi, nghiên cứu cắt bỏ, khảo sát quy mô và ứng dụng Demo GPU.
@@ -842,7 +842,7 @@ Bảng~\ref{tab:exp_configs} tổng hợp toàn bộ 6 nhóm thực nghiệm tro
 % ============================================================================
 \chapter{Kết quả thực nghiệm, thảo luận và ứng dụng Demo}
 
-Mọi số liệu trong chương này đều đọc trực tiếp từ các tệp tổng hợp trong \code{reports/data/} và được kiểm chứng tự động 102/102 chỉ số bằng \code{scripts/verify\_report\_numbers.py}.
+Mọi số liệu trong chương này đều đọc trực tiếp từ các tệp tổng hợp trong \code{reports/data/} và được kiểm chứng tự động 116/116 chỉ số bằng \code{scripts/verify\_report\_numbers.py}.
 
 \section{Môi trường thực nghiệm và cấu hình phần cứng}
 
@@ -1379,18 +1379,95 @@ Cả ba quy mô dùng chung chính xác một tokenizer (SHA-256 trùng 100\%) v
 \end{table}
 
 \FloatBarrier
-\section{Ứng dụng Demo trực quan trên GPU và kiểm thử phần mềm tự động}
+\section{Thực nghiệm E2: Phân loại Chủ đề 4 lớp và lợi thế đa tác vụ PEFT}
 
-\subsection{Ứng dụng Web Demo Tornado trên GPU RTX 4050}
+Song song với tác vụ Cảm xúc 3 lớp (E1), đồ án thực nghiệm tác vụ \textbf{E2 Phân loại Chủ đề 4 lớp} trên cùng bộ \code{UIT-VSFC v1} (\code{0 = Giảng viên}, \code{1 = Chương trình đào tạo}, \code{2 = Cơ sở vật chất}, \code{3 = Khác}; Train 8.164 / 2.201 / 497 / 562, $\text{IR} = 16{,}43\times$) chia sẻ chung chính xác một nền \code{Qwen2.5-3B-Instruct} NF4 4-bit và cùng siêu tham số QLoRA ($r = 8, \alpha = 16$, 7 lớp chiếu, 14.966.784 tham số = 0,4827\%, 3 epoch = 2.142 bước, seed 42, \code{permutation\_sha256} Epoch 1 khớp 100\% E1). Chuỗi huấn luyện dài nhất đạt 252 token (100\% bao phủ dưới $\text{max\_length} = 256$, tổng 50.530 token giám sát); quá trình huấn luyện hoàn tất trong \textbf{188,63 phút} (3 giờ 08 phút 51 giây, 0 OOM, 0 NaN, đỉnh VRAM 4.427,59 MiB allocated / 5.372,0 MiB reserved) và tạo ra adapter FP32 đúng \textbf{57,16 MiB} (\code{reports/23\_e2\_topic\_results.md}).
 
-Ứng dụng Demo \code{demo/app.py} được phát triển bằng \code{tornado} có sẵn trong \code{.venv} (không cài thêm thư viện ngoài), nạp duy nhất một nền \code{Qwen2.5-3B-Instruct} NF4 cùng \code{best\_adapter} E1 (3B) trên RTX 4050 và bật/tắt adapter tức thời bằng \code{disable\_adapter()} để so sánh trực tiếp \textbf{Base Zero-shot vs E1 QLoRA}:
+\begin{table}[htbp]
+  \centering
+  \caption{Kết quả phân loại Chủ đề 4 lớp (E2) trên UIT-VSFC Validation ($N = 1.583$) và đánh giá Test một lần ($N = 3.166$).}
+  \label{tab:e2_topic_overall}
+  \renewcommand{\arraystretch}{1.18}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \rowcolor{ictulight}
+    \textbf{Tập \& Phương pháp (Chủ đề 4 lớp)} & \textbf{Macro-F1 (\%)} & \textbf{Accuracy (\%)} & \textbf{Weighted-F1 (\%)} & \textbf{Min-Class F1 (\%)} & \textbf{Invalid} & \textbf{Mẫu/s} \\
+    \midrule
+    Validation · Base Zero-shot Chủ đề & 64,52 (64,5224) & 80,48 & 78,30 & 42,32 & 9 & 10,75 \\
+    Validation · E2 QLoRA Epoch 1 (step 714) & 79,57 (79,5711) & 88,50 & 87,88 & 62,79 & 0 & 6,41 \\
+    Validation · E2 QLoRA Epoch 2 (step 1428) & 79,98 (79,9774) & 89,13 & 88,63 & 57,83 & 0 & 6,20 \\
+    \rowcolor{ictulight}
+    \textbf{Validation · E2 QLoRA Epoch 3 (chọn)} & \textbf{80,08 (80,0839)} & \textbf{89,20} & \textbf{89,00} & \textbf{56,83} & \textbf{0} & \textbf{6,13} \\
+    \midrule
+    Test · Base Zero-shot Chủ đề ($N = 3.166$) & 64,20 (64,1995) & 80,07 & 78,02 & 42,70 & 23 & 11,09 \\
+    \rowcolor{ictulight}
+    \textbf{Test · E2 Chủ đề QLoRA (Best)} & \textbf{79,88 (79,8846)} & \textbf{89,20} & \textbf{89,06} & \textbf{55,88} & \textbf{0} & \textbf{5,73} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Trên Validation, E2 tăng \textbf{+15,56 điểm Macro-F1} (+15,5615 điểm, CI 95\% [+12,12; +19,23], cải thiện 181 mẫu, suy giảm 43 mẫu, McNemar $p = 2{,}47\times 10^{-21}$). Khi đánh giá duy nhất một lần trên tập Test độc lập ($N = 3.166$, 0 mẫu vượt 256 token), E2 đạt \textbf{79,88\% Macro-F1} (\textbf{+15,69 điểm}, chính xác +15,6851 điểm, CI 95\% [+13,15; +18,31], cải thiện \textbf{376} mẫu, suy giảm \textbf{87} mẫu, tăng ròng +289 mẫu, McNemar $p = 7{,}39\times 10^{-44}$, xóa sạch 23 đầu ra không hợp lệ xuống 0; Bảng~\ref{tab:e2_topic_overall}--\ref{tab:e2_topic_per_class}, Hình~\ref{fig:e2_topic}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Chi tiết Precision, Recall và F1 từng chủ đề (\%) trên tập UIT-VSFC Test ($N = 3.166$).}
+  \label{tab:e2_topic_per_class}
+  \renewcommand{\arraystretch}{1.18}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    \rowcolor{ictulight}
+    \textbf{Chủ đề (Support Test)} & \textbf{F1 Base ZS (\%)} & \textbf{P E2 (\%)} & \textbf{R E2 (\%)} & \textbf{F1 E2 (\%)} & \textbf{$\Delta$ F1} & \textbf{Đúng / Tổng} \\
+    \midrule
+    0 — Giảng viên (2.290) & 88,83 & 93,00 & 95,72 & \textbf{94,34} & +5,51 & 2.192 / 2.290 \\
+    1 — Chương trình đào tạo (572) & 43,61 & 83,65 & 69,76 & \textbf{76,07} & \textbf{+32,46} & 399 / 572 \\
+    2 — Cơ sở vật chất (145) & 81,65 & 91,39 & 95,17 & \textbf{93,24} & \textbf{+11,60} & 138 / 145 \\
+    3 — Khác (159) & 42,70 & 52,49 & 59,75 & \textbf{55,88} & +13,18 & 95 / 159 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Nổi bật nhất trên Test là lớp \code{1 — Chương trình đào tạo} tăng vọt \textbf{+32,46 điểm F1} (43,61\% $\to$ 76,07\%) nhờ khắc phục hiện tượng Base Zero-shot kéo nhầm 341/572 mẫu về nhãn đa số \code{Giảng viên}, còn lớp thiểu số \code{2 — Cơ sở vật chất} (chỉ 4,35\% Train) đạt \textbf{93,24\% F1} (đoán đúng 138/145 mẫu). Đặc biệt, Bảng~\ref{tab:multitask_storage} chứng minh bằng số liệu thực đo lợi thế lưu trữ đa tác vụ của PEFT: triển khai đồng thời Cảm xúc + Chủ đề bằng 2 mô hình fine-tune toàn phần \code{PhoBERT-base} tốn 1.033,90 MiB ($\approx 1{,}01$ GiB) cho 2 checkpoint rời rạc và phụ thuộc tách từ ngoài, trong khi QLoRA chỉ nạp \textbf{1 nền NF4 duy nhất ($\approx 1{,}95$ GiB)} và chuyển nóng 2 adapter tổng dung lượng chỉ \textbf{114,32 MiB} (nhỏ hơn $\approx 9{,}04\times$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{So sánh chi phí lưu trữ và kiến trúc triển khai đồng thời 2 tác vụ (Cảm xúc + Chủ đề) trên GPU 6 GiB.}
+  \label{tab:multitask_storage}
+  \renewcommand{\arraystretch}{1.18}
+  \adjustbox{max width=\textwidth}{%
+  \begin{tabular}{lrrrll}
+    \toprule
+    \rowcolor{ictulight}
+    \textbf{Phương án triển khai 2 tác vụ} & \textbf{Số nền nạp} & \textbf{Trọng số lưu thêm} & \textbf{Tỷ lệ dung lượng} & \textbf{Tách từ ngoài} & \textbf{Cơ chế chuyển tác vụ} \\
+    \midrule
+    2 $\times$ B1 PhoBERT-base (Full FT) & 2 mô hình & 1.033,90 MiB (516,95 $\times$ 2) & $9{,}04\times$ & Bắt buộc (\code{underthesea}) & Nạp 2 pipeline / 2 bộ trọng số riêng \\
+    \rowcolor{ictulight}
+    \textbf{1 nền Qwen2.5-3B NF4 + E1 \& E2} & \textbf{1 nền NF4} & \textbf{114,32 MiB} (57,16 $\times$ 2) & \textbf{$1{,}00\times$} & \textbf{Không} & \textbf{\code{set\_adapter("default" / "topic")}} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{41_e2_topic_metrics_and_cm.png}
+  \caption{Kết quả phân loại Chủ đề 4 lớp (E2) và ma trận nhầm lẫn trên UIT-VSFC Test ($N = 3.166$).}
+  \label{fig:e2_topic}
+\end{figure}
+
+\FloatBarrier
+\section{Ứng dụng Demo 2 Adapter trên GPU và kiểm thử phần mềm tự động}
+
+\subsection{Ứng dụng Web Demo Tornado đa tác vụ trên GPU RTX 4050}
+
+Ứng dụng Demo \code{demo/app.py} được phát triển bằng \code{tornado} có sẵn trong \code{.venv} (không cài thêm thư viện ngoài), nạp duy nhất một nền \code{Qwen2.5-3B-Instruct} NF4 cùng lúc \textbf{hai adapter QLoRA} (\code{"default"} cho Cảm xúc 57,16 MiB và \code{"topic"} cho Chủ đề 57,16 MiB, tổng 114,32 MiB) trên RTX 4050 và chuyển nóng bằng \code{disable\_adapter()} / \code{set\_adapter()} để so sánh trực tiếp \textbf{Base Zero-shot vs E1 Cảm xúc \& E2 Chủ đề}:
 \begin{itemize}
-  \item \textbf{Tab 1 — Phân tích \& So sánh đơn (Hình~\ref{fig:demo1}):} chọn 9 câu mẫu từ tập Validation (\code{demo/examples.json}) hoặc nhập văn bản tiếng Việt bất kỳ, hiển thị nhãn thật, dự đoán greedy chính thức, thanh độ tin cậy 3 lớp (\code{softmax} trên tổng log-likelihood chuỗi token nhãn đầy đủ) và thời gian suy luận (\code{ms}) của từng mô hình.
-  \item \textbf{Tab 2 — Phân loại theo lô \& Xuất CSV (Hình~\ref{fig:demo2}):} phân loại nối tiếp nhiều văn bản, thống kê phân bố nhãn và xuất kết quả CSV UTF-8.
-  \item \textbf{Tab 3 — Kết quả Thực nghiệm \& Biểu đồ (Hình~\ref{fig:demo3}):} đọc trực tiếp từ gói nhẹ \code{reports/data/} (tái hiện đầy đủ ngay sau khi clone repo không cần thư mục \code{results/}), kèm hộp thông số E1, hai bảng Validation/Test và 4 biểu đồ 300 DPI.
+  \item \textbf{Tab 1 — Phân tích \& So sánh đơn (Hình~\ref{fig:demo1}):} chọn 9 câu mẫu từ tập Validation (\code{demo/examples.json}) hoặc nhập văn bản tiếng Việt bất kỳ, trả về đồng thời nhãn thật, dự đoán greedy chính thức, thanh độ tin cậy (\code{softmax} trên tổng log-likelihood chuỗi token nhãn đầy đủ) và độ trễ (\code{ms}) cho cả hai tác vụ. Tiêu biểu ở mẫu Validation \code{\#55} (\textit{“nhà trường nên cập nhật visual studio lên phiên bản mới nhất để tụi em thực hành tốt hơn .”}), Base Zero-shot đoán sai cả hai tác vụ (\code{Tích cực} 99,97\% và \code{Giảng viên} 60,28\%), trong khi hai adapter trên cùng nền NF4 sửa đúng trọn vẹn cả hai (\code{Tiêu cực} 99,63\% và \code{Cơ sở vật chất} 87,22\%).
+  \item \textbf{Tab 2 — Phân loại theo lô \& Xuất CSV (Hình~\ref{fig:demo2}):} phân loại nối tiếp nhiều văn bản theo cả Cảm xúc và Chủ đề, thống kê phân bố song song và xuất kết quả CSV UTF-8 BOM.
+  \item \textbf{Tab 3 — Kết quả Thực nghiệm \& Biểu đồ (Hình~\ref{fig:demo3}):} đọc trực tiếp từ gói nhẹ \code{reports/data/} (vận hành độc lập ngay sau khi clone repo không cần thư mục \code{results/}), gồm hộp thông tin đa adapter (114,32 MiB vs 1.033,90 MiB), 3 bảng tổng hợp (Validation/Test Cảm xúc và E2 Chủ đề) cùng 5 biểu đồ 300 DPI.
 \end{itemize}
 
-Hình~\ref{fig:demo_sequence} mô tả sơ đồ tuần tự luồng tương tác giữa trình duyệt, máy chủ \code{Tornado} và lõi suy luận \code{SentimentEngine} khi chuyển đổi nóng Base Zero-shot và E1 QLoRA bằng \code{disable\_adapter()} trên cùng một bản nền NF4 duy nhất.
+Hình~\ref{fig:demo_sequence} mô tả sơ đồ tuần tự luồng tương tác giữa trình duyệt, máy chủ \code{Tornado} và lõi suy luận \code{SentimentEngine} khi chuyển nóng Base Zero-shot, adapter \code{E1 Cảm xúc} và adapter \code{E2 Chủ đề} trên cùng một bản nền NF4 duy nhất.
 
 \begin{figure}[htbp]
   \centering
@@ -1409,75 +1486,79 @@ Hình~\ref{fig:demo_sequence} mô tả sơ đồ tuần tự luồng tương tá
     \node[actor] (ui)  at (2.65, 0) {Giao diện Web\\(3 Tab)};
     \node[actor] (srv) at (5.35, 0) {Tornado Server\\(\code{demo/app.py})};
     \node[actor] (eng) at (8.15, 0) {\code{SentimentEngine}\\(RTX 4050)};
-    \node[actor] (mod) at (11.05,0) {Qwen2.5-3B NF4\\+ Best Adapter};
+    \node[actor] (mod) at (11.05,0) {1 nền NF4 3B\\+ 2 Adapter E1/E2};
     \node[actor] (dat) at (13.75,0) {\code{reports/data/}\\(JSON / 300 DPI)};
 
     % Đường sống (lifelines)
     \foreach \x in {0.0, 2.65, 5.35, 8.15, 11.05, 13.75} {
-      \draw[lifeline] (\x, -0.45) -- (\x, -10.55);
+      \draw[lifeline] (\x, -0.45) -- (\x, -11.55);
     }
 
     % Giai đoạn khởi động
     \draw[msg] (5.35, -1.05) -- (8.15, -1.05) node[midway, above, fill=white, inner sep=1pt] {Khởi tạo 1 nền NF4};
-    \draw[msg] (8.15, -1.50) -- (11.05, -1.50) node[midway, above, fill=white, inner sep=1pt] {Nạp nền 4-bit + Adapter E1 (57 MiB)};
+    \draw[msg] (8.15, -1.50) -- (11.05, -1.50) node[midway, above, fill=white, inner sep=1pt] {Nạp nền 4-bit + E1 \& E2 (114 MiB)};
     \draw[ret] (11.05, -1.95) -- (8.15, -1.95) node[midway, above, fill=white, inner sep=1pt] {Sẵn sàng trên \code{cuda:0}};
 
-    % Khung opt 1: Tab 1 & Tab 2 suy luận song song
-    \draw[draw=ictunavy, line width=0.6pt, rounded corners=1.5pt] (-0.85, -2.35) rectangle (12.25, -7.45);
-    \node[fill=ictulight, draw=ictunavy, anchor=north west, inner sep=2.5pt, font=\scriptsize\bfseries, text=ictunavy] at (-0.85, -2.35) {opt [Tab 1 / Tab 2: So sánh đơn hoặc phân loại lô trên GPU]};
+    % Khung opt 1: Tab 1 & Tab 2 suy luận song song 2 tác vụ
+    \draw[draw=ictunavy, line width=0.6pt, rounded corners=1.5pt] (-0.85, -2.35) rectangle (12.60, -8.45);
+    \node[fill=ictulight, draw=ictunavy, anchor=north west, inner sep=2.5pt, font=\scriptsize\bfseries, text=ictunavy] at (-0.85, -2.35) {opt [Tab 1 / Tab 2: Phân tích đồng thời Cảm xúc \& Chủ đề trên GPU]};
 
     \draw[msg] (0.0, -3.15) -- (2.65, -3.15) node[midway, above, fill=white, inner sep=1pt] {Nhập câu / chọn mẫu};
     \draw[msg] (2.65, -3.65) -- (5.35, -3.65) node[midway, above, fill=white, inner sep=1pt] {\code{POST /api/predict} (\code{/batch})};
     \draw[msg] (5.35, -4.15) -- (8.15, -4.15) node[midway, above, fill=white, inner sep=1pt] {\code{predict\_compare(text)}};
 
     % Nhánh Base Zero-shot (tắt adapter)
-    \filldraw[act] (8.05, -4.45) rectangle (8.25, -6.55);
-    \draw[msg] (8.25, -4.70) -- (11.05, -4.70) node[midway, above, fill=white, inner sep=1pt] {\code{with disable\_adapter():} sinh + logit};
-    \draw[ret] (11.05, -5.20) -- (8.25, -5.20) node[midway, above, fill=white, inner sep=1pt] {Base ZS: nhãn, softmax 3 lớp, ms};
+    \filldraw[act] (8.05, -4.45) rectangle (8.25, -7.55);
+    \draw[msg] (8.25, -4.70) -- (11.05, -4.70) node[midway, above, fill=white, inner sep=1pt] {\code{disable\_adapter():} Base ZS (CX \& CĐ)};
+    \draw[ret] (11.05, -5.20) -- (8.25, -5.20) node[midway, above, fill=white, inner sep=1pt] {Base ZS: 3 lớp CX + 4 lớp CĐ, ms};
 
-    % Nhánh E1 QLoRA (bật adapter)
-    \draw[msg] (8.25, -5.80) -- (11.05, -5.80) node[midway, above, fill=white, inner sep=1pt] {Bật Best Adapter E1: sinh + logit};
-    \draw[ret] (11.05, -6.30) -- (8.25, -6.30) node[midway, above, fill=white, inner sep=1pt] {E1 QLoRA: nhãn, softmax 3 lớp, ms};
+    % Nhánh E1 Cảm xúc
+    \draw[msg] (8.25, -5.75) -- (11.05, -5.75) node[midway, above, fill=white, inner sep=1pt] {\code{set\_adapter("default"):} E1 Cảm xúc};
+    \draw[ret] (11.05, -6.25) -- (8.25, -6.25) node[midway, above, fill=white, inner sep=1pt] {E1 QLoRA: nhãn + softmax 3 lớp, ms};
 
-    \draw[ret] (8.05, -6.80) -- (5.35, -6.80) node[midway, above, fill=white, inner sep=1pt] {JSON kết quả ghép cặp};
-    \draw[ret] (5.35, -7.20) -- (0.0, -7.20) node[midway, above, fill=white, inner sep=1pt] {Hiển thị thanh xác suất, độ trễ \& nút xuất CSV};
+    % Nhánh E2 Chủ đề
+    \draw[msg] (8.25, -6.80) -- (11.05, -6.80) node[midway, above, fill=white, inner sep=1pt] {\code{set\_adapter("topic"):} E2 Chủ đề};
+    \draw[ret] (11.05, -7.30) -- (8.25, -7.30) node[midway, above, fill=white, inner sep=1pt] {E2 QLoRA: nhãn + softmax 4 lớp, ms};
+
+    \draw[ret] (8.05, -7.80) -- (5.35, -7.80) node[midway, above, fill=white, inner sep=1pt] {JSON kết quả 2 tác vụ};
+    \draw[ret] (5.35, -8.20) -- (0.0, -8.20) node[midway, above, fill=white, inner sep=1pt] {Hiển thị song song CX/CĐ, thanh xác suất \& CSV};
 
     % Khung opt 2: Tab 3 tổng hợp thực nghiệm từ reports/data/
-    \draw[draw=ictublue, line width=0.6pt, dashed, rounded corners=1.5pt] (-0.85, -7.80) rectangle (14.65, -10.25);
-    \node[fill=ictulight, draw=ictublue, anchor=north west, inner sep=2.5pt, font=\scriptsize\bfseries, text=ictublue] at (-0.85, -7.80) {opt [Tab 3: Tải bảng thực nghiệm \& biểu đồ — chạy độc lập trên Clean Clone]};
+    \draw[draw=ictublue, line width=0.6pt, dashed, rounded corners=1.5pt] (-0.85, -8.80) rectangle (14.65, -11.25);
+    \node[fill=ictulight, draw=ictublue, anchor=north west, inner sep=2.5pt, font=\scriptsize\bfseries, text=ictublue] at (-0.85, -8.80) {opt [Tab 3: Tải bảng thực nghiệm \& biểu đồ — chạy độc lập trên Clean Clone]};
 
-    \draw[msg] (0.0, -8.55) -- (5.35, -8.55) node[midway, above, fill=white, inner sep=1pt] {Mở Tab 3 $\to$ \code{GET /api/benchmarks} \& \code{/figures/*}};
-    \draw[msg] (5.35, -9.10) -- (13.75, -9.10) node[midway, above, fill=white, inner sep=1pt] {Đọc \code{manifest.json}, \code{e1\_model\_card.json}, chỉ số Val/Test};
-    \draw[ret] (13.75, -9.80) -- (2.65, -9.80) node[midway, above, fill=white, inner sep=1pt] {Kết xuất Model Card, 11 hàng Val, 7 hàng Test \& 4 biểu đồ 300 DPI};
+    \draw[msg] (0.0, -9.55) -- (5.35, -9.55) node[midway, above, fill=white, inner sep=1pt] {Mở Tab 3 $\to$ \code{GET /api/benchmarks} \& \code{/figures/*}};
+    \draw[msg] (5.35, -10.10) -- (13.75, -10.10) node[midway, above, fill=white, inner sep=1pt] {Đọc \code{manifest.json}, \code{e1\_model\_card.json}, Val/Test \& E2};
+    \draw[ret] (13.75, -10.80) -- (2.65, -10.80) node[midway, above, fill=white, inner sep=1pt] {Kết xuất Model Card 2 Adapter, 3 bảng \& 5 biểu đồ 300 DPI};
   \end{tikzpicture}}
-  \caption{Sơ đồ tuần tự luồng xử lý và chuyển đổi nóng \code{disable\_adapter()} của ứng dụng Web Demo GPU (\code{demo/app.py}).}
+  \caption{Sơ đồ tuần tự luồng xử lý và chuyển nóng 2 adapter (\code{disable\_adapter()} / \code{set\_adapter()}) của ứng dụng Web Demo GPU (\code{demo/app.py}).}
   \label{fig:demo_sequence}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.90\textwidth]{demo_tab1.png}
-  \caption{Ứng dụng Demo Tab 1: So sánh trực tiếp văn bản đơn trên GPU RTX 4050.}
+  \caption{Ứng dụng Demo Tab 1: Phân tích đồng thời Cảm xúc (E1) và Chủ đề (E2) trên 1 nền NF4 GPU RTX 4050.}
   \label{fig:demo1}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.90\textwidth]{demo_tab2.png}
-  \caption{Ứng dụng Demo Tab 2: Phân loại hàng loạt theo lô và xuất tệp CSV.}
+  \caption{Ứng dụng Demo Tab 2: Phân loại hàng loạt 2 tác vụ theo lô và xuất tệp CSV.}
   \label{fig:demo2}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.90\textwidth]{demo_tab3.png}
-  \caption{Ứng dụng Demo Tab 3: Bảng kết quả thực nghiệm và biểu đồ đọc từ \code{reports/data/}.}
+  \includegraphics[height=0.80\textheight,keepaspectratio]{demo_tab3.png}
+  \caption{Ứng dụng Demo Tab 3: Bảng kết quả thực nghiệm (Cảm xúc + E2 Chủ đề) và 5 biểu đồ đọc từ \code{reports/data/}.}
   \label{fig:demo3}
 \end{figure}
 
 \subsection{Kiểm thử phần mềm tự động và xác minh tái lập trên Clean Clone}
 
-Toàn bộ mã nguồn nghiên cứu được bảo vệ bởi \textbf{27 module kiểm thử CPU} (\code{tests/test\_*.py}) với \textbf{330/330 ca kiểm thử đạt 100\%} ở chế độ ngoại tuyến (chi tiết từng module tại Phụ lục~B). Ngoài ra, bộ kiểm chứng \code{scripts/verify\_report\_numbers.py} đối chiếu tự động \textbf{102/102 chỉ số} giữa tệp JSON/CSV trong \code{reports/data/} và cả ba phiên bản báo cáo (\code{final\_report.md}, \code{submission\_report.md}, \code{reports/latex/main.tex}) với 0 sai lệch và 0 liên kết thiếu. Khi kiểm thử trên một bản \code{git clone} sạch không chứa \code{results/}, \code{data/processed/} hay \code{dist/}, ứng dụng Demo (\code{--mock}) và \code{verify\_report\_numbers.py} vận hành độc lập 100\% chỉ từ gói \code{reports/data/} (468 KiB), cùng 202 ca kiểm thử không phụ thuộc dữ liệu cục bộ đạt trọn vẹn.
+Toàn bộ mã nguồn nghiên cứu được bảo vệ bởi \textbf{28 module kiểm thử CPU} (\code{tests/test\_*.py}) với \textbf{336/336 ca kiểm thử đạt 100\%} ở chế độ ngoại tuyến (chi tiết từng module tại Phụ lục~B). Ngoài ra, bộ kiểm chứng \code{scripts/verify\_report\_numbers.py} đối chiếu tự động \textbf{116/116 chỉ số} giữa tệp JSON/CSV trong \code{reports/data/} và cả ba phiên bản báo cáo (\code{final\_report.md}, \code{submission\_report.md}, \code{reports/latex/main.tex}) với 0 sai lệch và 0 liên kết thiếu. Khi kiểm thử trên một bản \code{git clone} sạch không chứa \code{results/}, \code{data/processed/} hay \code{dist/}, ứng dụng Demo (\code{--mock}) và \code{verify\_report\_numbers.py} vận hành độc lập 100\% chỉ từ gói \code{reports/data/} (165 tệp, 478 KiB).
 
 \FloatBarrier
 \section{Thảo luận tổng hợp}
@@ -1487,7 +1568,7 @@ Toàn bộ mã nguồn nghiên cứu được bảo vệ bởi \textbf{27 module
 Trên tập Test ($N = 3.166$, neo tại seed 42), \textbf{E1 QLoRA (84,06\%) và B1 PhoBERT-base (84,53\%) ngang nhau về mặt thống kê về Macro-F1}: hiệu E1 $-$ B1 = −0,48 điểm (−0,4758 điểm), khoảng tin cậy bootstrap 95\% [−2,35; +1,39] (chính xác [−2,3507; +1,3866]) chứa 0 và McNemar $p =$ 0,51 (0,51041; E1 thắng 38 mẫu, B1 thắng 45 mẫu). Do đó, thực nghiệm làm rõ hai điểm tối ưu phục vụ hai bài toán triển khai khác nhau:
 \begin{itemize}
   \item \textbf{Triển khai phân loại đóng cường độ cao cho một tác vụ cố định:} B1 PhoBERT-base (135M tham số) vượt trội về chi phí tính toán — huấn luyện nhanh hơn $\approx 25$ lần (6,53 vs 165,28 phút), suy luận nhanh hơn $\approx 186$ lần (1.482,59 vs 7,97 mẫu/giây) và VRAM thấp hơn (3.106 vs 5.176 MiB). Đánh đổi lại, B1 phụ thuộc bộ tách từ ngoài (\code{underthesea}), mỗi tác vụ cần lưu riêng 516,95 MiB trọng số và không hỗ trợ tác vụ sinh ngôn ngữ.
-  \item \textbf{Xây dựng hệ thống SLM đa tác vụ dưới ngân sách bộ nhớ hạn chế:} E1 QLoRA chỉ cần lưu thêm \textbf{57,16 MiB adapter} (nhỏ hơn $\approx 9$ lần checkpoint B1), không cần tách từ ngoài, bảo toàn năng lực tổng quát của mô hình nền và cho phép hoán đổi nóng nhiều adapter tác vụ trên cùng một bản nền NF4 $\approx 2$ GiB VRAM.
+  \item \textbf{Xây dựng hệ thống SLM đa tác vụ dưới ngân sách bộ nhớ hạn chế:} Như thực nghiệm E1 (Cảm xúc) + E2 (Chủ đề) đã kiểm chứng trực tiếp, PEFT QLoRA chỉ cần lưu thêm \textbf{57,16 MiB adapter/tác vụ} (tổng 114,32 MiB cho cả 2 tác vụ, nhỏ hơn $\approx 9{,}04\times$ so với 1.033,90 MiB của 2 mô hình PhoBERT), không cần tách từ ngoài và cho phép hoán đổi nóng nhiều adapter trên cùng một bản nền NF4 $\approx 1{,}95$ GiB VRAM.
 \end{itemize}
 
 \subsection{Vì sao lớp Trung tính vẫn là nút thắt lớn nhất?}
@@ -1506,7 +1587,7 @@ Trên lát cắt 1 epoch (714 bước, seed 42), Macro-F1 trên Validation \text
 
 Ở chế độ Zero-shot, quy mô quyết định gần như hoàn toàn chất lượng: \code{0.5B} sụp đổ (24,92\% Macro-F1 trên Test, 502 lỗi định dạng, 0 dự đoán Tích cực), \code{1.5B} đạt 61,51\% (1 lỗi) và \code{3B} đạt 69,32\% (0 lỗi). Sau tinh chỉnh QLoRA, mức tăng trên Test đạt \textbf{$+58{,}73$ điểm} (0.5B), \textbf{$+22{,}01$ điểm} (1.5B) và \textbf{$+14{,}74$ điểm} (3B), đưa cả ba hội tụ sát nhau trong vùng \textbf{83,52\%--84,06\%} (0 lỗi định dạng; hiệu $0.5\text{B} - 3\text{B} = -0{,}40$ điểm với $p = 0{,}151$, $1.5\text{B} - 3\text{B} = -0{,}53$ điểm với $p = 0{,}396$, cả hai CI chứa 0). Như vậy, với bài toán phân loại tiếng Việt có cấu trúc chặt trên thiết bị biên 4--6 GiB VRAM, \code{Qwen2.5-0.5B} hoặc \code{1.5B} kèm QLoRA đạt chất lượng tiệm cận 3B trong khi giảm 30\%--70\% dung lượng adapter (16,82--35,27 MiB) và tăng tốc độ suy luận lên \textbf{11,48--14,94 mẫu/giây} ($+44\%$ đến $+87\%$ so với 3B QLoRA).
 
-\medskip\noindent\textbf{Tổng kết chương.} Chương 4 đã trình bày trọn vẹn kết quả thực đo trên cả 5 trục nghiên cứu (E0, E1, B1 PhoBERT, cắt bỏ A0--A4, quy mô 0.5B/1.5B/3B), kèm phân tích lỗi định lượng/định tính, bằng chứng phần cứng A4, ứng dụng Web Demo GPU và hệ thống kiểm thử 330 ca đạt 100\%. Chương 5 tổng kết đối chiếu trực diện 10/10 câu hỏi nghiên cứu, các giới hạn trung thực và định hướng phát triển.
+\medskip\noindent\textbf{Tổng kết chương.} Chương 4 đã trình bày trọn vẹn kết quả thực đo trên cả 6 trục nghiên cứu (E0, E1 Cảm xúc, B1 PhoBERT, cắt bỏ A0--A4, quy mô 0.5B/1.5B/3B và E2 Chủ đề 4 lớp), kèm phân tích lỗi định lượng/định tính, bằng chứng phần cứng A4, ứng dụng Web Demo 2 Adapter trên GPU và hệ thống kiểm thử 336 ca đạt 100\%. Chương 5 tổng kết đối chiếu trực diện 10/10 câu hỏi nghiên cứu, các giới hạn trung thực và định hướng phát triển.
 
 % ============================================================================
 % CHƯƠNG 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
@@ -1515,10 +1596,10 @@ Trên lát cắt 1 epoch (714 bước, seed 42), Macro-F1 trên Validation \text
 
 \section{Kết luận chung}
 
-Đồ án đã hoàn thành trọn vẹn chu trình nghiên cứu khoa học và trả lời đầy đủ cả 10 câu hỏi nghiên cứu \textbf{RQ1--RQ10} bằng số liệu thực đo trên phần cứng phổ thông RTX 4050 6 GiB (330/330 ca kiểm thử CPU đạt, 102/102 chỉ số báo cáo khớp tự động):
+Đồ án đã hoàn thành trọn vẹn chu trình nghiên cứu khoa học và trả lời đầy đủ cả 10 câu hỏi nghiên cứu \textbf{RQ1--RQ10} bằng số liệu thực đo trên phần cứng phổ thông RTX 4050 6 GiB (336/336 ca kiểm thử CPU đạt, 116/116 chỉ số báo cáo khớp tự động):
 \begin{itemize}
   \item \textbf{Hiệu quả thích nghi \& lớp thiểu số (RQ1--RQ3):} QLoRA nâng Macro-F1 của \code{Qwen2.5-3B} trên Test lên \textbf{84,06\%} ($+14{,}74$ điểm so với Zero-shot 69,32\%, $p = 1{,}56\times 10^{-79}$, 0 lỗi định dạng), nâng F1 Trung tính $+20{,}49$ điểm (40,12\% $\to$ 60,61\%), và vượt trội hoàn toàn Five-shot cả về chất lượng ($+15{,}31$ điểm Val) lẫn tốc độ ($+40{,}8\%$).
-  \item \textbf{Hiệu quả tham số, chi phí \& ổn định 6 GiB (RQ4--RQ7):} Chỉ cập nhật \textbf{0,4827\%} tham số (14,97M, adapter 57,16 MiB), chạy trọn 3 epoch (2.142 bước, 165,28 phút) không OOM/NaN và tăng đều Macro-F1 qua các epoch (84,31\% $\to$ 85,87\% $\to$ 86,26\%).
+  \item \textbf{Hiệu quả tham số, đa adapter \& ổn định 6 GiB (RQ4--RQ7):} Chỉ cập nhật \textbf{0,4827\%} tham số (14,97M, 57,16 MiB/tác vụ), chạy trọn 3 epoch (2.142 bước) không OOM/NaN cho cả \textbf{E1 Cảm xúc} (165,28 phút, Val tăng đều 84,31\% $\to$ 85,87\% $\to$ 86,26\%) và \textbf{E2 Chủ đề 4 lớp} (188,63 phút, Test đạt \textbf{79,88\%} Macro-F1, $+15{,}69$ điểm, 0 lỗi) với tổng 2 adapter chỉ \textbf{114,32 MiB} trên cùng 1 nền NF4.
   \item \textbf{Đối chứng PhoBERT, cắt bỏ A0--A4 và quy mô 0.5B--3B (RQ8--RQ10):} E1 QLoRA \textbf{tương đương về mặt thống kê với fine-tune toàn phần B1 PhoBERT-base} trên Test (84,06\% vs 84,53\%, $p = 0{,}51$); A4 chứng minh NF4 4-bit là bắt buộc trên 6 GiB; và QLoRA đưa cả ba quy mô \code{0.5B / 1.5B / 3B} lên cùng dải 83,52\%--84,06\% trên Test với adapter chỉ 16,82--57,16 MiB.
 \end{itemize}
 
@@ -1538,15 +1619,15 @@ Bảng~\ref{tab:rq_summary} đối chiếu trực diện toàn bộ 10 câu hỏ
     RQ1 & Hiệu quả thích nghi E1 vs Zero-shot & Macro-F1 Test tăng từ 69,32\% lên \textbf{84,06\%} ($+14{,}74$ điểm, CI 95\% $[+12{,}14; +17{,}35]$, $p = 1{,}56\times 10^{-79}$, 0 lỗi định dạng). & \textbf{Đạt 100\%} \\
     RQ2 & Cải thiện lớp thiểu số Trung tính & F1 Trung tính tăng $+21{,}67$ điểm trên Val (44,00\% $\to$ 65,67\%) và $+20{,}49$ điểm trên Test (40,12\% $\to$ 60,61\%). & \textbf{Đạt 100\%} \\
     RQ3 & So sánh với Five-shot & E1 vượt Five-shot $+15{,}31$ điểm Macro-F1 trên Val (86,26\% vs 70,95\%), F1 Trung tính $+28{,}86$ điểm và suy luận nhanh hơn $+40{,}8\%$ (8,01 vs 5,69 mẫu/s). & \textbf{Đạt 100\%} \\
-    RQ4 & Hiệu quả tham số \& lưu trữ & Chỉ cập nhật 14.966.784 / 3.100.905.472 tham số (\textbf{0,4827\%}); dung lượng Best Adapter FP32 chỉ \textbf{57,16 MiB} (gói ZIP 52,94 MiB). & \textbf{Đạt 100\%} \\
-    RQ5 & Chi phí tài nguyên 6 GiB & Tổng 3 epoch tốn 165,28 phút trên RTX 4050 Laptop; đỉnh VRAM huấn luyện 4.403,7 MiB alloc / 5.176,0 MiB reserved. & \textbf{Đạt 100\%} \\
+    RQ4 & Hiệu quả tham số \& đa adapter & Cập nhật 14.966.784 tham số (\textbf{0,4827\%}/tác vụ); 2 adapter E1 + E2 (Test Chủ đề \textbf{79,88\%}, $+15{,}69$ điểm) chỉ tốn \textbf{114,32 MiB} trên 1 nền NF4. & \textbf{Đạt 100\%} \\
+    RQ5 & Chi phí tài nguyên 6 GiB & Tổng 3 epoch tốn 165,28 phút (E1) và 188,63 phút (E2); đỉnh VRAM huấn luyện $\le 5.372$ MiB reserved, 0 OOM. & \textbf{Đạt 100\%} \\
     RQ6 & Ổn định huấn luyện 6 GiB & Lô $2 \times 8$, $\text{max\_length} = 256$ (đệm động), Completion-only Loss chạy trọn 2.142 bước \textbf{0 OOM, 0 NaN}, kiểm định checkpoint nguyên tử SHA-256. & \textbf{Đạt 100\%} \\
-    RQ7 & Diễn biến qua 3 epoch & Macro-F1 Val tăng đều 84,31\% (Ep 1) $\to$ 85,87\% (Ep 2) $\to$ \textbf{86,26\%} (Ep 3), chọn Best Adapter tự động theo 5 tiêu chí ưu tiên. & \textbf{Đạt 100\%} \\
+    RQ7 & Diễn biến qua 3 epoch & Macro-F1 Val tăng đều 84,31\% $\to$ 85,87\% $\to$ \textbf{86,26\%} (E1) và 79,57\% $\to$ 79,98\% $\to$ \textbf{80,08\%} (E2), chọn Best Adapter tự động. & \textbf{Đạt 100\%} \\
     RQ8 & Đối chiếu B1 PhoBERT-base & Ngang nhau về mặt thống kê trên Test: E1 84,06\% vs B1 84,53\% ($\Delta =$ −0,48 điểm, CI 95\% [−2,35; +1,39], $p =$ 0,51); làm rõ đánh đổi tốc độ vs đa tác vụ. & \textbf{Đạt 100\%} \\
     RQ9 & Nghiên cứu cắt bỏ A0--A4 & A0 tái lập khớp 100\% ($\varepsilon_{\text{repro}} = 0$); A1--A3 làm rõ biên đánh đổi VRAM/adapter/F1; A4 chứng minh BF16 không NF4 bị \code{SYSMEM\_FALLBACK} (6.438 MiB). & \textbf{Đạt 100\%} \\
     RQ10 & Quy mô SLM 0.5B / 1.5B / 3B & QLoRA nâng cả 3 quy mô lên dải \textbf{83,52\%--84,06\%} Macro-F1 trên Test (0.5B tăng $+58{,}73$ điểm, adapter 16,82 MiB, đạt 14,94 mẫu/s). & \textbf{Đạt 100\%} \\
     \midrule
-    TC1--6 & Nghiệm thu kỹ thuật & 0 rò rỉ dữ liệu, Test mở đúng 1 lần, \textbf{330/330} ca \code{unittest} CPU đạt, \textbf{102/102} chỉ số khớp tự động, Demo GPU \& Clean Clone vận hành đầy đủ. & \textbf{Đạt 6/6} \\
+    TC1--6 & Nghiệm thu kỹ thuật & 0 rò rỉ dữ liệu, Test mở đúng 1 lần/tác vụ, \textbf{336/336} ca \code{unittest} CPU đạt, \textbf{116/116} chỉ số khớp tự động, Demo 2 Adapter \& Clean Clone đạt. & \textbf{Đạt 6/6} \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -1554,8 +1635,8 @@ Bảng~\ref{tab:rq_summary} đối chiếu trực diện toàn bộ 10 câu hỏ
 \section{Giới hạn trung thực của nghiên cứu}
 
 \begin{enumerate}
-  \item \textbf{Một seed duy nhất (42) cho toàn bộ thực nghiệm SLM:} E0, E1 (3B), A0--A3 và hai quy mô 1.5B/0.5B chỉ chạy 1 seed do ngân sách thời gian GPU ($\approx 2\text{--}2{,}75$ giờ/lần 3 epoch trên RTX 4050 Laptop). Bootstrap ghép cặp chỉ đo bất định mẫu đánh giá, \textbf{không đo phương sai theo seed huấn luyện}.
-  \item \textbf{Một tác vụ và một bộ dữ liệu:} Kết quả mới kiểm chứng trên phân loại cảm xúc câu ngắn \code{UIT-VSFC}, chưa tự động khái quát sang suy luận NLI, tóm tắt hay hỏi--đáp mở.
+  \item \textbf{Một seed duy nhất (42) cho toàn bộ thực nghiệm SLM:} E0, E1 (3B), E2 (Chủ đề 3B), A0--A3 và hai quy mô 1.5B/0.5B chỉ chạy 1 seed do ngân sách thời gian GPU ($\approx 2\text{--}3{,}1$ giờ/lần 3 epoch trên RTX 4050 Laptop). Bootstrap ghép cặp chỉ đo bất định mẫu đánh giá, \textbf{không đo phương sai theo seed huấn luyện}.
+  \item \textbf{Một kho dữ liệu câu ngắn:} Kết quả mới kiểm chứng trên hai tác vụ phân loại đóng (Cảm xúc 3 lớp và Chủ đề 4 lớp) của kho \code{UIT-VSFC}, chưa tự động khái quát sang suy luận NLI, tóm tắt hay hỏi--đáp mở.
   \item \textbf{Một cấu hình phần cứng và hệ điều hành:} Mọi phép đo thời gian, VRAM và tái lập được xác minh trên Windows 64-bit với RTX 4050 Laptop 6 GiB, chưa kiểm chứng trên Linux hay GPU trung tâm dữ liệu.
   \item \textbf{Nghiên cứu cắt bỏ chỉ chạy 1 epoch (714 bước):} Dừng tại cuối Epoch 1 trước khi cosine về 0 chưa phản ánh đầy đủ khả năng hội tụ hay quá khớp ở epoch 2--3 của A1--A3.
   \item \textbf{Quy mô lớp Trung tính nhỏ trên Validation (73 mẫu):} Mỗi thay đổi đúng/sai của 1 mẫu Trung tính làm biến động đáng kể F1 lớp 1 và nới rộng khoảng tin cậy bootstrap của Macro-F1.
@@ -1566,10 +1647,10 @@ Bảng~\ref{tab:rq_summary} đối chiếu trực diện toàn bộ 10 câu hỏ
 \section{Hướng phát triển tiếp theo}
 
 \begin{enumerate}
-  \item \textbf{Đánh giá đa seed (3--5 seed) cho SLM} khi có GPU lớn hơn để đo phương sai huấn luyện thực tế cho cả E1, ablation và quy mô.
+  \item \textbf{Đánh giá đa seed (3--5 seed) cho SLM} khi có GPU lớn hơn để đo phương sai huấn luyện thực tế cho cả E1, E2, ablation và quy mô.
   \item \textbf{Mở rộng phương pháp PEFT:} So sánh cùng ngân sách tham số với \textbf{DoRA}, \textbf{IA$^3$}, \textbf{AdaLoRA} và phân bổ rank thích ứng theo độ nhạy gradient từng lớp.
-  \item \textbf{Cải thiện lớp thiểu số Trung tính:} Thử nghiệm hàm mất mát có trọng số theo lớp / Focal Loss trên Completion-only Loss và rà soát chất lượng gán nhãn vùng biên.
-  \item \textbf{Mở rộng sang nhiều tác vụ tiếng Việt trên cùng nền NF4:} Phân loại chủ đề \code{topic} UIT-VSFC (4 lớp), nhận diện thực thể (NER), suy luận ngôn ngữ tự nhiên (ViNLI) và tóm tắt văn bản (VietNews), tận dụng ưu thế hoán đổi nhiều adapter nhẹ trên cùng một mô hình nền SLM.
+  \item \textbf{Cải thiện lớp thiểu số Trung tính và lớp Khác:} Thử nghiệm hàm mất mát có trọng số theo lớp / Focal Loss trên Completion-only Loss và rà soát chất lượng gán nhãn vùng biên.
+  \item \textbf{Mở rộng sang các tác vụ sinh và lập luận tiếng Việt trên cùng nền NF4:} Nhận diện thực thể (NER), suy luận ngôn ngữ tự nhiên (ViNLI) và tóm tắt văn bản (VietNews), tận dụng cơ chế hoán đổi nhiều adapter nhẹ trên cùng một mô hình nền SLM đã kiểm chứng qua cặp E1--E2.
 \end{enumerate}
 
 % ============================================================================
@@ -1626,7 +1707,7 @@ Bảng~\ref{tab:rq_summary} đối chiếu trực diện toàn bộ 10 câu hỏ
   B. Efron and R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. Chapman \& Hall/CRC, Monographs on Statistics and Applied Probability 57, 1993.
 
   \bibitem{nhom9repo}
-  Nhóm 9 (H. V. Cảnh, H. T. Hiếu, và N. T. Tài), “Vietnamese-SLM-PEFT: Mã nguồn thực nghiệm, cấu hình khóa, dữ liệu tổng hợp và Best Adapter E1 (Release v1.0),” Kho mã nguồn GitHub (commit \code{b94e75b}), Trường Đại học CNTT \& Truyền thông Thái Nguyên (ICTU), 2026. [Trực tuyến]. Địa chỉ: \url{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT}
+  Nhóm 9 (H. V. Cảnh, H. T. Hiếu, và N. T. Tài), “Vietnamese-SLM-PEFT: Mã nguồn thực nghiệm, cấu hình khóa, dữ liệu tổng hợp và 2 Best Adapter E1/E2,” Kho mã nguồn GitHub, Trường Đại học CNTT \& Truyền thông Thái Nguyên (ICTU), 2026. [Trực tuyến]. Địa chỉ: \url{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT}
 \end{thebibliography}
 
 % ============================================================================
@@ -1655,6 +1736,7 @@ Bảng~\ref{tab:rq_summary} đối chiếu trực diện toàn bộ 10 câu hỏ
     \textbf{E0 Zero-shot} & \ictupath{e0_uit_vsfc_qwen3b_zero_shot_nf4.json} & Qwen2.5-3B (\code{aa8e7253}) & \ictuhash{a84d8f08b43187703b674e5fbf8d9baa5c72df143fb92f1e5d06629264081d7e} \\
     \textbf{E0 Five-shot} & \ictupath{e0_uit_vsfc_qwen3b_few_shot_5_nf4.json} & Qwen2.5-3B (\code{aa8e7253}) & \ictuhash{90487333b4f5dd65e7556ed618020f0cb48db9944f3862d128f84dd43cf6db10} \\
     \textbf{E1 3B \& A0} & \ictupath{e1_uit_vsfc_qwen3b_qlora_nf4.json} & Qwen2.5-3B (\code{aa8e7253}) & \ictuhash{47e880d682b81b75986bc427db21110c99cfa0b023154be844ccdd19f201812d} \\
+    \textbf{E2 Chủ đề 3B} & \ictupath{e2_uit_vsfc_topic_qwen3b_qlora_nf4.json} & Qwen2.5-3B (\code{aa8e7253}) & \ictuhash{d7d842a3cfba0c30197ea1aa2f487a977c9112fa2fb3869f0acf8eadd3add441} \\
     \textbf{B1 PhoBERT} & \ictupath{b1_uit_vsfc_phobert_base.json} & PhoBERT (\code{ce23bbd9}) & \ictuhash{8344bb5df8d72fb643afc69ea5d18fd24b66f2692d32438a0b671adebd6ec411} \\
     \textbf{A1 ($r{=}4$)} & \ictupath{a1_uit_vsfc_qwen3b_qlora_nf4_r4.json} & Qwen2.5-3B (\code{aa8e7253}) & \ictuhash{e1d3115ad67b13eec4a47e0a9c57e888bed4ceb4010a264db1418809131a3580} \\
     \textbf{A2 ($r{=}16$)} & \ictupath{a2_uit_vsfc_qwen3b_qlora_nf4_r16.json} & Qwen2.5-3B (\code{aa8e7253}) & \ictuhash{4d2600e2c37282de4cd3ce9084511dd817ec980a223d6eb4975a6b3bdc592e14} \\
@@ -1675,32 +1757,32 @@ Bảng~\ref{tab:rq_summary} đối chiếu trực diện toàn bộ 10 câu hỏ
 \begin{ictutree}
 \begin{alltt}\footnotesize
 Vietnamese-SLM-PEFT/
-├── configs/                 \cm{\# 12 tệp JSON khóa cấu hình E0, E1, B1, A0–A3, S1–S2}
-├── demo/                    \cm{\# Ứng dụng Tornado Web Demo GPU (app.py, examples.json)}
-├── figures/                 \cm{\# 45 biểu đồ và sơ đồ kiến trúc độ phân giải 300 DPI}
+├── configs/                 \cm{\# 13 tệp JSON khóa cấu hình E0, E1, E2, B1, A0–A3, S1–S2}
+├── demo/                    \cm{\# Ứng dụng Tornado Web Demo 2 Adapter (app.py, examples.json)}
+├── figures/                 \cm{\# 46 biểu đồ và sơ đồ kiến trúc độ phân giải 300 DPI}
 ├── notebooks/               \cm{\# NB 00 môi trường, NB 01 EDA, NB 02 tiền xử lý v1}
 ├── reports/
-│   ├── data/                \cm{\# Gói dữ liệu tổng hợp nhẹ (< 5 MB) kèm manifest SHA-256}
+│   ├── data/                \cm{\# Gói dữ liệu tổng hợp nhẹ (165 tệp, 478 KiB) kèm SHA-256}
 │   ├── latex/               \cm{\# Mã nguồn LaTeX chuẩn ICTU (main.tex, ictu\_report.sty)}
-│   ├── final\_report.md      \cm{\# Báo cáo tổng kết (kiểm chứng tự động 102/102 chỉ số)}
+│   ├── final\_report.md      \cm{\# Báo cáo tổng kết (kiểm chứng tự động 116/116 chỉ số)}
 │   ├── submission\_report.md \cm{\# Bản báo cáo 5 chương đầy đủ cho Word}
 │   └── slides\_outline.md    \cm{\# Đề cương 14 slide bảo vệ}
-├── scripts/                 \cm{\# 25 script thực thi huấn luyện, đánh giá, phân tích \& PDF}
+├── scripts/                 \cm{\# 26 script thực thi huấn luyện, đánh giá, phân tích \& PDF}
 ├── src/
 │   ├── data/                \cm{\# Đọc tập v1, chọn Five-shot, bộ đệm động (collators.py)}
-│   ├── evaluation/          \cm{\# Parser nhãn exact-match, ma trận 3×4, ghép dự đoán}
-│   ├── models/              \cm{\# Nạp nền NF4 4-bit + QLoRA (3B, Ablation, 0.5B/1.5B)}
+│   ├── evaluation/          \cm{\# Parser nhãn exact-match, ma trận 3×4 / 4×5, ghép dự đoán}
+│   ├── models/              \cm{\# Nạp nền NF4 4-bit + QLoRA (E1, E2, Ablation, 0.5B/1.5B)}
 │   ├── training/            \cm{\# Vòng lặp QLoRA, sampler SHA-256, checkpoint nguyên tử}
 │   └── utils/               \cm{\# Quản lý run, seed tái lập và đo VRAM/thông lượng}
-└── tests/                   \cm{\# 27 module unittest CPU (330 ca kiểm thử đạt 100\%)}
+└── tests/                   \cm{\# 28 module unittest CPU (336 ca kiểm thử đạt 100\%)}
 \end{alltt}
 \end{ictutree}
 
-\section*{B.2. Danh mục 27 module kiểm thử tự động trên CPU (330 ca đạt 100\%)}
+\section*{B.2. Danh mục 28 module kiểm thử tự động trên CPU (336 ca đạt 100\%)}
 
 \begin{table}[htbp]
   \centering
-  \caption{Tổng hợp 27 module kiểm thử CPU (\code{tests/test\_*.py}) theo nhóm chức năng.}
+  \caption{Tổng hợp 28 module kiểm thử CPU (\code{tests/test\_*.py}) theo nhóm chức năng.}
   \label{tab:test_matrix}
   \renewcommand{\arraystretch}{1.18}
   {\footnotesize
@@ -1711,11 +1793,11 @@ Vietnamese-SLM-PEFT/
     \midrule
     Cấu hình, dữ liệu \& đệm động & \code{test\_config} (16), \code{test\_processed} (9), \code{test\_collators} (5), \code{test\_reproducibility} (8), \code{test\_resources} (10), \code{test\_experiment} (10) & 6 & 58 \\
     Đánh giá, sinh \& E0 Zero/Five-shot & \code{test\_classification} (19), \code{test\_generation} (10), \code{test\_e0\_zero\_shot} (10), \code{test\_e0\_few\_shot} (16), \code{test\_few\_shot\_selection} (23), \code{test\_few\_shot\_prompt} (26), \code{test\_few\_shot\_analysis} (12), \code{test\_pipeline\_integration} (2) & 8 & 118 \\
-    Lõi huấn luyện E1 QLoRA & \code{test\_e1\_config} (29), \code{test\_e1\_model} (42), \code{test\_e1\_sampler} (5), \code{test\_e1\_training\_loop} (27), \code{test\_e1\_validation} (9), \code{test\_e1\_checkpoint} (4), \code{test\_e1\_integration} (3) & 7 & 119 \\
+    Lõi huấn luyện E1 \& E2 QLoRA & \code{test\_e1\_config} (29), \code{test\_e1\_model} (42), \code{test\_e1\_sampler} (5), \code{test\_e1\_training\_loop} (27), \code{test\_e1\_validation} (9), \code{test\_e1\_checkpoint} (4), \code{test\_e1\_integration} (3), \code{test\_e2\_topic} (6) & 8 & 125 \\
     B1 PhoBERT, Lỗi, Ablation \& Quy mô & \code{test\_b1\_phobert} (4), \code{test\_error\_analysis} (5), \code{test\_peft\_ablation} (7), \code{test\_model\_scale} (6) & 4 & 22 \\
     Phân tích, Demo Web \& Báo cáo & \code{test\_e1\_analysis\_and\_demo} (8), \code{test\_report\_verification} (5) & 2 & 13 \\
     \midrule
-    \textbf{Tổng cộng} & \textbf{Chạy ngoại tuyến bằng \code{unittest discover -s tests}} & \textbf{27} & \textbf{330} \\
+    \textbf{Tổng cộng} & \textbf{Chạy ngoại tuyến bằng \code{unittest discover -s tests}} & \textbf{28} & \textbf{336} \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -1769,22 +1851,25 @@ Vietnamese-SLM-PEFT/
 \end{alltt}
 \end{ictucode}
 
-\section*{B.5. Trích đoạn 3 — Bật/tắt nóng \code{disable\_adapter()} và tính độ tin cậy 3 lớp trên GPU 6 GiB (\code{demo/app.py})}
+\section*{B.5. Trích đoạn 3 — Chuyển nóng 2 Adapter (\code{disable\_adapter()} / \code{set\_adapter()}) trên GPU 6 GiB (\code{demo/app.py})}
 
 \begin{ictucode}
 \begin{alltt}\footnotesize
 \lno{01}\kw{with} torch.inference\_mode():
-\lno{02}    \kw{if} self.has\_adapter \kw{and} \kw{not} use\_adapter:
-\lno{03}        \kw{with} self.model.disable\_adapter():
-\lno{04}            out = self.model.generate(input\_ids=inp, attention\_mask=mask, **self.options)
-\lno{05}            conf = compute\_label\_probabilities\_from\_logits(
-\lno{06}                self.model, list(ids), self.label\_token\_sequences, device
-\lno{07}            )
-\lno{08}    \kw{else}:
-\lno{09}        out = self.model.generate(input\_ids=inp, attention\_mask=mask, **self.options)
-\lno{10}        conf = compute\_label\_probabilities\_from\_logits(
-\lno{11}            self.model, list(ids), self.label\_token\_sequences, device
-\lno{12}        )
+\lno{02}    has\_any\_peft = self.has\_adapter \kw{or} self.has\_topic\_adapter
+\lno{03}    \kw{if} has\_any\_peft \kw{and} \kw{not} use\_adapter:
+\lno{04}        \kw{with} self.model.disable\_adapter():
+\lno{05}            out = self.model.generate(input\_ids=inp, attention\_mask=mask, **self.options)
+\lno{06}            conf = compute\_label\_probabilities\_from\_logits(
+\lno{07}                self.model, list(ids), tok\_seqs, device, label\_map=label\_map, label\_order=label\_order
+\lno{08}            )
+\lno{09}    \kw{else}:
+\lno{10}        \kw{if} has\_any\_peft \kw{and} has\_target\_adapter:
+\lno{11}            self.model.set\_adapter(target\_adapter)  \cm{\# "default" (E1) hoặc "topic" (E2)}
+\lno{12}        out = self.model.generate(input\_ids=inp, attention\_mask=mask, **self.options)
+\lno{13}        conf = compute\_label\_probabilities\_from\_logits(
+\lno{14}            self.model, list(ids), tok\_seqs, device, label\_map=label\_map, label\_order=label\_order
+\lno{15}        )
 \end{alltt}
 \end{ictucode}
 
@@ -1792,35 +1877,37 @@ Vietnamese-SLM-PEFT/
 \chapter{Kho mã nguồn, phân phối Best Adapter và hướng dẫn tái lập}
 
 \begin{itemize}
-  \item \textbf{Kho mã nguồn GitHub chính thức~\cite{nhom9repo}:} \url{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT} (mốc đối chiếu trước bản nâng cấp tài liệu: commit \code{b94e75b})
-  \item \textbf{Trang phát hành Best Adapter E1 (\code{v1.0}):} \url{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/tag/v1.0}
-  \item \textbf{Gói Best Adapter \code{e1\_qwen3b\_qlora\_best\_adapter.zip}} (55.515.446 byte $\approx$ 52,94 MiB; đối chiếu từng tệp tại \code{reports/data/adapter\_checksums.json}):
+  \item \textbf{Kho mã nguồn GitHub chính thức~\cite{nhom9repo}:} \url{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT}
+  \item \textbf{Trang phát hành Best Adapter (\code{v1.0}):} \url{https://github.com/dtc235200072-ai/Vietnamese-SLM-PEFT/releases/tag/v1.0}
+  \item \textbf{Gói Best Adapter E1 Cảm xúc \code{e1\_qwen3b\_qlora\_best\_adapter.zip}} (55.515.446 byte $\approx$ 52,94 MiB; đối chiếu tại \code{reports/data/adapter\_checksums.json}):
   \par\noindent\code{archive\_sha256}: \ictuhash{5f838acb8254efa9a3942e3b9801160c93c573349df1ea6996442c3935025273}
+  \item \textbf{Gói Best Adapter E2 Chủ đề \code{e2\_qwen3b\_topic\_best\_adapter.zip}} (đối chiếu từng tệp tại \code{reports/data/e2\_topic\_adapter\_checksums.json}):
+  \par\noindent\code{archive\_sha256}: \ictuhash{dbb868350e9ad66432fee3c7d2dba293ca0d2fc1b288360b173abf632f865a0e}
 \end{itemize}
 
 \noindent\textbf{Các lệnh kiểm chứng và biên dịch nhanh trên Windows PowerShell:}
 \begin{ictutree}
 \begin{alltt}\footnotesize
-\cm{\# 1. Chạy toàn bộ 330 ca kiểm thử CPU (ngoại tuyến)}
+\cm{\# 1. Chạy toàn bộ 336 ca kiểm thử CPU (ngoại tuyến)}
 \$env:PYTHONHASHSEED="42"; \$env:HF\_HUB\_OFFLINE="1"; \$env:TRANSFORMERS\_OFFLINE="1"
 .\textbackslash{}.venv\textbackslash{}Scripts\textbackslash{}python.exe -B -X utf8 -m unittest discover -s tests -q
 
-\cm{\# 2. Kiểm chứng tự động 102/102 số liệu báo cáo với reports/data/}
+\cm{\# 2. Kiểm chứng tự động 116/116 số liệu báo cáo với reports/data/}
 .\textbackslash{}.venv\textbackslash{}Scripts\textbackslash{}python.exe -B -X utf8 scripts/verify\_report\_numbers.py
 
 \cm{\# 3. Biên dịch lại báo cáo PDF chuẩn ICTU từ nguồn LaTeX}
 .\textbackslash{}.venv\textbackslash{}Scripts\textbackslash{}python.exe -B -X utf8 scripts/build\_latex\_pdf.py
 
-\cm{\# 4. Chạy Web Demo ở chế độ giả lập CPU (hoặc bỏ --mock trên GPU RTX 4050)}
+\cm{\# 4. Chạy Web Demo 2 Adapter ở chế độ giả lập CPU (hoặc bỏ --mock trên GPU RTX 4050)}
 .\textbackslash{}.venv\textbackslash{}Scripts\textbackslash{}python.exe -B -X utf8 demo/app.py --mock --port 7860
 \end{alltt}
 \end{ictutree}
 
-Bảng~\ref{tab:demo_checklist} tóm tắt quy trình 6 bước kiểm tra vận hành thực tế cho ứng dụng Web Demo GPU và hệ thống tái lập trên cả máy trạm có GPU lẫn bản \code{git clone} sạch.
+Bảng~\ref{tab:demo_checklist} tóm tắt quy trình 6 bước kiểm tra vận hành thực tế cho ứng dụng Web Demo 2 Adapter trên GPU và hệ thống tái lập trên bản \code{git clone} sạch.
 
 \begin{table}[htbp]
   \centering
-  \caption{Bảng thao tác kiểm tra vận hành ứng dụng Web Demo và dấu hiệu xác nhận.}
+  \caption{Bảng thao tác kiểm tra vận hành ứng dụng Web Demo 2 Adapter và dấu hiệu xác nhận.}
   \label{tab:demo_checklist}
   \renewcommand{\arraystretch}{1.20}
   {\footnotesize
@@ -1829,12 +1916,12 @@ Bảng~\ref{tab:demo_checklist} tóm tắt quy trình 6 bước kiểm tra vận
     \rowcolor{ictulight}
     \textbf{Hạng mục kiểm tra} & \textbf{Thao tác thực hiện} & \textbf{Dấu hiệu cần quan sát} \\
     \midrule
-    1. Khởi chạy trên GPU RTX 4050 & Chạy \code{demo/app.py --port 7860} (đã giải nén Best Adapter vào \code{adapters/}). & Thẻ trạng thái góc phải hiện màu xanh: \textit{NVIDIA GeForce RTX 4050 Laptop GPU · Đã nạp Best Adapter E1}. \\
-    2. Tab 1 — Câu mẫu Validation & Chọn lần lượt các nút \textit{Mẫu 1..9} (từ \code{demo/examples.json}) và nhấn \textit{Phân loại ngay}. & Hộp xanh hiển thị nhãn thật và lịch sử bước 18; hai thẻ Base Zero-shot và E1 QLoRA hiện nhãn, 3 thanh xác suất tổng 100\% và độ trễ (ms). \\
-    3. Tab 1 — Bật/tắt \code{disable\_adapter()} & Nhập câu tiếng Việt tự do chứa phủ định hoặc góp ý lịch sự (ví dụ \textit{“mong thầy dạy tận tâm hơn !”}). & Cùng một nền NF4 duy nhất nhưng hai thẻ trả về xác suất độc lập, phản ánh đúng tác động của nhánh adapter E1. \\
-    4. Tab 2 — Phân loại lô \& CSV & Chuyển sang Tab 2, nhấn \textit{Phân loại toàn bộ lô} rồi nhấn \textit{Tải kết quả CSV}. & Hiển thị phân bố 3 nhãn, bảng so sánh kèm độ trễ từng câu và tải tệp \code{uit\_vsfc\_demo\_predictions.csv} UTF-8 BOM mở chuẩn trên Excel. \\
-    5. Tab 3 — Tái lập Clean Clone & Chạy \code{demo/app.py --mock} trên bản clone sạch không có thư mục \code{results/}. & Tải đủ hộp thông số E1, 11 hàng Validation, 7 hàng Test (nguồn \code{reports/data/}) và 4 biểu đồ 300 DPI. \\
-    6. Cổng kiểm thử \& số liệu & Chạy \code{unittest discover -s tests} và \code{scripts/verify\_report\_numbers.py}. & Đạt 330/330 ca kiểm thử CPU (0 lỗi) và 102/102 chỉ số báo cáo khớp tuyệt đối (0 sai lệch). \\
+    1. Khởi chạy trên GPU RTX 4050 & Chạy \code{demo/app.py --port 7860} (đã đặt 2 Best Adapter E1 \& E2 trong \code{adapters/}). & Thẻ trạng thái góc phải hiện màu xanh: \textit{1 nền NF4 · 2 Adapter (Cảm xúc + Chủ đề)}. \\
+    2. Tab 1 — Câu mẫu Validation & Chọn \textit{Mẫu 2 (\#55)} (từ \code{demo/examples.json}) và nhấn \textit{Phân tích Cảm xúc \& Chủ đề}. & Base đoán sai cả hai (\code{Tích cực} / \code{Giảng viên}); E1 \& E2 sửa đúng trọn vẹn (\code{Tiêu cực} / \code{Cơ sở vật chất}) kèm xác suất softmax và độ trễ (ms). \\
+    3. Tab 1 — Chuyển nóng 2 Adapter & Nhập câu tiếng Việt tự do mô tả giảng viên, chương trình học hoặc cơ sở vật chất. & Cùng 1 nền NF4, \code{disable\_adapter()}, \code{set\_adapter("default")} và \code{set\_adapter("topic")} trả phân bố xác suất độc lập. \\
+    4. Tab 2 — Phân loại lô \& CSV & Chuyển sang Tab 2, nhấn \textit{Phân loại toàn bộ lô (2 tác vụ)} rồi \textit{Tải kết quả CSV}. & Hiển thị phân bố song song Cảm xúc \& Chủ đề, bảng so sánh kèm độ trễ và tải tệp CSV UTF-8 BOM mở chuẩn trên Excel. \\
+    5. Tab 3 — Tái lập Clean Clone & Chạy \code{demo/app.py --mock} trên bản clone sạch không có thư mục \code{results/}. & Tải đủ hộp thông tin 2 Adapter, 3 bảng (Val/Test Cảm xúc \& E2 Chủ đề từ \code{reports/data/}) và 5 biểu đồ 300 DPI. \\
+    6. Cổng kiểm thử \& số liệu & Chạy \code{unittest discover -s tests} và \code{scripts/verify\_report\_numbers.py}. & Đạt 336/336 ca kiểm thử CPU (0 lỗi) và 116/116 chỉ số báo cáo khớp tuyệt đối (0 sai lệch). \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -1864,6 +1951,7 @@ Mỗi nhóm con số chính trong báo cáo đều truy vết trực tiếp về
     Phân tích lỗi bước 18 (chuyển dịch, cặp lỗi, topic, token, 46 lỗi TT) & \ictupath{error_analysis/error_analysis_summary.json}\newline \ictupath{error_analysis/val_e1_neutral_errors_cause_summary.csv} \\
     Nghiên cứu cắt bỏ A0--A3 \& probe phần cứng A4 (bước 19) & \ictupath{peft_ablation/ablation_summary.json}\newline \ictupath{peft_ablation/a4_bf16_feasibility.json} \\
     Khảo sát quy mô 0.5B / 1.5B / 3B Validation, Test \& chi phí & \ictupath{model_scale/model_scale_summary.json}\newline \ictupath{model_scale/1_5b/official_test/test_summary.json}\newline \ictupath{model_scale/0_5b/official_test/test_summary.json} \\
+    Thực nghiệm E2 Phân loại Chủ đề 4 lớp \& gói Adapter E2 & \ictupath{e2_topic/e2_topic_summary.json}\newline \ictupath{e2_topic/official_test/test_summary.json}\newline \ictupath{e2_topic_adapter_checksums.json} \\
     \bottomrule
   \end{tabularx}}
 \end{table}

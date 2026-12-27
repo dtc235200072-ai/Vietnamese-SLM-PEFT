@@ -16,7 +16,13 @@
       "recorded_base_zero_shot_name": "Tích cực",
       "recorded_e1_qlora_id": 0,
       "recorded_e1_qlora_name": "Tiêu cực",
-      "note": "Câu góp ý lịch sự chứa từ tích cực ('tận tâm'); Base Zero-shot nhầm sang Tích cực, E1 sửa đúng Tiêu cực."
+      "note": "Câu góp ý lịch sự chứa từ tích cực ('tận tâm'); Base Zero-shot nhầm sang Tích cực, E1 sửa đúng Tiêu cực.",
+      "true_topic_id": 0,
+      "true_topic_name": "Giảng viên",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 0,
+      "recorded_e2_topic_name": "Giảng viên"
     },
     {
       "id": "val_imp_55",
@@ -31,7 +37,13 @@
       "recorded_base_zero_shot_name": "Tích cực",
       "recorded_e1_qlora_id": 0,
       "recorded_e1_qlora_name": "Tiêu cực",
-      "note": "Đề nghị nâng cấp cơ sở vật chất chứa cụm 'thực hành tốt hơn'; Base Zero-shot đoán Tích cực, E1 nhận đúng Tiêu cực."
+      "note": "Đề nghị nâng cấp cơ sở vật chất chứa cụm 'thực hành tốt hơn'; Base Zero-shot đoán Tích cực, E1 nhận đúng Tiêu cực.",
+      "true_topic_id": 2,
+      "true_topic_name": "Cơ sở vật chất",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 2,
+      "recorded_e2_topic_name": "Cơ sở vật chất"
     },
     {
       "id": "val_imp_69",
@@ -46,7 +58,13 @@
       "recorded_base_zero_shot_name": "Trung tính",
       "recorded_e1_qlora_id": 0,
       "recorded_e1_qlora_name": "Tiêu cực",
-      "note": "Phàn nàn ngắn pha tiếng Anh ('check mail'); Base Zero-shot đoán Trung tính, E1 sửa đúng Tiêu cực."
+      "note": "Phàn nàn ngắn pha tiếng Anh ('check mail'); Base Zero-shot đoán Trung tính, E1 sửa đúng Tiêu cực.",
+      "true_topic_id": 0,
+      "true_topic_name": "Giảng viên",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 0,
+      "recorded_e2_topic_name": "Giảng viên"
     },
     {
       "id": "val_imp_124",
@@ -61,7 +79,13 @@
       "recorded_base_zero_shot_name": "Tiêu cực",
       "recorded_e1_qlora_id": 2,
       "recorded_e1_qlora_name": "Tích cực",
-      "note": "Câu khen có từ phủ định ('chưa hiểu'); Base Zero-shot bị bẫy phủ định đoán Tiêu cực, E1 sửa đúng Tích cực."
+      "note": "Câu khen có từ phủ định ('chưa hiểu'); Base Zero-shot bị bẫy phủ định đoán Tiêu cực, E1 sửa đúng Tích cực.",
+      "true_topic_id": 0,
+      "true_topic_name": "Giảng viên",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 0,
+      "recorded_e2_topic_name": "Giảng viên"
     },
     {
       "id": "val_imp_1474",
@@ -76,7 +100,13 @@
       "recorded_base_zero_shot_name": "Trung tính",
       "recorded_e1_qlora_id": 0,
       "recorded_e1_qlora_name": "Tiêu cực",
-      "note": "Mô tả thiếu thốn cơ sở vật chất không dùng tính từ chê; Base Zero-shot đoán Trung tính, E1 sửa đúng Tiêu cực."
+      "note": "Mô tả thiếu thốn cơ sở vật chất không dùng tính từ chê; Base Zero-shot đoán Trung tính, E1 sửa đúng Tiêu cực.",
+      "true_topic_id": 2,
+      "true_topic_name": "Cơ sở vật chất",
+      "recorded_base_topic_id": 2,
+      "recorded_base_topic_name": "Cơ sở vật chất",
+      "recorded_e2_topic_id": 2,
+      "recorded_e2_topic_name": "Cơ sở vật chất"
     },
     {
       "id": "val_neu_18",
@@ -91,7 +121,13 @@
       "recorded_base_zero_shot_name": "Tích cực",
       "recorded_e1_qlora_id": 1,
       "recorded_e1_qlora_name": "Trung tính",
-      "note": "Phủ định kép mang nghĩa Trung tính; Base Zero-shot nhầm sang Tích cực, E1 nhận diện đúng Trung tính."
+      "note": "Phủ định kép mang nghĩa Trung tính; Base Zero-shot nhầm sang Tích cực, E1 nhận diện đúng Trung tính.",
+      "true_topic_id": 3,
+      "true_topic_name": "Khác",
+      "recorded_base_topic_id": 3,
+      "recorded_base_topic_name": "Khác",
+      "recorded_e2_topic_id": 3,
+      "recorded_e2_topic_name": "Khác"
     },
     {
       "id": "val_neu_616",
@@ -106,7 +142,13 @@
       "recorded_base_zero_shot_name": "Tiêu cực",
       "recorded_e1_qlora_id": 1,
       "recorded_e1_qlora_name": "Trung tính",
-      "note": "Góp ý nhẹ nhàng mang sắc thái trung lập; Base Zero-shot đoán Tiêu cực, E1 nhận diện đúng Trung tính."
+      "note": "Góp ý nhẹ nhàng mang sắc thái trung lập; Base Zero-shot đoán Tiêu cực, E1 nhận diện đúng Trung tính.",
+      "true_topic_id": 0,
+      "true_topic_name": "Giảng viên",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 0,
+      "recorded_e2_topic_name": "Giảng viên"
     },
     {
       "id": "val_hard_856",
@@ -121,7 +163,13 @@
       "recorded_base_zero_shot_name": "Tiêu cực",
       "recorded_e1_qlora_id": 2,
       "recorded_e1_qlora_name": "Tích cực",
-      "note": "Ví dụ khó (suy giảm 0→2): cụm phủ định kèm từ khen mạnh ('thiếu nhiệt tình'), Base đoán đúng Tiêu cực nhưng E1 bám mạnh vào 'nhiệt tình'."
+      "note": "Ví dụ khó (suy giảm 0→2): cụm phủ định kèm từ khen mạnh ('thiếu nhiệt tình'), Base đoán đúng Tiêu cực nhưng E1 bám mạnh vào 'nhiệt tình'.",
+      "true_topic_id": 0,
+      "true_topic_name": "Giảng viên",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 0,
+      "recorded_e2_topic_name": "Giảng viên"
     },
     {
       "id": "val_hard_179",
@@ -136,7 +184,13 @@
       "recorded_base_zero_shot_name": "Tích cực",
       "recorded_e1_qlora_id": 0,
       "recorded_e1_qlora_name": "Tiêu cực",
-      "note": "Ví dụ khó (suy giảm 2→0): đề xuất xây dựng mang nhãn gốc Tích cực nhưng bị thiên lệch câu góp ý của E1 kéo sang Tiêu cực."
+      "note": "Ví dụ khó (suy giảm 2→0): đề xuất xây dựng mang nhãn gốc Tích cực nhưng bị thiên lệch câu góp ý của E1 kéo sang Tiêu cực.",
+      "true_topic_id": 1,
+      "true_topic_name": "Chương trình đào tạo",
+      "recorded_base_topic_id": 0,
+      "recorded_base_topic_name": "Giảng viên",
+      "recorded_e2_topic_id": 1,
+      "recorded_e2_topic_name": "Chương trình đào tạo"
     }
   ]
 }

@@ -231,6 +231,25 @@ def build_checks_from_data(data_dir: Path = DEFAULT_DATA_DIR) -> list[NumberChec
         add(f"{lbl} Train Wall Minutes", rec["train_wall_minutes"], "model_scale/model_scale_summary.json", decimals=(2,))
         add(f"{lbl} Test QLoRA Throughput (sps)", rec["test_qlora_sps"], "model_scale/model_scale_summary.json", decimals=(2,))
 
+    # 8. E2 Topic 4-class QLoRA
+    e2_path = data_dir / "e2_topic/e2_topic_summary.json"
+    if e2_path.is_file():
+        e2 = _load_json(e2_path)
+        add("E2 Topic Val ZS Macro-F1 (%)", e2["val_zero_shot_metrics"]["macro_f1"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Val QLoRA Macro-F1 (%)", e2["val_qlora_metrics"]["macro_f1"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Val Δ Macro-F1 (pp)", e2["paired_val_qlora_minus_zero_shot"]["delta_macro_f1_pp"], "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test ZS Macro-F1 (%)", e2["test_zero_shot_metrics"]["macro_f1"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test ZS Accuracy (%)", e2["test_zero_shot_metrics"]["accuracy"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test QLoRA Macro-F1 (%)", e2["test_qlora_metrics"]["macro_f1"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test QLoRA Accuracy (%)", e2["test_qlora_metrics"]["accuracy"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test QLoRA Weighted-F1 (%)", e2["test_qlora_metrics"]["weighted_f1"] * 100, "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test Δ Macro-F1 (pp)", e2["paired_test_qlora_minus_zero_shot"]["delta_macro_f1_pp"], "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test CI low (pp)", e2["paired_test_qlora_minus_zero_shot"]["bootstrap_ci_95_pp"][0], "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test CI high (pp)", e2["paired_test_qlora_minus_zero_shot"]["bootstrap_ci_95_pp"][1], "e2_topic/e2_topic_summary.json")
+        add("E2 Topic Test Improved", e2["paired_test_qlora_minus_zero_shot"]["improved"], "e2_topic/e2_topic_summary.json", is_int=True)
+        add("E2 Topic Test Degraded", e2["paired_test_qlora_minus_zero_shot"]["degraded"], "e2_topic/e2_topic_summary.json", is_int=True)
+        add("E2 Topic Train Wall Minutes", e2["train_wall_minutes"], "e2_topic/e2_topic_summary.json", decimals=(2,))
+
     return checks
 
 

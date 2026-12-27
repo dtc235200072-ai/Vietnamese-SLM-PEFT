@@ -10,10 +10,10 @@
 
 - **Tiêu đề:** Tối ưu thích nghi các mô hình ngôn ngữ nhỏ bằng kỹ thuật tinh chỉnh tham số hiệu quả cho xử lý ngôn ngữ tiếng Việt
 - **Nội dung chính:**
-  - Bài toán trọng tâm: Phân loại cảm xúc phản hồi sinh viên tiếng Việt trên bộ dữ liệu chuẩn **UIT-VSFC** (`16.175` mẫu, 3 lớp: `0 = Tiêu cực`, `1 = Trung tính`, `2 = Tích cực`).
-  - Đối tượng nghiên cứu: Họ mô hình ngôn ngữ nhỏ **Qwen2.5-Instruct** (`0.5B / 1.5B / 3B`) tinh chỉnh bằng **QLoRA (NF4 4-bit)** trên GPU phổ thông **RTX 4050 Laptop 6 GiB VRAM**.
+  - Bài toán trọng tâm: Xử lý ngôn ngữ tiếng Việt đa tác vụ trên bộ dữ liệu chuẩn **UIT-VSFC** (`16.175` mẫu): **Cảm xúc 3 lớp** (`Tiêu cực / Trung tính / Tích cực`) và **Chủ đề 4 lớp** (`Giảng viên / Chương trình đào tạo / Cơ sở vật chất / Khác`).
+  - Đối tượng nghiên cứu: Họ mô hình ngôn ngữ nhỏ **Qwen2.5-Instruct** (`0.5B / 1.5B / 3B`) tinh chỉnh bằng **QLoRA (NF4 4-bit)** trên phần cứng GPU phổ thông `6 GiB VRAM`.
   - Đối chứng đầy đủ: Base Zero-shot, Base Five-shot và fine-tune toàn phần encoder tiếng Việt **PhoBERT-base** (`135M`).
-  - Sản phẩm đi kèm: Quy trình tái lập có kiểm định mã băm, dữ liệu tổng hợp `reports/data/` và ứng dụng Demo thời gian thực trên GPU.
+  - Sản phẩm đi kèm: Quy trình tái lập có kiểm định SHA-256, 2 adapter chuyên biệt chia sẻ chung 1 nền NF4 (`114,32 MiB`), dữ liệu tổng hợp `reports/data/` và ứng dụng Demo 2 Adapter thời gian thực.
 - **Hình / Bảng sử dụng:** Không (trang bìa tối giản + hộp thông số môi trường RTX 4050 6 GiB).
 - **Ghi chú lời nói:** Giới thiệu tên đề tài, bối cảnh ứng dụng phân tích cảm xúc tiếng Việt trong giáo dục đại học và câu hỏi lớn: liệu có thể thích nghi hiệu quả mô hình ngôn ngữ nhỏ 0,5–3 tỷ tham số trên một chiếc laptop 6 GiB VRAM mà vẫn đạt chuẩn nghiên cứu khoa học chặt chẽ hay không.
 
@@ -150,19 +150,20 @@
 
 ---
 
-## Slide 11 — Minh họa ứng dụng Demo trực quan trên GPU RTX 4050 (Bước 21)
+## Slide 11 — Tác vụ E2 Chủ đề 4 lớp & Ứng dụng Demo 2 Adapter trên GPU
 
-- **Tiêu đề:** Ứng dụng Demo Web: So sánh trực tiếp Base Zero-shot và E1 QLoRA
+- **Tiêu đề:** Thực nghiệm E2 Chủ đề 4 lớp và Web Demo chuyển nóng 2 Adapter trên 1 nền NF4
 - **Nội dung chính:**
-  - Chạy trực tiếp trong `.venv` bằng `tornado` (0 thư viện mới), nạp duy nhất **1 nền Qwen2.5-3B NF4** + `best_adapter` trên RTX 4050 và chuyển chế độ tức thời bằng `disable_adapter()`.
-  - **Tab 1 — So sánh đơn:** 9 câu mẫu lấy hoàn toàn từ Validation (không chạm Test), hiển thị nhãn thật, dự đoán greedy chính thức, độ tin cậy 3 lớp (softmax trên tổng log-likelihood chuỗi token nhãn đầy đủ) và độ trễ (`ms`) từng mô hình.
-  - **Tab 2 — Phân loại theo lô & Xuất CSV:** Thống kê phân bố cảm xúc hàng loạt, hiển thị `ms`/câu cho từng mô hình và tải CSV UTF-8.
-  - **Tab 3 — Kết quả thực nghiệm:** Đọc trực tiếp từ gói nhẹ `reports/data/` (`< 5 MB`, chạy ngay sau khi clone repo không cần `results/`), kèm gói zip adapter và SHA-256 kiểm chứng toàn vẹn.
+  - **E2 Chủ đề 4 lớp (cùng nền NF4 3B, `r=8`, 3 epoch = `188,63` phút, adapter `57,16 MiB`):** Nâng Macro-F1 Test (`N = 3.166`) từ `64,20%` (`23` lỗi) lên **`79,88%`** (`+15,69` điểm, CI `[+13,15; +18,31]`, `p = 7,39e-44`, Acc `89,20%`, `0` lỗi); nổi bật `Chương trình đào tạo` `+32,46` điểm (`43,61% → 76,07%`) và `Cơ sở vật chất` `93,24%` F1.
+  - **Lợi thế đa tác vụ PEFT:** 2 tác vụ trên 1 nền NF4 chỉ cần **`114,32 MiB`** (`57,16 × 2`), nhỏ hơn **`9,04×`** so với `2 × PhoBERT-base` (`1.033,90 MiB`).
+  - **Web Demo 2 Adapter (`demo/app.py`):** Chuyển nóng `disable_adapter()` / `set_adapter("default" / "topic")` trên 1 nền NF4; ở mẫu Validation `#55` (*"nhà trường nên cập nhật visual studio..."*), Base sai cả 2 (`Tích cực` / `Giảng viên`), E1 & E2 sửa đúng cả 2 (`Tiêu cực` 99,63% / `Cơ sở vật chất` 87,22%).
+  - **Tab 2 (Lô & CSV 2 tác vụ) & Tab 3 (`reports/data/`):** Đọc 3 bảng Val/Test/E2 và 5 biểu đồ 300 DPI độc lập ngay trên Clean Clone.
 - **Hình / Bảng sử dụng:**
+  - `figures/41_e2_topic_metrics_and_cm.png`
   - `figures/demo_tab1.png`
   - `figures/demo_tab2.png`
   - `figures/demo_tab3.png`
-- **Ghi chú lời nói:** Trình chiếu ngắn 3 ảnh chụp thực tế trên RTX 4050 (ví dụ câu `#33`: *"mong thầy dạy tận tâm hơn !"* Base Zero-shot đoán nhầm Tích cực `99,64%` trong `428 ms`, E1 QLoRA sửa đúng Tiêu cực `96,89%` trong `588 ms`); sẵn sàng chạy demo trực tiếp nếu Hội đồng yêu cầu.
+- **Ghi chú lời nói:** Nhấn mạnh bằng chứng trực quan thuyết phục nhất của PEFT: cùng 1 nền Qwen2.5-3B NF4, chỉ cần 2 tệp adapter 57 MiB để phục vụ đồng thời cả Cảm xúc lẫn Chủ đề, minh họa trực tiếp bằng mẫu `#55` trên GPU và sẵn sàng chạy Demo trực tiếp khi Hội đồng yêu cầu.
 
 ---
 
@@ -182,10 +183,10 @@
 
 - **Tiêu đề:** Kết luận chính và lộ trình nghiên cứu tiếp theo
 - **Nội dung chính:**
-  - **Kết luận 1:** QLoRA NF4 4-bit giúp thích nghi hiệu quả các SLM `Qwen2.5` (`0.5B–3B`) ngay trên GPU `6 GiB`, đạt **`83,52%–84,06%`** Macro-F1 trên UIT-VSFC Test (`+14,74` đến `+58,73` điểm so với Zero-shot, `0` đầu ra lỗi).
-  - **Kết luận 2:** Chất lượng E1 QLoRA tương đương thống kê với fine-tune toàn phần **PhoBERT-base** (`84,06%` vs `84,53%`, `p = 0,51`), đồng thời mang lại adapter gọn (`16,8–57,2 MiB`), không tách từ và khả năng đa tác vụ.
-  - **Kết luận 3:** Toàn bộ quy trình đạt tính tái lập cao (328 kiểm thử tự động, kiểm định SHA-256 dữ liệu/adapter, xác minh tự động mọi con số báo cáo).
-  - **Hướng phát triển:** Chạy đa seed cho SLM; so sánh **DoRA / IA³ / AdaLoRA** và phân bổ rank theo gradient; xử lý mất cân bằng lớp Trung tính; mở rộng đa tác vụ tiếng Việt (phân loại chủ đề UIT-VSFC `topic`, NER, ViNLI, tóm tắt VietNews).
+  - **Kết luận 1:** QLoRA NF4 4-bit giúp thích nghi hiệu quả các SLM `Qwen2.5` (`0.5B–3B`) ngay trên GPU `6 GiB`, đạt **`83,52%–84,06%`** Macro-F1 Test ở Cảm xúc (`+14,74` đến `+58,73` điểm) và **`79,88%`** ở Chủ đề 4 lớp (`+15,69` điểm, `0` lỗi định dạng).
+  - **Kết luận 2:** Chất lượng E1 QLoRA tương đương thống kê với fine-tune toàn phần **PhoBERT-base** (`84,06%` vs `84,53%`, `p = 0,51`), đồng thời chứng minh thực nghiệm ưu thế đa tác vụ: 2 adapter E1 + E2 chỉ tốn **`114,32 MiB`** trên 1 nền NF4 thay vì `1.033,90 MiB` của 2 mô hình PhoBERT rời.
+  - **Kết luận 3:** Toàn bộ quy trình đạt tính tái lập cao (`336/336` kiểm thử tự động, kiểm định SHA-256 dữ liệu/adapter, xác minh tự động `116/116` con số báo cáo).
+  - **Hướng phát triển:** Chạy đa seed cho SLM; so sánh **DoRA / IA³ / AdaLoRA** và phân bổ rank theo gradient; xử lý mất cân bằng lớp Trung tính; mở rộng sang các tác vụ sinh/lập luận tiếng Việt (NER, ViNLI, tóm tắt VietNews).
 - **Hình / Bảng sử dụng:** Lộ trình 4 nhánh mở rộng kế thừa trực tiếp hạ tầng mã nguồn hiện có.
 - **Ghi chú lời nói:** Tóm gọn ba thông điệp đọng lại sau bài trình bày và mời Hội đồng đặt câu hỏi.
 
@@ -200,7 +201,7 @@
   2. **Vì sao chọn Macro-F1 làm chỉ số chính thay vì Accuracy hay Weighted-F1?**  
      *Trả lời:* UIT-VSFC mất cân bằng `12,32×` (lớp Trung tính chỉ `4,01%` Train). Nếu mô hình bỏ hoàn toàn lớp Trung tính, Accuracy và Weighted-F1 vẫn có thể vượt `90%`. Macro-F1 đánh trọng số bằng nhau cho cả 3 lớp nên phản ánh trung thực năng lực nhận diện lớp thiểu số.
   3. **Vì sao dùng Qwen2.5-3B khi PhoBERT-base (135M) ngang điểm mà nhanh hơn rất nhiều?**  
-     *Trả lời:* Chúng tôi thừa nhận trung thực B1 PhoBERT tối ưu hơn cho phân loại đóng đơn tác vụ tốc độ cao. Tuy nhiên, E1 QLoRA chứng minh SLM 3B chỉ cần lưu **`57,16 MiB` adapter** (nhỏ hơn ~9 lần checkpoint B1 `516,95 MiB`), không phụ thuộc công cụ tách từ tiếng Việt và giữ nguyên năng lực đa tác vụ của LLM (có thể hoán đổi nhiều adapter cho NLI, tóm tắt, hỏi–đáp trên cùng 1 nền NF4 ~2 GiB). Ngoài ra bước 20 còn cho thấy `0.5B`/`1.5B` QLoRA thu hẹp đáng kể chi phí.
+     *Trả lời:* Chúng tôi thừa nhận trung thực B1 PhoBERT tối ưu hơn cho phân loại đóng đơn tác vụ tốc độ cao. Tuy nhiên, cặp thực nghiệm E1 (Cảm xúc) + E2 (Chủ đề) đã chứng minh trực tiếp lợi thế đa tác vụ của PEFT: cùng 1 nền Qwen2.5-3B NF4, 2 adapter chỉ tốn **`114,32 MiB`** (nhỏ hơn `9,04×` so với `1.033,90 MiB` của 2 mô hình PhoBERT), không phụ thuộc công cụ tách từ tiếng Việt và chuyển nóng trực tiếp trong Web Demo. Ngoài ra khảo sát quy mô còn cho thấy `0.5B`/`1.5B` QLoRA thu hẹp đáng kể chi phí.
   4. **Vì sao các thực nghiệm SLM chỉ chạy 1 seed (`42`)?**  
      *Trả lời:* Mỗi lần huấn luyện 3 epoch trên RTX 4050 Laptop mất `2,0–2,75` giờ (tổng thời gian GPU cho E1 + 4 ablation + 1.5B + 0.5B đã vượt `12` giờ tính toán liên tục). Chúng tôi đã bù đắp phần nào bằng bootstrap ghép cặp `10.000` lần, kiểm định tái lập A0 (`ε_repro = 0`), chạy đủ 3 seed cho B1 và ghi nhận rõ giới hạn 1 seed trong báo cáo thay vì che giấu.
   5. **QLoRA khác LoRA tiêu chuẩn ở điểm nào?**  
